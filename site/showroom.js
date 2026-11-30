@@ -17,7 +17,7 @@
       [4, 'verbouwingstrajecten', 'Vier klanten laten nu hun interieur verbouwen.']
     ];
     /* [file number, alt, object-position]; the first one is the large photo */
-    var SHOTS = [[3, 'De Stille Tuin van binnen', '50% 40%'], [1, 'Jiang filmt bij De Stille Tuin', '50% 42%'], [2, 'Opname aan de bar van De Stille Tuin', '50% 58%']];
+    var SHOTS = [[1, 'Jiang filmt bij De Stille Tuin', '50% 45%'], [3, 'De Stille Tuin van binnen', '35% 42%'], [2, 'Opname aan de bar van De Stille Tuin', '50% 58%']];
 
     var css = '' +
       '.sr{width:100%;grid-column:1/-1;display:grid;justify-items:center}' +
