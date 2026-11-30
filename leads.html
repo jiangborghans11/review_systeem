@@ -521,6 +521,8 @@ textarea.apo-in { width: 100%; resize: vertical; min-height: 120px; line-height:
 .apo-sw input:checked { background: var(--apo); }
 .apo-sw input:checked::after { transform: translateX(18px); }
 .apo-sw input:disabled { opacity: .5; }
+.apo-stops { margin-top: -6px; }
+.apo-mail { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
 .apo-lock { display: inline-flex; align-items: center; gap: 6px; color: var(--faint); font-size: 12.5px; font-weight: 600; }
 .apo-ph { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
 .apo-ph button { padding: 3px 9px; border-radius: 999px; background: var(--apo-soft); color: var(--apo); font-size: 12.5px; font-weight: 650; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
@@ -2449,7 +2451,24 @@ if (MOCK) {
     { id: 'gestopt', title: 'Gestopt', st: ['geen_interesse', 'afgemeld', 'bounced', 'gestopt'] },
     // Mail 1 is never sent without a personal sentence: the ones still waiting for it.
     { id: 'zonderzin', title: 'Zonder zin', fn: (l) => needsPersonal(l) },
+    // ...and never to an address that isn't verified.
+    { id: 'verificatie', title: 'Wacht op verificatie', fn: (l) => awaitsVerification(l) },
+    // Only a flag from their website: Jiang decides.
+    { id: 'twijfel', title: 'Niche-twijfel', fn: (l) => l.niche_doubt && (l.step || 0) === 0 && l.status === 'nieuw' },
   ];
+  const EMAIL_STATUS = {
+    valid: ['e-mail geldig', 'green', 'Apollo-adres, geldig volgens NeverBounce'],
+    site: ['adres van website', 'blue', 'Het adres op hun eigen website'],
+    confirmed_on_site: ['staat op website', 'green', 'Het Apollo-adres staat zo op hun website'],
+    unverified: ['niet geverifieerd', 'orange', 'Nog niet geverifieerd: er gaat geen mail naartoe'],
+    invalid: ['e-mail ongeldig', 'red', 'Ongeldig adres: er gaat geen mail naartoe'],
+  };
+  const CHECK = { valid: 'geldig', invalid: 'ongeldig', disposable: 'wegwerpadres', catchall: 'accept-all, niet te bevestigen', unknown: 'onbekend', unconfirmed: 'niet bevestigd' };
+  const STOP = { niche: 'Past niet in de niche', bouncerisico: 'Bouncerisico', handmatig: 'Handmatig gestopt' };
+  const stopReason = (l) => l.stop_reason || 'handmatig';
+  const lowMail = (v) => String(v || '').trim().toLowerCase();
+  const okEmail = (l) => ['valid', 'site', 'confirmed_on_site'].includes(l.email_status);
+  function awaitsVerification(l) { return l.status === 'nieuw' && (l.step || 0) === 0 && 'email_status' in l && !okEmail(l); }
   const inGroup = (g, l) => (g.fn ? g.fn(l) : g.st.includes(l.status));
   // Mail 1 still has to go (step 0, still in the queue) and there's no personal sentence yet.
   function needsPersonal(l) { return (l.step || 0) === 0 && ['nieuw', 'actief'].includes(l.status) && !String(l.personal || '').trim(); }
@@ -2465,12 +2484,18 @@ if (MOCK) {
     not_found: 'Die lead bestaat niet meer', bad_outcome: 'Kies een resultaat', bad_at: 'Kies een datum en tijd',
     bad_score: 'Kies A, B of C', not_stopped: 'Deze lead is niet gestopt', bad_csv: 'Dit bestand kan ik niet lezen',
     no_recipients: 'Zet eerst een testadres bij Testontvangers', bad_email: 'Dat is geen geldig e-mailadres',
+    already_mailed: 'Mail 1 is al weg: het adres blijft zoals het is', no_site_email: 'Er is geen adres op hun website gevonden',
+    email_invalid: 'Dat adres is ongeldig volgens NeverBounce', in_lead_engine: 'Deze lead zit in de intake: verwijderen kan hier niet',
+    count_changed: 'Het aantal is intussen veranderd, er is niks verwijderd. Kijk het nog eens na.', lead_not_found: 'Die lead bestaat niet meer',
+    no_verification_results: 'In dit bestand staan geen NeverBounce-resultaten', empty_csv: 'Dit bestand is leeg',
+    'missing_columns: email_status': 'De kolom email_status ontbreekt. Kies het bestand dat NeverBounce maakt.',
+    'missing_columns: email, email_status': 'De kolommen email en email_status ontbreken. Kies het bestand dat NeverBounce maakt.',
     lead_engine_mailbox: 'Dit adres is van de Lead Engine', task_not_open: 'Deze taak is al afgehandeld',
   };
 
   const A = {
     ok: null, loadedAt: 0, leads: [], tasks: [], templates: [], mailboxes: [], settings: null, status: null,
-    stats: {}, period: 'week', view: 'bellen', group: '', score: '', q: '', sort: 'next',
+    stats: {}, period: 'week', view: 'bellen', group: '', stop: '', ver: null, score: '', q: '', sort: 'next',
     open: null, openSlug: null, imp: null, subscribed: false, lastFocus: {},
   };
 
@@ -2479,6 +2504,11 @@ if (MOCK) {
   const leadName = (l) => [l.first_name, l.last_name].filter(Boolean).join(' ');
   const achip = (s) => { const x = STATUS_A[s] || [s, 'grey']; return `<span class="chip st-${x[1]}">${esc(x[0])}</span>`; };
   const scoreChip = (l) => `<span class="apo-score s-${l.score || 'none'}${l.score_override ? ' manual' : ''}" title="${l.score ? `Score ${l.score}${l.score_override ? ' (handmatig)' : ' (automatisch)'}` : 'Nog geen score'}">${esc(l.score || '–')}</span>`;
+  const emailChip = (l) => {
+    const x = EMAIL_STATUS[l.email_status];
+    return x ? `<span class="chip st-${x[1]}" title="${esc(l.email_source ? `${x[2]} (${l.email_source})` : x[2])}">${esc(x[0])}</span>` : '';
+  };
+  const nicheChip = (l) => (l.niche_doubt ? `<span class="chip st-orange" title="Volgens hun website: ${esc(l.niche_doubt_reason || 'geen interieurbedrijf')}">past dit? ${esc(l.niche_doubt_reason || '')}</span>` : '');
   const stepChip = (l) => `<span class="apo-step"><span class="dots">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= (l.step || 0) ? 'on' : ''}"></i>`).join('')}</span><span class="num small muted">${l.step || 0}/5</span></span>`;
   const mapsUrl = (l) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([l.company, l.city].filter(Boolean).join(' '))}`;
   const pageUrl = (l) => `${l.page_url || `https://socialwave-agency.nl/a/${encodeURIComponent(l.slug)}`}?me=1`;
@@ -2679,12 +2709,27 @@ if (MOCK) {
   }
   function viewLeads() {
     const all = filtered(), g = GROUPS.find((x) => x.id === A.group);
-    const list = g ? all.filter((l) => inGroup(g, l)) : all;
+    let list = g ? all.filter((l) => inGroup(g, l)) : all;
+    // Gestopt, split by why: each stop reason, and the other ends (reply no, unsubscribed, bounced).
+    let split = '';
+    if (g?.id === 'gestopt') {
+      const kind = (l) => (l.status === 'gestopt' ? stopReason(l) : l.status);
+      const kinds = [...Object.keys(STOP), 'geen_interesse', 'afgemeld', 'bounced'];
+      const count = (k) => list.filter((l) => kind(l) === k).length;
+      if (A.stop && !kinds.includes(A.stop)) A.stop = '';
+      split = `<div class="stabs apo-stops"><button data-apo-stop="" class="${A.stop ? '' : 'on'}">Alle redenen <span>${list.length}</span></button>${kinds
+        .filter((k) => STOP[k] || count(k)).map((k) => `<button data-apo-stop="${k}" class="${A.stop === k ? 'on' : ''}">${esc(STOP[k] || STATUS_A[k][0])} <span>${count(k)}</span></button>`).join('')}</div>`;
+      if (A.stop) list = list.filter((l) => kind(l) === A.stop);
+      // The button counts every lead with this reason, not only what the search box shows.
+      const inReason = A.leads.filter((l) => l.status === 'gestopt' && !l.is_test && stopReason(l) === A.stop).length;
+      if (STOP[A.stop] && inReason) split += `<div class="note-row" style="margin-bottom:12px"><button class="btn danger" data-apo="remove-stopped" data-reason="${A.stop}" data-count="${inReason}">${icon('x')} Verwijder alle ${inReason} (${esc(STOP[A.stop].toLowerCase())})</button><span class="small muted">Een volgende import slaat deze bedrijven over.</span></div>`;
+    }
     const tabs = [`<button data-apo-group="" class="${!g ? 'on' : ''}">Alles <span>${all.length}</span></button>`]
       .concat(GROUPS.map((x) => `<button data-apo-group="${x.id}" class="${g?.id === x.id ? 'on' : ''}">${x.title} <span>${all.filter((l) => inGroup(x, l)).length}</span></button>`)).join('');
     const rows = list.map((l) => `<tr data-apo-lead="${l.id}">
         <td class="co"><b>${esc(l.company)}${l.is_test ? ' <span class="chip st-grey">test</span>' : ''}${l.phone_missing ? ` <span class="chip st-red" title="Nummer ontbreekt">${icon('phone')}</span>` : ''}${needsPersonal(l) ? ` <span class="chip st-apo" title="${esc(l.personal_error ? `Geen persoonlijke zin: ${l.personal_error}` : 'Nog geen persoonlijke zin: mail 1 wacht')}">geen zin</span>` : ''}</b><div>${esc([leadName(l), l.city].filter(Boolean).join(' · ') || l.email || '')}</div></td>
-        <td>${achip(l.status)}</td>
+        <td>${achip(l.status)}${l.status === 'gestopt' ? `<div class="small muted">${esc(STOP[stopReason(l)] || '')}</div>` : ''}</td>
+        <td>${emailChip(l)}${l.niche_doubt ? ` ${nicheChip(l)}` : ''}</td>
         <td>${scoreChip(l)}</td>
         <td>${stepChip(l)}</td>
         <td><span class="sig num ${l.page_views ? 'on' : ''}" style="${l.page_views ? 'color:var(--apo)' : ''}" title="Pagina ${l.page_views || 0}x bekeken">${icon('eye')} ${l.page_views || 0}</span></td>
@@ -2697,9 +2742,9 @@ if (MOCK) {
         <select class="sel" id="apo-score" aria-label="Score">${[['', 'Alle scores'], ['A', 'Score A'], ['B', 'Score B'], ['C', 'Score C'], ['-', 'Zonder score']].map(([v, t]) => `<option value="${v}" ${A.score === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <select class="sel" id="apo-sort" aria-label="Sorteer">${[['next', 'Volgende mail'], ['visit', 'Laatst bezocht'], ['score', 'Score'], ['name', 'Naam']].map(([v, t]) => `<option value="${v}" ${A.sort === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
       </div>
-      <div class="stabs">${tabs}</div>
+      <div class="stabs">${tabs}</div>${split}
       <div class="card tablewrap">${list.length ? `<table>
-        <thead><tr><th>Bedrijf</th><th>Status</th><th>Score</th><th>Stap</th><th>Bezoek</th><th>Volgende mail</th><th>Mailbox</th></tr></thead>
+        <thead><tr><th>Bedrijf</th><th>Status</th><th>E-mail</th><th>Score</th><th>Stap</th><th>Bezoek</th><th>Volgende mail</th><th>Mailbox</th></tr></thead>
         <tbody>${rows}</tbody></table>` : `<div class="empty"><b>Geen leads</b>${A.leads.length ? 'Niks gevonden met dit filter.' : 'Importeer een CSV uit Apollo bij Instellingen.'}</div>`}</div>`;
   }
 
@@ -2721,6 +2766,8 @@ if (MOCK) {
       case 'intake': return [`Intake ingepland${d.at || d.meeting_at ? `: ${fFull.format(new Date(d.at || d.meeting_at))}` : ''}`, 'cal', 'green'];
       case 'note': return [`Notitie: ${d.text || ''}`, 'note', 'grey'];
       case 'import': return ['Geïmporteerd', 'upload', 'grey'];
+      case 'email_verified': return [`E-mail: ${EMAIL_STATUS[d.status]?.[0] || d.status || ''}${d.result ? ` (NeverBounce: ${CHECK[d.result] || d.result})` : ''}${d.to && d.to !== d.from ? ` · nu ${d.to}` : ''}`, 'mail', d.status === 'invalid' ? 'red' : 'blue'];
+      case 'email_switched': return [`Adres gewisseld naar ${d.to || ''}`, 'mail', 'blue'];
       default: return [e.type.replace(/_/g, ' '), 'check', 'grey'];
     }
   }
@@ -2729,7 +2776,7 @@ if (MOCK) {
     return `<button class="btn icon x" data-apo="close" aria-label="Sluiten">${icon('x')}</button>
       <h2>${esc(l.company)} ${scoreChip(l)}</h2>
       <div class="who">${esc([leadName(l), l.title, l.city].filter(Boolean).join(' · '))}</div>
-      <div class="chips">${achip(l.status)} ${stepChip(l)} <span class="chip st-apo">Apollo</span>${l.is_test ? ' <span class="chip st-grey">test</span>' : ''}${l.do_not_contact ? ' <span class="chip st-red">Niet contacteren</span>' : ''}</div>`;
+      <div class="chips">${achip(l.status)}${l.status === 'gestopt' ? ` <span class="chip st-grey">${esc(STOP[stopReason(l)] || '')}</span>` : ''} ${emailChip(l)} ${stepChip(l)} <span class="chip st-apo">Apollo</span>${l.is_test ? ' <span class="chip st-grey">test</span>' : ''}${l.do_not_contact ? ' <span class="chip st-red">Niet contacteren</span>' : ''}</div>`;
   }
 
   function body(l, events) {
@@ -2758,16 +2805,21 @@ if (MOCK) {
         <button class="btn" data-apo="call" data-id="${l.id}">${icon('check')} Belresultaat</button>
         ${canStop ? `<button class="btn danger" data-apo="stop" data-id="${l.id}">${icon('stop')} Stop</button>` : ''}
         ${stopped ? `<button class="btn" data-apo="resume" data-id="${l.id}">${icon('play')} Hervat</button>` : ''}
+        ${['intake', 'closing', 'klant'].includes(l.status) ? '' : `<button class="btn danger" data-apo="remove" data-id="${l.id}" title="Echt verwijderen: ook niet meer bij een volgende import">${icon('x')} Verwijder</button>`}
       </div>
+      ${l.niche_doubt && l.status === 'nieuw' ? `<div class="card"><div class="apo-warn">${icon('alert')}<div><b>Past dit bedrijf wel in de niche?</b><span>Volgens hun website: ${esc(l.niche_doubt_reason || 'geen interieurbedrijf')}. Er is niks gestopt, jij beslist.</span></div></div>
+        <div class="note-row" style="margin-top:10px"><button class="btn small apo-primary" data-apo="niche-ok" data-id="${l.id}">Past wel</button><button class="btn small danger" data-apo="niche-stop" data-id="${l.id}">Past niet, stop</button></div></div>` : ''}
       ${l.reply_snippet ? `<div class="card"><h2>Reactie${l.reply_class ? ` · ${esc(l.reply_class)}` : ''}</h2><div class="reply">${esc(unent(l.reply_snippet))}</div></div>` : ''}
       ${personalCard(l)}
+      ${emailCard(l)}
       <div class="card"><h2>Contact</h2><div class="rows">
-        ${l.email ? `<div>${icon('mail', 'faint')}<span><a href="mailto:${esc(l.email)}">${esc(l.email)}</a></span></div>` : ''}
+        ${l.email && !('email_status' in l) ? `<div>${icon('mail', 'faint')}<span><a href="mailto:${esc(l.email)}">${esc(l.email)}</a></span></div>` : ''}
         <div>${icon('phone', 'faint')}<span class="apo-phone">
           <input class="apo-in" id="apo-phone" type="tel" value="${esc(l.phone || '')}" placeholder="Nummer invullen" aria-label="Telefoon">
           <button class="btn small" data-apo="phone-save" data-id="${l.id}">Bewaar</button>
           ${l.phone ? `<button class="btn icon" style="padding:3px" data-copy="${esc(l.phone)}" data-what="Nummer" title="Kopieer">${icon('copy')}</button>` : ''}
-          ${l.phone_missing ? '<span class="chip st-red">nummer ontbreekt</span>' : ''}</span></div>
+          ${l.phone_missing ? '<span class="chip st-red">nummer ontbreekt</span>' : ''}
+          <span class="small muted">${esc(phoneNote(l))}</span></span></div>
         <div>${icon('pin', 'faint')}<span><a href="${esc(mapsUrl(l))}" target="_blank" rel="noopener">Zoek ${esc(l.company)} in Google Maps</a></span></div>
         ${web ? `<div>${icon('globe', 'faint')}<span><a href="${esc(web)}" target="_blank" rel="noopener">${esc(host(l.website || l.domain))}</a></span></div>` : ''}
         ${li ? `<div>${icon('users', 'faint')}<span><a href="${esc(li)}" target="_blank" rel="noopener">LinkedIn</a></span></div>` : ''}
@@ -2789,6 +2841,32 @@ if (MOCK) {
         ${l.notes ? `<div class="note"><div class="note-text">${esc(l.notes)}</div></div>` : ''}
         ${notes.map((e) => `<div class="note"><div class="note-meta">${icon('note')}<span>${due(e.at)}</span></div><div class="note-text">${esc(e.data?.text || '')}</div></div>`).join('') || (l.notes ? '' : '<p class="muted small">Nog geen notities.</p>')}</div>
       <div class="card"><h2>Activiteit</h2><div class="timeline">${acts.length ? acts.map((e) => { const [t, ic, c] = describeEv(e); return `<div class="ev c-${c}"${c === 'apo' ? ' style="--c:var(--apo)"' : ''}>${c === 'apo' ? icon(ic).replace('class="i ', 'style="color:var(--apo)" class="i ') : icon(ic)}<span>${esc(t)}</span><span class="t">${rel(e.at)}</span></div>`; }).join('') : '<p class="muted">Nog geen activiteit.</p>'}</div></div>`;
+  }
+
+  const phoneNote = (l) => (!('phone_source' in l) ? '' : l.phone_source ? `Bron: ${l.phone_source}` : l.phone ? 'Bron: Apollo, nog niet gecheckt' : 'Nog niet op hun website gezocht');
+
+  /** The address in use, Apollo's and the website's, with one click to switch (until mail 1 is sent). */
+  function emailCard(l) {
+    if (!('email_status' in l)) return ''; // before migration 0037
+    const use = lowMail(l.email), orig = lowMail(l.email_original) || use, site = lowMail(l.email_site);
+    const st = EMAIL_STATUS[l.email_status] || EMAIL_STATUS.unverified;
+    const can = (l.step || 0) === 0 && ['nieuw', 'gestopt'].includes(l.status);
+    const bad = (a) => ['invalid', 'disposable'].includes(l.email_checks?.[a]?.result);
+    const row = (label, addr, which, empty) => {
+      const res = addr && l.email_checks?.[addr]?.result;
+      return `<div>${icon(which === 'site' ? 'globe' : 'users', 'faint')}<span class="k">${label}</span><span class="apo-mail">${addr
+        ? `<span>${esc(addr)}</span>${res ? ` <span class="small muted">${esc(CHECK[res] || res)}</span>` : ''}${addr === use ? ' <span class="chip st-apo">in gebruik</span>'
+          : can && !bad(addr) ? ` <button class="btn small" data-apo="use-email" data-id="${l.id}" data-use="${which}">Gebruik dit</button>` : ''}`
+        : `<span class="muted">${empty}</span>`}</span></div>`;
+    };
+    return `<div class="card"><h2>E-mailadres ${emailChip(l)}</h2>
+      ${okEmail(l) ? '' : `<div class="apo-warn">${icon('alert')}<div><b>Er gaat geen mail naar dit adres</b><span>${esc(st[2])}.</span></div></div>`}
+      <div class="rows">
+        <div>${icon('mail', 'faint')}<span class="k">In gebruik</span><span><a href="mailto:${esc(l.email)}">${esc(l.email)}</a></span></div>
+        ${row('Apollo', orig, 'original', '–')}
+        ${row('Website', site, 'site', l.site_checked_at ? 'geen adres gevonden' : 'nog niet gelezen')}
+      </div>
+      <p class="small muted" style="margin-top:8px">${esc([l.email_source ? `Bron: ${l.email_source}` : '', l.email_checked_at ? `gecheckt ${rel(l.email_checked_at)}` : '', l.email_apollo_status ? `status in Apollo: ${l.email_apollo_status}` : ''].filter(Boolean).join(' · '))}</p></div>`;
   }
 
   /** Mail 1 is always personal: the sentence ({{persoonlijk}}), where it came from, and a way to change it. */
@@ -2952,6 +3030,7 @@ if (MOCK) {
     const REASON = { duplicate: 'staat er al in', duplicate_domain: 'bedrijf staat er al in', lead_engine: 'al een Lead Engine-lead', deleted: 'eerder verwijderd',
       register: 'in het centrale register', no_email: 'geen e-mailadres', bad_email: 'ongeldig e-mailadres', same_company: 'tweede contact van hetzelfde bedrijf',
       do_not_contact: 'niet contacteren', no_company: 'geen bedrijfsnaam' };
+    const ver = A.ver, sv = st?.verification;
     $('#apo-view').innerHTML = `
       <div class="grid g-2">
         <div class="stack">
@@ -2963,6 +3042,7 @@ if (MOCK) {
             ${q ? `<div class="apo-kpis" style="margin-top:12px"><div><div class="v num">${n(q.waiting)}</div><div class="l">wachtend</div></div><div><div class="v num">${n(q.A)} · ${n(q.B)} · ${n(q.C)}</div><div class="l">A · B · C</div></div><div><div class="v num">${n(q.due_today)}</div><div class="l">vandaag aan de beurt</div></div><div><div class="v num">${n(st.calls_open)}</div><div class="l">open belafspraken</div></div></div>` : ''}
             ${st?.personal ? `<div class="apo-kpis" style="margin-top:10px"><div><div class="v num">${n(st.personal.ready)}</div><div class="l">persoonlijke zin klaar</div></div><div><div class="v num">${n(st.personal.pending)}</div><div class="l">zin nog te schrijven</div></div><div><div class="v num" style="${n(st.personal.failed) ? 'color:var(--apo)' : ''}">${n(st.personal.failed)}</div><div class="l">lukte niet · zelf invullen</div></div></div>` : ''}
             ${st?.media ? `<div class="apo-kpis" style="margin-top:10px"><div><div class="v num">${n(st.media.ready)}</div><div class="l">video-thumbnail klaar</div></div><div><div class="v num">${n(st.media.pending)}</div><div class="l">thumbnail nog te maken</div></div><div><div class="v num" style="${n(st.media.failed) ? 'color:var(--apo)' : ''}">${n(st.media.failed)}</div><div class="l">site niet bereikbaar</div></div></div>` : ''}
+            ${sv ? `<div class="apo-kpis" style="margin-top:10px"><div><div class="v num" style="${n(sv.waiting) ? 'color:var(--apo)' : ''}">${n(sv.waiting)}</div><div class="l">wacht op verificatie</div></div><div><div class="v num">${n(sv.valid) + n(sv.confirmed_on_site)}</div><div class="l">Apollo-adres bevestigd</div></div><div><div class="v num">${n(sv.site)}</div><div class="l">adres van de website</div></div>${st.phones ? `<div><div class="v num">${n(st.phones.pending)}</div><div class="l">telefoon nog te checken</div></div>` : ''}${n(st.niche_doubt) ? `<div><div class="v num" style="color:var(--apo)">${n(st.niche_doubt)}</div><div class="l">niche-twijfel</div></div>` : ''}</div>` : ''}
           </div>
           <div class="card"><h2>Instellingen</h2>
             <div class="ed" style="grid-template-columns:130px 1fr">
@@ -2977,6 +3057,13 @@ if (MOCK) {
             <p class="small muted" style="margin-top:8px">Eén contact per bedrijf. Bedrijven die al in de Lead Engine zitten of eerder verwijderd zijn, slaat hij over.</p>
             ${imp ? `<div style="margin-top:12px"><div class="apo-kpis"><div><div class="v num">${n(imp.rows)}</div><div class="l">rijen</div></div><div><div class="v num" style="color:var(--green)">${n(imp.added)}</div><div class="l">toegevoegd</div></div><div><div class="v num">${(imp.skipped || []).length}</div><div class="l">overgeslagen</div></div></div>
               ${(imp.skipped || []).length ? `<div class="tablewrap" style="max-height:260px;overflow-y:auto;margin-top:10px"><table class="apo-skip"><thead><tr><th>Bedrijf</th><th>E-mail</th><th>Reden</th></tr></thead><tbody>${imp.skipped.map((x) => `<tr style="cursor:default"><td>${esc(x.company || '–')}</td><td class="muted">${esc(x.email || '–')}</td><td>${esc(REASON[x.reason] || String(x.reason || '').replace(/_/g, ' '))}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>` : ''}
+          </div>
+          <div class="card"><h2>E-mails verifiëren <span class="sub">bestand van NeverBounce</span></h2>
+            <div class="note-row"><input type="file" id="apo-ver-csv" accept=".csv,text/csv"><button class="btn apo-primary" data-apo="verify-import">${icon('upload')} Verwerk</button></div>
+            <p class="small muted" style="margin-top:8px">Geldig: het Apollo-adres wordt gebruikt. Niet geldig: het adres van hun website. Is dat er ook niet, dan stopt de lead (bouncerisico). Is hun website nog niet gelezen, dan wacht de lead. Leads die niet in het bestand staan, veranderen niet.</p>
+            ${sv ? `<p class="small muted" style="margin-top:6px">Automatisch na elke import: <b>${sv.automatic ? 'aan' : 'uit'}</b>${sv.automatic ? '' : ' (secret NEVERBOUNCE_API_KEY staat nog niet in Supabase)'}</p>` : ''}
+            ${sv?.last_error ? `<p class="small" style="margin-top:6px;color:var(--red)">${esc(sv.last_error.error)} (${rel(sv.last_error.at)})</p>` : ''}
+            ${ver ? `<div class="apo-kpis" style="margin-top:12px">${[[ver.rows, 'rijen'], [ver.valid, 'geldig'], [ver.site, 'naar websiteadres'], [ver.confirmed_on_site, 'staat op website'], [ver.stopped, 'gestopt'], [ver.waiting, 'wacht op website'], [n(ver.still_stopped) + n(ver.recorded), 'alleen genoteerd'], [ver.unmatched, 'niet in Apollo'], [ver.ignored, 'geen resultaat']].map(([v, t]) => `<div><div class="v num">${n(v)}</div><div class="l">${t}</div></div>`).join('')}</div>` : ''}
           </div>
           <div class="card"><h2>Testleads</h2>
             <p class="small muted" style="margin-bottom:10px">5 testleads naar je testontvangers, om de hele flow te proberen. Tellen nergens mee.</p>
@@ -3019,13 +3106,14 @@ if (MOCK) {
 
   // ───────── events ─────────
   document.addEventListener('click', async (e) => {
-    const t = e.target.closest('[data-apo],[data-apo-lead],[data-apo-group],[data-apo-period],[data-apo-ph]');
+    const t = e.target.closest('[data-apo],[data-apo-lead],[data-apo-group],[data-apo-stop],[data-apo-period],[data-apo-ph]');
     if (!t) {
       if (e.target.closest('#scrim')) closeLead();
       return;
     }
     if (t.dataset.apoLead) { e.stopPropagation(); openLead(t.dataset.apoLead, t.dataset.apoFocus); return; }
-    if (t.dataset.apoGroup != null) { A.group = t.dataset.apoGroup; viewLeads(); return; }
+    if (t.dataset.apoGroup != null) { A.group = t.dataset.apoGroup; A.stop = ''; viewLeads(); return; }
+    if (t.dataset.apoStop != null) { A.stop = t.dataset.apoStop; viewLeads(); return; }
     if (t.dataset.apoPeriod) { A.period = t.dataset.apoPeriod; viewCompare(); return; }
     if (t.dataset.apoPh) {
       const box = t.closest('[data-apo-tpl]'), step = box.dataset.apoTpl;
@@ -3051,6 +3139,63 @@ if (MOCK) {
       t.disabled = true;
       const r = await action('stop', { lead_id: l.id });
       if (r) { putLead(r.lead); toast('Gestopt'); refreshOpen(); } else t.disabled = false;
+      return;
+    }
+    if (k === 'use-email' && l) {
+      const use = t.dataset.use, to = lowMail(use === 'site' ? l.email_site : l.email_original);
+      const sure = use === 'site' || l.email_checks?.[to]?.result === 'valid' || to === lowMail(l.email_site);
+      if (!sure && !confirm(`${to} is niet bevestigd. Mail 1 wacht dan tot het adres geverifieerd is. Toch wisselen?`)) return;
+      t.disabled = true;
+      const r = await action('set_email', { lead_id: l.id, use });
+      if (r) { putLead(r.lead); toast(`Adres is nu ${r.lead?.email || to}`); refreshOpen(); } else t.disabled = false;
+      return;
+    }
+    if (k === 'niche-ok' && l) {
+      t.disabled = true;
+      if (await update('apollo_leads', { niche_doubt: false }, { id: l.id })) { putLead({ id: l.id, niche_doubt: false }); toast('Past in de niche'); refreshOpen(); } else t.disabled = false;
+      return;
+    }
+    if (k === 'niche-stop' && l) {
+      if (!confirm(`${l.company} stoppen omdat het niet in de niche past? Er gaan geen mails naartoe.`)) return;
+      t.disabled = true;
+      const r = await action('stop', { lead_id: l.id, reason: 'niche' });
+      if (r) { putLead(r.lead); toast('Gestopt: past niet in de niche'); refreshOpen(); } else t.disabled = false;
+      return;
+    }
+    if (k === 'remove' && l) {
+      if (!confirm(`${l.company} echt verwijderen?\n\nDe lead, de leadpagina en alle activiteit gaan weg. Dit kan niet ongedaan worden gemaakt.${l.is_test ? '' : ' Een volgende import slaat dit bedrijf over.'}`)) return;
+      t.disabled = true;
+      const r = await action('remove_lead', { lead_id: l.id, reason: l.status === 'gestopt' ? stopReason(l) : 'handmatig' });
+      if (r) {
+        A.leads = A.leads.filter((x) => x.id !== l.id); A.tasks = A.tasks.filter((x) => x.lead_id !== l.id);
+        if (MOCK) MD.leads = A.leads;
+        A.status = null;
+        closeLead(); badge(); draw(); toast('Verwijderd');
+      } else t.disabled = false;
+      return;
+    }
+    if (k === 'remove-stopped') {
+      const reason = t.dataset.reason, cnt = Number(t.dataset.count);
+      if (!confirm(`Alle ${cnt} leads met reden "${STOP[reason]}" echt verwijderen?\n\nDe leads en al hun activiteit gaan weg. Dit kan niet ongedaan worden gemaakt. Een volgende import slaat deze bedrijven over.`)) return;
+      t.disabled = true;
+      const r = await action('remove_stopped', { stop_reason: reason, expected: cnt });
+      if (r) toast(`${n(r.removed)} leads verwijderd`);
+      A.status = null;
+      await loadAll(); draw();
+      return;
+    }
+    if (k === 'verify-import') {
+      const file = $('#apo-ver-csv').files?.[0];
+      if (!file) { toast('Kies eerst het bestand van NeverBounce'); return; }
+      if (file.size > 8 * 1024 * 1024) { toast('Dit bestand is te groot (max 8 MB)'); return; }
+      if (!confirm(`${file.name} verwerken?\n\nLeads waarvan geen enkel adres te bevestigen is, worden gestopt.`)) return;
+      t.disabled = true; t.textContent = 'Verwerken…';
+      const r = await action('import_verification', { filename: file.name, csv: await file.text() });
+      t.disabled = false; t.innerHTML = `${icon('upload')} Verwerk`;
+      if (!r) return;
+      A.ver = r; A.status = null;
+      toast(`${n(r.matched)} leads bijgewerkt`);
+      await loadAll(); viewSettings();
       return;
     }
     if (k === 'resume' && l) {
@@ -3082,7 +3227,8 @@ if (MOCK) {
       const v = $('#apo-phone').value.trim() || null;
       t.disabled = true;
       if (await update('apollo_leads', { phone: v }, { id: l.id })) {
-        putLead({ id: l.id, phone: v, phone_missing: !v });
+        // The database sets phone_source too (migration 0037): typed by hand, so the website check leaves it alone.
+        putLead({ id: l.id, phone: v, phone_missing: !v, ...(v !== (l.phone || null) ? { phone_source: 'handmatig ingevuld' } : {}) });
         toast(v ? 'Nummer bewaard' : 'Nummer weggehaald');
         refreshOpen();
       }
@@ -3282,6 +3428,18 @@ if (MOCK) {
         last_visit_at: visited ? iso(now - (i + 1) * 0.7 * H) : null, reply_at: statuses[i] === 'gereageerd' ? iso(now - 5 * H) : null,
         reply_snippet: statuses[i] === 'gereageerd' ? 'Hoi Jiang, leuk filmpje! Bel me volgende week maar even.' : null, reply_class: statuses[i] === 'gereageerd' ? 'positief' : null,
         call_attempts: i === 2 ? 1 : 0, call_outcome: i === 2 ? 'geen_gehoor' : null, is_test: i === 11, do_not_contact: false, import_order: i, notes: null,
+        ...(() => {
+          const orig = `${first.toLowerCase()}@${slug}.example`, site = `info@${slug}.example`, at = iso(now - 20 * H);
+          const es = ['valid', 'site', 'valid', 'confirmed_on_site', 'unverified', 'site', 'valid', 'valid', 'valid', 'unverified', 'valid', 'valid'][i];
+          return {
+            email: es === 'site' ? site : orig, email_original: orig, email_site: es === 'site' ? site : es === 'confirmed_on_site' ? orig : i % 4 === 0 ? site : null, email_status: es,
+            email_source: { valid: 'Apollo, geldig volgens NeverBounce', site: `website (Apollo had ${orig})`, confirmed_on_site: 'Apollo, staat zo op de website', unverified: 'Apollo, nog niet gecheckt' }[es],
+            email_checked_at: es === 'unverified' ? null : at, email_apollo_status: 'verified', site_checked_at: i === 4 ? null : at,
+            email_checks: es === 'valid' ? { [orig]: { result: 'valid', at, by: 'NeverBounce' } } : es === 'site' ? { [orig]: { result: 'catchall', at, by: 'NeverBounce' } } : {},
+            phone_source: [1, 5, 8].includes(i) ? 'niet gevonden op de website' : ['website, komt overeen met Apollo', null, 'Google Maps', 'website (Apollo had +31612345678)'][i % 4], phone_checked_at: i % 4 === 1 ? null : at,
+            niche_doubt: i === 5, niche_doubt_reason: i === 5 ? 'catering of horeca' : null, stop_reason: i === 9 ? 'bouncerisico' : null,
+          };
+        })(),
         created_at: iso(now - 9 * 24 * H), updated_at: iso(now - H),
       };
     });
@@ -3331,11 +3489,21 @@ if (MOCK) {
       case 'status': return { settings: MD.settings, mailboxes: MD.mailboxes.filter((m) => m.engine === 'apollo').map((m, i) => ({ ...m, password_set: i === 0, sent_today: 4 - i, new_today: 2 - i, last_check_at: now, last_error: null })),
         queue: { waiting: MD.leads.filter((x) => x.status === 'nieuw').length, A: 2, B: 1, C: 1, unscored: 1, due_today: 3 }, calls_open: MD.tasks.filter((t) => t.state === 'open').length,
         personal: { ready: MD.leads.filter((x) => x.personal).length, pending: MD.leads.filter((x) => needsPersonal(x) && !x.personal_error).length, failed: MD.leads.filter((x) => needsPersonal(x) && x.personal_error).length },
-        media: { ready: MD.leads.filter((x) => x.media_at).length, pending: MD.leads.filter((x) => !x.media_at && !x.media_error).length, failed: MD.leads.filter((x) => !x.media_at && x.media_error).length } };
+        media: { ready: MD.leads.filter((x) => x.media_at).length, pending: MD.leads.filter((x) => !x.media_at && !x.media_error).length, failed: MD.leads.filter((x) => !x.media_at && x.media_error).length },
+        verification: { waiting: MD.leads.filter(awaitsVerification).length, valid: 1, site: 1, confirmed_on_site: 0, automatic: false, last_error: null },
+        phones: { checked: 8, pending: MD.leads.filter((x) => !x.phone_checked_at).length }, niche_doubt: MD.leads.filter((x) => x.niche_doubt && x.status === 'nieuw').length };
+      case 'set_email': {
+        const to = b.use === 'site' ? l.email_site : l.email_original, es = to === l.email_site ? (to === l.email_original ? 'confirmed_on_site' : 'site') : l.email_checks?.[to]?.result === 'valid' ? 'valid' : 'unverified';
+        Object.assign(l, { email: to, email_status: es, email_source: es === 'site' ? `website (Apollo had ${l.email_original})` : es === 'valid' ? 'Apollo, geldig volgens NeverBounce' : 'Apollo, nog niet bevestigd' });
+        ev('email_switched', { to }); return { lead: l };
+      }
+      case 'remove_lead': return { removed: 1 };
+      case 'remove_stopped': { const k = MD.leads.length; MD.leads = MD.leads.filter((x) => !(x.status === 'gestopt' && !x.is_test && stopReason(x) === b.stop_reason)); A.leads = MD.leads; return { removed: k - MD.leads.length }; }
+      case 'import_verification': { const rows = b.csv.split(/\r?\n/).filter((x) => x.trim()).length - 1; return { rows, ignored: 0, matched: rows, unmatched: 0, valid: rows, site: 0, confirmed_on_site: 0, stopped: 0, waiting: 0, still_stopped: 0, recorded: 0 }; }
       case 'set_score': Object.assign(l, { score_override: b.score, score: b.score || l.score_auto }); return { lead: l };
       case 'set_personal': Object.assign(l, { personal: b.text, personal_at: b.text ? now : null, personal_error: null, personal_facts: b.text ? [] : l.personal_facts }); return { lead: l };
-      case 'stop': Object.assign(l, { status: 'gestopt', next_send_at: null }); ev('status_change', { to: 'gestopt' }); return { lead: l };
-      case 'resume': Object.assign(l, { status: 'actief', next_send_at: new Date(Date.now() + 864e5).toISOString() }); ev('status_change', { to: 'actief' }); return { lead: l };
+      case 'stop': Object.assign(l, { status: 'gestopt', stop_reason: b.reason || 'handmatig', next_send_at: null }); ev('status_change', { to: 'gestopt' }); return { lead: l };
+      case 'resume': Object.assign(l, { status: 'actief', stop_reason: null, next_send_at: new Date(Date.now() + 864e5).toISOString() }); ev('status_change', { to: 'actief' }); return { lead: l };
       case 'add_note': ev('note', { text: b.text }); return { ok: true };
       case 'log_call': {
         ev('call_logged', { outcome: b.outcome, at: b.at, note: b.note });
