@@ -186,6 +186,7 @@
 
   <footer class="ap-foot"><a href="/website">Social Wave Agency</a> · Limburg · <a href="/privacy">Privacy</a></footer>
 
+  <script src="/a/reel.js?v=1"></script>
   <script>
   (function () {
     'use strict';
@@ -410,6 +411,7 @@
       watchView();
       mountWidget(d);
       $('toPlan').addEventListener('click', function (e) { e.preventDefault(); showPlan(true); });
+      if (window.__apReel) window.__apReel(d, slug); // their own intro video, when one was made (a/reel.js)
       if (location.hash === '#plan') {
         showPlan(false);
         setTimeout(function () { $('plan').scrollIntoView({ behavior: 'auto', block: 'start' }); }, 60);

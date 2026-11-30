@@ -11,6 +11,10 @@
       "destination": "https://urlpudzyeumiunaireeh.supabase.co/storage/v1/object/public/apollo-media/:file"
     },
     {
+      "source": "/a/r/:file([a-z0-9-]+\\.(?:mp4|jpg))",
+      "destination": "https://urlpudzyeumiunaireeh.supabase.co/storage/v1/object/public/apollo-reels/:file"
+    },
+    {
       "source": "/a/:slug([a-z0-9-]+)",
       "destination": "/a"
     }
