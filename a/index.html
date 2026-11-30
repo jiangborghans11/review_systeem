@@ -308,10 +308,14 @@
       var ev = [], raf = 0;
       v.playsInline = true;
       v.setAttribute('aria-label', 'Persoonlijke video van Jiang voor ' + (d.company || 'jullie') + ', met ondertiteling');
+      /* Any other video than the first intro brings its own subtitles and still next to it: <name>.json and
+         <name>.jpg (the frame Jiang picked). The first intro keeps /a/captions.json and its 0.8 s frame. */
+      var base = /\/jiang-intro\.mp4/.test(video) ? null : video.replace(/\.mp4(?:[?#].*)?$/, '');
+      if (base && base !== video) v.poster = base + '.jpg';
       v.src = video + (video.indexOf('#') < 0 ? '#t=0.8' : '');
       img.src = site;
       img.addEventListener('error', function () { f.classList.remove('ap-loom'); showVideo(video); });
-      if (!MOCK || !params.has('nocaps')) fetch('/a/captions.json').then(function (r) { return r.ok ? r.json() : null; })
+      if (!MOCK || !params.has('nocaps')) fetch(base && base !== video ? base + '.json' : '/a/captions.json').then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) { if (j) ev = cues(j.segments); }).catch(function () {});
 
       function paint() {
