@@ -3008,8 +3008,8 @@ if (MOCK) {
           <div class="small muted">${esc(m.display_name || '')}${facts ? ` · ${esc(facts)}` : ''}</div>
           ${x.last_error ? `<div class="small" style="color:var(--red)">${esc(x.last_error)}</div>` : ''}
           <div class="small" data-apo-check-result></div></div>
-        <label class="small muted">per dag <input class="apo-in" type="number" min="0" max="200" name="daily_limit" value="${n(m.daily_limit)}"></label>
-        <label class="small muted">nieuw <input class="apo-in" type="number" min="0" max="100" name="new_per_day" value="${m.new_per_day ?? ''}" placeholder="${Math.floor(n(m.daily_limit) / 5)}"></label>
+        <input type="hidden" name="daily_limit" value="${n(m.daily_limit)}">
+        <label class="small muted" title="Alle follow-ups komen hier bovenop">nieuw per dag <input class="apo-in" type="number" min="0" max="100" name="new_per_day" value="${m.new_per_day ?? ''}" placeholder="${Math.floor(n(m.daily_limit) / 5)}"></label>
         <label class="apo-sw" style="border:0;padding:0"><input type="checkbox" name="active" ${m.active ? 'checked' : ''} aria-label="Actief"></label>
         <button class="btn small apo-primary" data-apo="mbox-save">Bewaar</button>
         <button class="btn small" data-apo="mbox-check">Test verbinding</button>
@@ -3273,9 +3273,9 @@ if (MOCK) {
       sheet('Mailbox toevoegen', `<div class="ed">
           <span>E-mail</span><input name="email" type="email" required placeholder="naam@domein.nl">
           <span>Naam</span><input name="display_name" value="Jiang Borghans">
-          <span>Per dag</span><input name="daily_limit" type="number" min="0" max="200" value="20">
-          <span>Nieuw per dag</span><input name="new_per_day" type="number" min="0" max="100" placeholder="automatisch (1/5)">
-        </div><p class="small muted">Alleen een eigen Apollo-adres, nooit een Lead Engine-adres. SMTP/IMAP van TransIP staan standaard goed. Het wachtwoord zet Claude in het secret APOLLO_MAILBOX_PASSWORDS.</p>`, 'Toevoegen', async (form) => {
+          <input name="daily_limit" type="hidden" value="25">
+          <span>Nieuw per dag</span><input name="new_per_day" type="number" min="0" max="100" value="5">
+        </div><p class="small muted">Follow-ups komen bovenop het aantal nieuwe mails. Alleen een eigen Apollo-adres, nooit een Lead Engine-adres. SMTP/IMAP van TransIP staan standaard goed. Het wachtwoord zet Claude in het secret APOLLO_MAILBOX_PASSWORDS.</p>`, 'Toevoegen', async (form) => {
         const email = form.email.value.trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Vul een geldig e-mailadres in'); return false; }
         if (A.mailboxes.some((m) => m.email === email)) { toast(A.mailboxes.find((m) => m.email === email).engine === 'lead_engine' ? 'Dit adres is van de Lead Engine' : 'Deze mailbox staat er al'); return false; }
