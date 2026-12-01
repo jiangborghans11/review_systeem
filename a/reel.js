@@ -66,7 +66,7 @@
         fl.className = 'lp-float'; fl.id = 'giftFloat'; fl.setAttribute('aria-hidden', 'true');
         fl.innerHTML =
           '<button class="lp-float__go" id="giftGo" type="button" tabindex="-1"><span class="lp-float__thumb"><img src="' + esc(base) + '.jpg" alt=""></span>' +
-            '<span class="lp-float__txt"><b>Jullie video staat klaar</b><small>Van jullie eigen website</small></span><span class="lp-float__cta">Bekijk</span></button>' +
+            '<span class="lp-float__txt"><b>Jullie video staat klaar</b><small>Speciaal voor jullie gemaakt</small></span><span class="lp-float__cta">Bekijk</span></button>' +
           '<button class="lp-float__x" id="giftX" type="button" tabindex="-1" aria-label="Sluiten">&times;</button>';
         document.body.appendChild(fl);
         fl.querySelector('img').addEventListener('error', function () { this.style.display = 'none'; });
