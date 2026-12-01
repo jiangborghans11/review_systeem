@@ -474,6 +474,15 @@ td.co div { color: var(--muted); font-size: 12.5px; max-width: 260px; overflow: 
 :root { --apo: #B98A00; --apo-soft: #FBF4DC; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --apo: #E8C04A; --apo-soft: #3A300C; } }
 :root[data-theme="dark"] { --apo: #E8C04A; --apo-soft: #3A300C; }
+.apo-over .frow .bar span, .apo-over .bars .col:not(.zero), .apo-over .mbox .meter span:not(.full) { background: var(--apo); }
+.apo-over .frow .bar span { min-width: 0; }
+.apo-over .week div div { background: none; padding: 0; border-radius: 0; }
+.apo-over .bars .b.today .d { color: var(--apo); }
+.apo-over .pipe { grid-template-columns: repeat(6, 1fr); }
+.apo-over button.stage { border: 0; font: inherit; text-align: left; cursor: pointer; }
+.apo-visit { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 0; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.apo-visit:first-of-type { border-top: 0; }
+@media (max-width: 900px) { .apo-over .pipe { grid-template-columns: repeat(2, 1fr); } }
 .apo-chip, .st-apo { color: var(--apo); background: var(--apo-soft); }
 .tabs a.apo-tab.on { color: var(--apo); }
 .apo-logo { width: 16px; height: 16px; border-radius: 4px; }
@@ -2435,7 +2444,7 @@ if (MOCK) {
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   });
 
-  const VIEWS = ['bellen', 'leads', 'vergelijking', 'instellingen'];
+  const VIEWS = ['overzicht', 'bellen', 'leads', 'vergelijking', 'instellingen'];
   const STATUS_A = {
     nieuw: ['Wachtend', 'grey'], actief: ['In sequence', 'apo'], klaar: ['Alle mails weg', 'grey'],
     gereageerd: ['Gereageerd', 'orange'], geinteresseerd: ['Geïnteresseerd', 'green'], intake: ['Intake', 'green'],
@@ -2495,7 +2504,7 @@ if (MOCK) {
 
   const A = {
     ok: null, loadedAt: 0, leads: [], tasks: [], templates: [], mailboxes: [], settings: null, status: null,
-    stats: {}, period: 'week', view: 'bellen', group: '', stop: '', ver: null, score: '', q: '', sort: 'next',
+    stats: {}, period: 'week', view: 'overzicht', ev: null, evFailed: false, group: '', stop: '', ver: null, score: '', q: '', sort: 'next',
     open: null, openSlug: null, imp: null, subscribed: false, lastFocus: {},
   };
 
@@ -2540,6 +2549,8 @@ if (MOCK) {
         if (!q[4].data) throw new Error('settings.apollo ontbreekt');
         A.leads = q[0].data || []; A.tasks = q[1].data || []; A.templates = q[2].data || [];
         A.mailboxes = q[3].data || []; A.settings = q[4].data.value || {};
+        // Overzicht's extra numbers load apart: when they fail, the rest of the tab still works.
+        try { A.ev = await overviewEvents(); A.evFailed = false; } catch (e) { A.evFailed = true; console.warn('Apollo-overzicht:', e?.message || e); }
         subscribe();
       }
       A.ok = true;
@@ -2552,6 +2563,23 @@ if (MOCK) {
     badge();
     if (UI.tab === 'apollo') draw(true);
     if (A.openSlug && A.ok) { const l = A.leads.find((x) => x.slug === A.openSlug); A.openSlug = null; if (l) openLead(l.id); }
+  }
+
+  /** Every video play, reply and intake, plus the mails of the last 8 days. All or nothing: half would be wrong. */
+  async function overviewEvents() {
+    const since = new Date(Date.now() - 8 * 864e5).toISOString(), size = 1000;
+    const all = async (types, from) => {
+      const out = [];
+      for (;;) { // at most 1000 rows per request: read on until a page isn't full
+        let q = sb.from('apollo_events').select('id,lead_id,type,at,data').in('type', types);
+        if (from) q = q.gte('at', from);
+        const { data, error } = await q.order('id').range(out.length, out.length + size - 1);
+        if (error) throw error;
+        out.push(...(data || []));
+        if ((data || []).length < size) return out;
+      }
+    };
+    return (await Promise.all([all(['video_play', 'reply', 'intake']), all(['sent'], since)])).flat();
   }
 
   let again;
@@ -2647,17 +2675,113 @@ if (MOCK) {
       ${A.ok === null ? '<div class="card"><div class="skel"></div><div class="skel" style="width:60%"></div></div>'
       : A.ok === false ? `<div class="card apo-off">${logo('apo-logo')}<b>Apollo is nog niet actief</b>De tabellen of functies staan nog niet live. De Lead Engine werkt gewoon door.<br><br><button class="btn" data-apo="reload">${icon('refresh')} Opnieuw proberen</button></div>`
       : `<div class="stabs apo-sub">
+          <a href="#apollo/overzicht" class="${A.view === 'overzicht' ? 'on' : ''}">${icon('chart')} Overzicht</a>
           <a href="#apollo/bellen" class="${A.view === 'bellen' ? 'on' : ''}">${icon('phone')} Bellen <span>${calls}</span></a>
           <a href="#apollo/leads" class="${A.view === 'leads' ? 'on' : ''}">${icon('users')} Leads <span>${A.leads.filter((l) => !l.is_test).length}</span></a>
           <a href="#apollo/vergelijking" class="${A.view === 'vergelijking' ? 'on' : ''}">${icon('chart')} Vergelijking</a>
           <a href="#apollo/instellingen" class="${A.view === 'instellingen' ? 'on' : ''}">${icon('gear')} Instellingen</a>
         </div><div id="apo-view"></div>`}`;
     if (!A.ok) return;
+    if (A.view === 'overzicht') viewOverview();
     if (A.view === 'bellen') viewCalls();
     if (A.view === 'leads') viewLeads();
     if (A.view === 'vergelijking') viewCompare();
     if (A.view === 'instellingen') viewSettings();
     if (keepFocus) { const i = $('#apo-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  }
+
+  // ───────── Overzicht (same layout as the Lead Engine's) ─────────
+  /**
+   * Counted from apollo_leads + apollo_events, test leads left out; the app's ApolloOverviewStats uses the same rules.
+   * Every funnel step counts unique leads that got mail 1, so no share is above 100%. Apollo doesn't measure opens.
+   */
+  function overviewStats() {
+    const real = A.leads.filter((l) => !l.is_test), ids = new Set(real.map((l) => l.id));
+    const ev = (A.ev || []).filter((e) => ids.has(e.lead_id)).sort((a, b) => a.at.localeCompare(b.at));
+    const of = (type) => new Set(ev.filter((e) => e.type === type).map((e) => e.lead_id));
+    const video = of('video_play'), intake = of('intake');
+    const mailed = real.filter((l) => l.first_sent_at), st = (...x) => real.filter((l) => x.includes(l.status)).length;
+    const num = (fn) => mailed.filter(fn).length;
+    const funnel = [
+      ['Verstuurd', mailed.length],
+      ['Pagina bekeken', num((l) => l.first_visit_at || l.page_views > 0)],
+      ['Video bekeken', num((l) => video.has(l.id))],
+      ['Gereageerd', num((l) => l.reply_at)],
+      ['Intake', num((l) => intake.has(l.id) || ['intake', 'closing', 'klant'].includes(l.status))],
+      ['Closing', num((l) => ['closing', 'klant'].includes(l.status))],
+      ['Klant', num((l) => l.status === 'klant')],
+    ];
+    const sources = ['Mail 1', 'Follow-up 1', 'Follow-up 2', 'Follow-up 3', 'Follow-up 4', 'Bellen'].map((title) => ({ title, replies: 0, intakes: 0 }));
+    const seen = new Set();
+    for (const e of ev) {
+      const key = `${e.type}:${e.lead_id}`, mail = Math.min(Math.max(n(e.data?.step), 1), 5) - 1;
+      if (!['reply', 'intake'].includes(e.type) || seen.has(key)) continue;
+      seen.add(key);
+      if (e.type === 'reply') sources[mail].replies++;
+      else sources[e.data?.by === 'call' ? 5 : mail].intakes++;
+    }
+    const todayK = dayKey(new Date()), noon = new Date(`${todayK}T12:00:00Z`);
+    const days = [6, 5, 4, 3, 2, 1, 0].map((i) => dayKey(new Date(noon.getTime() - i * 864e5)));
+    const monday = dayKey(new Date(noon.getTime() - ((noon.getUTCDay() + 6) % 7) * 864e5));
+    const thisWeek = (v) => !!v && dayKey(new Date(v)) >= monday;
+    const sent = ev.filter((e) => e.type === 'sent').map((e) => ({ day: dayKey(new Date(e.at)), first: n(e.data?.step) === 1, from: lowMail(e.data?.from) }));
+    return {
+      real, video, funnel, sources, st, todayK,
+      days: days.map((day) => ({ day, sent: sent.filter((x) => x.day === day).length })),
+      today: sent.filter((x) => x.day === todayK),
+      week: { sent: num((l) => thisWeek(l.first_sent_at)), replies: real.filter((l) => thisWeek(l.reply_at)).length,
+        intakes: new Set(ev.filter((e) => e.type === 'intake' && thisWeek(e.at)).map((e) => e.lead_id)).size },
+      // The engine's rule for mail 1: line, thumbnail, own reel and a verified address.
+      ready: real.filter((l) => l.status === 'nieuw' && !n(l.step) && String(l.personal || '').trim() && l.media_at && l.reel_at && okEmail(l)).length,
+    };
+  }
+
+  function viewOverview() {
+    if (!A.ev && !A.evFailed && !MOCK) { $('#apo-view').innerHTML = '<div class="card"><div class="skel"></div><div class="skel" style="width:60%"></div></div>'; return; }
+    const s = overviewStats(), sent = s.funnel[0][1], f = Object.fromEntries(s.funnel);
+    const kpi = (ic, color, v, l, c) => `<div class="card kpi"><div class="ic ${color}">${icon(ic)}</div><div class="v num">${v}</div><div class="l">${l}</div><div class="c">${c}</div></div>`;
+    const rows = s.funnel.map(([l, v]) => `<div class="frow"><span class="muted">${l}</span><div class="bar"><span style="width:${sent && v ? Math.max(1, (v / sent) * 100) : 0}%"></span></div><span class="n num">${v}<small>${l === 'Verstuurd' ? '' : pct(v, sent)}</small></span></div>`).join('');
+    const most = Math.max(1, ...s.sources.map((x) => x.replies + x.intakes));
+    const src = s.sources.some((x) => x.replies || x.intakes)
+      ? s.sources.map((x) => `<div class="frow"><span class="muted">${x.title}</span><div class="bar"><span style="width:${((x.replies + x.intakes) / most) * 100}%"></span></div><span class="n num small">${x.replies} / ${x.intakes}</span></div>`).join('')
+        + '<div class="faint small">Reacties / intakes. Geteld bij de laatste mail ervoor, of bij het telefoongesprek. Eén keer per lead.</div>'
+      : '<p class="muted">Nog geen reacties of intakes.</p>';
+    const pipe = GROUPS.filter((g) => g.st).map((g) => `<button class="stage ${['reactie', 'intake'].includes(g.id) && s.st(...g.st) ? 'good' : ''}" data-apo-stage="${g.id}"><div class="v num">${s.st(...g.st)}</div><div class="l">${g.title}</div></button>`).join('');
+    const max = Math.max(1, ...s.days.map((x) => x.sent));
+    const bars = s.days.map((x) => `<div class="b ${x.day === s.todayK ? 'today' : ''}"><div class="col ${x.sent ? '' : 'zero'}" style="height:${x.sent ? Math.max(6, (x.sent / max) * 100) : 3}%"><em class="num">${x.sent || ''}</em></div><span class="d">${fWd.format(new Date(x.day + 'T12:00:00Z')).replace('.', '')}</span></div>`).join('');
+    const boxes = A.mailboxes.filter((m) => m.engine === 'apollo' && m.active).map((m) => {
+      const mine = s.today.filter((x) => x.from === lowMail(m.email)), first = mine.filter((x) => x.first).length, fu = mine.length - first;
+      const limit = m.new_per_day ?? Math.max(n(m.daily_limit) > 0 ? 1 : 0, Math.floor(n(m.daily_limit) / 5));
+      return `<div class="mbox"><b title="${esc(m.email)}">${esc(m.email)}</b><span class="num small"><b>${first}</b>/${limit} nieuw</span><div class="meter"><span class="${first >= limit ? 'full' : ''}" style="width:${limit ? Math.min(100, (first / limit) * 100) : 0}%"></span></div><span class="faint small">${fu} follow-up${fu === 1 ? '' : 's'}</span></div>`;
+    }).join('') || '<p class="muted">Geen actieve Apollo-mailboxen.</p>';
+    const seen = s.real.filter((l) => l.last_visit_at).sort((a, b) => b.last_visit_at.localeCompare(a.last_visit_at));
+    const live = seen.filter((l) => Date.now() - new Date(l.last_visit_at) < 15 * 60e3);
+    const visits = seen.slice(0, 8).map((l) => `<button class="apo-visit" data-apo-lead="${l.id}"><b>${esc(l.company)}</b><span class="small muted">${rel(l.last_visit_at)} · ${n(l.page_views)}x${s.video.has(l.id) ? ' · video bekeken' : ''}</span></button>`).join('')
+      || '<p class="muted">Nog niemand.</p>';
+    $('#apo-view').innerHTML = `<div class="apo-over">
+      ${A.evFailed ? `<div class="apo-warn">${icon('refresh')}<span>Niet alle cijfers konden laden. Ververs om het opnieuw te proberen.</span></div>` : ''}
+      ${live.map((l) => `<div class="watch" data-apo-lead="${l.id}"><span class="live"></span><div><b>${esc(l.company)} was net op de pagina</b><div class="small muted">${rel(l.last_visit_at)}</div></div></div>`).join('')}
+      <div class="grid g-kpi" style="margin-bottom:16px">
+        ${kpi('send', 'apo', sent, 'Gemaild', `${s.week.sent} deze week`)}
+        ${kpi('open', 'apo', pct(f['Pagina bekeken'], sent), 'Pagina bekeken', `${f['Pagina bekeken']} van ${sent}`)}
+        ${kpi('play', 'green', pct(f['Video bekeken'], sent), 'Video bekeken', `${f['Video bekeken']} leads`)}
+        ${kpi('reply', 'orange', f.Gereageerd, 'Reacties', `${s.week.replies} deze week`)}
+        ${kpi('cal', 'green', s.st('intake', 'closing'), 'Gesprekken', `${s.st('intake')} intake · ${s.st('closing')} closing · ${s.st('klant')} klant${s.st('klant') === 1 ? '' : 'en'}`)}
+      </div>
+      <div class="card" style="margin-bottom:16px"><h2>Pipeline <span class="sub">${s.real.length} leads · ${s.ready} klaar voor mail 1 · ${Math.max(0, s.st('nieuw') - s.ready)} nog niet compleet</span></h2><div class="pipe">${pipe}</div></div>
+      <div class="grid g-2">
+        <div class="stack">
+          <div class="card"><h2>Funnel <span class="sub">% van alle leads die mail 1 kregen</span></h2><div class="funnel">${rows}</div><div class="faint small" style="margin-top:10px">Apollo meet niet of een mail is geopend.</div></div>
+          <div class="card"><h2>Waar komt de reactie vandaan <span class="sub">per stap</span></h2><div class="funnel">${src}</div></div>
+        </div>
+        <div class="stack">
+          <div class="card"><h2>Mailboxen vandaag</h2>${boxes}</div>
+          <div class="card"><h2>Deze week</h2>
+            <div class="week"><div><div class="v num">${s.week.sent}</div><div class="l">nieuwe mails</div></div><div><div class="v num">${s.week.replies}</div><div class="l">reacties</div></div><div><div class="v num">${s.week.intakes}</div><div class="l">intakes</div></div></div>
+            <div class="bars">${bars}</div><div class="faint small" style="margin-top:6px">Alle mails per dag (nieuw en follow-ups), laatste 7 dagen</div></div>
+          <div class="card"><h2>Pagina bekeken <span class="sub">${seen.length} leads</span></h2>${visits}</div>
+        </div>
+      </div></div>`;
   }
 
   // ───────── Bellen ─────────
@@ -3106,12 +3230,13 @@ if (MOCK) {
 
   // ───────── events ─────────
   document.addEventListener('click', async (e) => {
-    const t = e.target.closest('[data-apo],[data-apo-lead],[data-apo-group],[data-apo-stop],[data-apo-period],[data-apo-ph]');
+    const t = e.target.closest('[data-apo],[data-apo-lead],[data-apo-stage],[data-apo-group],[data-apo-stop],[data-apo-period],[data-apo-ph]');
     if (!t) {
       if (e.target.closest('#scrim')) closeLead();
       return;
     }
     if (t.dataset.apoLead) { e.stopPropagation(); openLead(t.dataset.apoLead, t.dataset.apoFocus); return; }
+    if (t.dataset.apoStage) { A.group = t.dataset.apoStage; A.stop = ''; location.hash = '#apollo/leads'; return; }
     if (t.dataset.apoGroup != null) { A.group = t.dataset.apoGroup; A.stop = ''; viewLeads(); return; }
     if (t.dataset.apoStop != null) { A.stop = t.dataset.apoStop; viewLeads(); return; }
     if (t.dataset.apoPeriod) { A.period = t.dataset.apoPeriod; viewCompare(); return; }
@@ -3400,7 +3525,7 @@ if (MOCK) {
   // ───────── ?mock: synthetic data only (never real leads) ─────────
   let MD = null;
   function mockInit() {
-    if (MD) { A.leads = MD.leads; A.tasks = MD.tasks.filter((t) => t.state === 'open'); return; }
+    if (MD) { A.leads = MD.leads; A.ev = MD.events; A.tasks = MD.tasks.filter((t) => t.state === 'open'); return; }
     const now = Date.now(), H = 3600e3, iso = (ms) => new Date(ms).toISOString();
     const co = [['Keukenstudio Noord', 'Sanne', 'de Vries', 'Heerlen'], ['Badkamerhuis Oost', 'Tom', 'Jansen', 'Sittard'], ['Interieur Atelier Maas', 'Lisa', 'Bakker', 'Maastricht'],
       ['Tegelhal Zuid', 'Mark', 'Visser', 'Venlo'], ['Showroom Lindenhof', 'Eva', 'Smit', 'Roermond'], ['Keuken & Co Voorbeeld', 'Bram', 'Meijer', 'Weert'],
@@ -3452,7 +3577,8 @@ if (MOCK) {
         events.push({ id: events.length + 1, lead_id: l.id, at: l.last_visit_at, type: 'page_view', data: {} });
         events.push({ id: events.length + 1, lead_id: l.id, at: iso(new Date(l.last_visit_at).getTime() + 30e3), type: 'video_play', data: {} });
       }
-      if (l.reply_snippet) events.push({ id: events.length + 1, lead_id: l.id, at: l.reply_at, type: 'reply', data: { snippet: l.reply_snippet } });
+      if (l.reply_snippet) events.push({ id: events.length + 1, lead_id: l.id, at: l.reply_at, type: 'reply', data: { snippet: l.reply_snippet, step: l.step } });
+      if (l.status === 'intake') events.push({ id: events.length + 1, lead_id: l.id, at: iso(now - 4 * H), type: 'intake', data: { by: 'call', step: l.step } });
     });
     MD = {
       leads, tasks, events,
@@ -3472,7 +3598,7 @@ if (MOCK) {
       ],
       settings: { enabled: true, sending: false, test_mode: true, test_fast: true, test_recipients: ['test@voorbeeld.example'], window: [9, 16], video_url: null, thumb_url: 'https://socialwave-agency.nl/a/thumb.jpg', call_hours: [9, 17] },
     };
-    A.leads = MD.leads; A.tasks = MD.tasks.filter((t) => t.state === 'open'); A.templates = MD.templates; A.mailboxes = MD.mailboxes; A.settings = MD.settings;
+    A.leads = MD.leads; A.ev = MD.events; A.tasks = MD.tasks.filter((t) => t.state === 'open'); A.templates = MD.templates; A.mailboxes = MD.mailboxes; A.settings = MD.settings;
   }
   function mockStats(p) {
     const f = { week: 1, maand: 4, totaal: 9 }[p];
