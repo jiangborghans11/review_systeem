@@ -55,7 +55,7 @@
         sec.className = 'lp-gift'; sec.id = 'cadeau';
         sec.innerHTML =
           '<div class="lp-gift__text"><div class="lp-eyebrow">Alvast voor jullie gemaakt</div>' +
-            '<h2 style="margin-top:8px">Jullie eigen introvideo.</h2><p>Gemaakt van jullie website. Gratis, en helemaal van jullie.</p></div>' +
+            '<h2 style="margin-top:8px">Jullie eigen introvideo.</h2><p>Speciaal voor jullie gemaakt. Gratis, en helemaal van jullie.</p></div>' +
           '<div class="lp-reel"><video id="gift" src="' + esc(base) + '.mp4" poster="' + esc(base) + '.jpg" playsinline preload="none"></video>' +
             '<button class="lp-play" id="giftPlay" type="button" aria-label="Speel de video voor ' + esc(company) + ' af">' + play + '</button></div>' +
           '<div class="lp-gift__dl"><a class="btn btn--dark" href="' + esc(base) + '.mp4" download="' + esc(company) + ' - Social Wave.mp4">Download video</a></div>';
