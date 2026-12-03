@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Social Wave voor restaurants — Meer reviews en reserveringen via e-mail</title>
-  <meta name="description" content="E-mailcampagnes voor restaurants. Wij laten je eigen gasten terugkomen en een Google-review achterlaten. Al voor 25+ restaurants, van Akropolis Geleen tot Rokin 85 in Amsterdam.">
+  <meta name="description" content="E-mailcampagnes voor restaurants. Wij laten je eigen gasten terugkomen en een Google-review achterlaten. Al voor 25+ restaurants, van Akropolis Geleen tot Won Yip in Amsterdam.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="Social Wave voor restaurants">
   <meta property="og:description" content="+889 Google-reviews en 23 reserveringen uit een handvol e-mailcampagnes. Bekijk de cases.">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="/site/site.css?v=7">
   <style>
     /* ---------- Restaurants page additions (same tokens as site.css) ---------- */
+    .nav__cta { margin-left: auto; }
     .logos__row--many { gap: 28px clamp(24px, 3.4vw, 48px); }
     .logo--sm { height: 36px; }
     .logo--md { height: 48px; }
@@ -62,27 +63,29 @@
     .result-row .result { margin-top: 0; }
     .result-row .result__to { font-size: 38px; }
 
-    /* Rokin 85 feature */
-    .feature {
-      position: relative; overflow: hidden; border-radius: var(--r-xl);
-      background: linear-gradient(180deg, #f5f8ff 0%, #e6efff 100%);
-      display: grid; grid-template-columns: 1.1fr .9fr; min-height: 560px;
-    }
-    .feature__body { padding: 56px 0 56px 56px; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 2; }
-    .feature__body h3 { margin-top: 14px; font-size: clamp(32px, 4vw, 50px); line-height: 1.04; font-weight: 700; letter-spacing: -0.04em; }
-    .feature__body p { margin-top: 16px; font-size: 18px; color: var(--muted); max-width: 480px; }
-    .feature__big { display: flex; align-items: baseline; gap: 14px; margin-top: 30px; }
-    .feature__big .result__from { font-size: 40px; }
-    .feature__big .result__to { font-size: clamp(64px, 8vw, 96px); }
-    .feature__visual { position: relative; }
-    .feature__visual img { position: absolute; right: 0; bottom: 0; height: 96%; width: auto; max-width: none; }
-    .feature__notifs { position: absolute; left: 0; top: 56px; display: flex; flex-direction: column; gap: 10px; z-index: 3; }
-    .feature__notifs .notif__card { width: 270px; max-width: none; animation: float2 6s ease-in-out infinite; }
-    .feature__notifs .notif__card:nth-child(2) { margin-left: 34px; animation-delay: -2s; }
-    .feature__notifs .notif__card:nth-child(3) { margin-left: 8px; animation-delay: -4s; }
-    .notif__star { width: 38px; height: 38px; border-radius: 10px; flex: none; display: grid; place-items: center; background: #fff; color: #ffb800; font-size: 20px; box-shadow: 0 0 0 1px var(--line); }
-    .notif__card .stars { color: #ffb800; letter-spacing: 1px; }
+
+    /* Won Yip */
+    .wy { position: relative; overflow: hidden; border-radius: var(--r-xl); background: linear-gradient(180deg, #f5f8ff 0%, #e8f0ff 100%); display: grid; grid-template-columns: 1fr 1fr; min-height: 640px; }
+    .wy__portrait { position: relative; }
+    .wy__portrait::before { content: ""; position: absolute; left: 50%; bottom: 8%; width: 82%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, #fff 0%, rgba(255,255,255,.55) 45%, transparent 70%); }
+    .wy__portrait img { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 94%; width: auto; max-width: none; }
+    .wy__tag { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 980px; background: rgba(255,255,255,.82); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); font-size: 14px; font-weight: 600; box-shadow: var(--shadow-sm); animation: float2 6s ease-in-out infinite; }
+    .wy__tag--a { left: 34px; top: 56px; }
+    .wy__tag--b { right: 26px; top: 46%; animation-delay: -3s; }
+    .wy__tag .dot { width: 8px; height: 8px; }
     @keyframes float2 { 50% { transform: translateY(-6px); } }
+    .wy__body { padding: 56px 56px 48px 16px; display: flex; flex-direction: column; justify-content: center; }
+    .wy__name { font-size: 15px; font-weight: 600; color: var(--blue); }
+    .wy__body h3 { margin-top: 8px; font-size: clamp(34px, 4vw, 52px); line-height: 1.02; font-weight: 700; letter-spacing: -0.042em; }
+    .tl { list-style: none; margin-top: 30px; border-top: 1px solid rgba(0,0,0,.08); }
+    .tl li { display: grid; grid-template-columns: 118px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(0,0,0,.08); }
+    .tl b { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+    .tl span { font-size: 16px; color: var(--ink-2); line-height: 1.45; }
+    .wy__result { margin-top: 26px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #fff; border-radius: var(--r-md); padding: 16px 20px; box-shadow: var(--shadow-sm); }
+    .wy__result p { font-size: 15px; color: var(--muted); line-height: 1.4; }
+    .wy__result p b { color: var(--ink); font-weight: 600; }
+    .wy__result strong { flex: none; font-size: 28px; font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
+    .wy__result strong em { font-style: normal; color: #c7c7cc; font-weight: 600; }
 
     /* Campaign tiles */
     .bento--r .tile--photo { grid-column: span 2; grid-row: span 2; }
@@ -102,11 +105,9 @@
       .rcase__photo { padding: 20px 20px 0; }
       .rcase__photo img { min-height: 0; aspect-ratio: 16 / 10; }
       .rcase--flip .rcase__rating, .rcase__rating { left: 36px; }
-      .feature { grid-template-columns: 1fr; }
-      .feature__body { padding: 44px 32px 0; }
-      .feature__visual { height: 460px; }
-      .feature__visual img { right: 50%; transform: translateX(50%); height: 100%; }
-      .feature__notifs { left: 16px; top: 20px; }
+      .wy { grid-template-columns: 1fr; }
+      .wy__portrait { height: 520px; order: 0; }
+      .wy__body { padding: 8px 40px 44px; }
       .bento--r .tile, .bento--r .tile--wide { grid-column: span 1; }
       .bento--r .tile--photo { grid-column: 1 / -1; }
     }
@@ -122,10 +123,12 @@
       .rcase__rating, .rcase--flip .rcase__rating { left: 24px; top: 24px; }
       .rcase__body { padding: 24px 20px 28px; }
       .result-row { grid-template-columns: 1fr; }
-      .feature { border-radius: 28px; }
-      .feature__body { padding: 32px 22px 0; }
-      .feature__visual { height: 400px; }
-      .feature__notifs .notif__card { width: 230px; font-size: 13px; }
+      .wy { border-radius: 28px; }
+      .wy__portrait { height: 420px; }
+      .wy__tag--a { left: 16px; top: 22px; } .wy__tag--b { right: 12px; }
+      .wy__body { padding: 4px 22px 30px; }
+      .tl li { grid-template-columns: 1fr; gap: 2px; }
+      .wy__result { flex-direction: column; align-items: flex-start; }
       .bento--r .tile, .bento--r .tile--wide, .bento--r .tile--photo { grid-column: auto; }
     }
   </style>
@@ -139,14 +142,7 @@
       <a href="/website" class="nav__logo" aria-label="Social Wave home">
         <img src="/site/media/sw-icon.png" alt="Social Wave">
       </a>
-      <nav class="nav__links" id="navLinks">
-        <a href="#cases">Cases</a>
-        <a href="#rokin85">Rokin 85</a>
-        <a href="#aanpak">Aanpak</a>
-        <a href="#contact">Contact</a>
-      </nav>
       <a href="/plan" class="btn btn--dark btn--sm nav__cta">Plan een gesprek</a>
-      <button class="nav__toggle" id="navToggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
     </div>
   </header>
 
@@ -185,7 +181,6 @@
           <img src="/site/media/restaurants/logo-labodega-w.png" alt="La Bodega Maastricht" class="logo logo--lg">
           <img src="/site/media/restaurants/logo-akropolis-w.png" alt="Akropolis Geleen" class="logo logo--sm">
           <img src="/site/media/restaurants/logo-wieetsjaf-w.png" alt="Dé Wieëtsjaf Kerkrade" class="logo logo--lg">
-          <img src="https://rokin85.com/wp-content/uploads/2025/02/logo-rokin-2-2.svg" alt="Gastropub Rokin 85 Amsterdam" class="logo logo--md" onerror="this.outerHTML='<span class=&quot;logo-text&quot;>ROKIN 85<small>GASTRO PUB</small></span>'">
           <img src="/site/media/restaurants/logo-brazza-w.png" alt="Brazza Valkenburg" class="logo logo--sm">
           <img src="/site/media/restaurants/logo-elfuego-w.png" alt="El Fuego Valkenburg" class="logo logo--md">
           <img src="/site/media/restaurants/logo-larossa-w.png" alt="La Rossa Valkenburg" class="logo logo--sm">
@@ -284,24 +279,33 @@
       </div>
     </section>
 
-    <!-- ROKIN 85 -->
-    <section class="section" id="rokin85" style="padding-top:20px">
+    <!-- WON YIP -->
+    <section class="section" id="wonyip" style="padding-top:40px">
       <div class="wrap">
-        <article class="feature reveal">
-          <div class="feature__body">
-            <div class="case__meta"><span>Gastropub Rokin 85 · Amsterdam</span></div>
-            <h3>Rokin 85 van Won Yip. Van 60 naar 211 reviews.</h3>
-            <p>Een gloednieuwe gastropub bij de Dam, met nog maar 60 reviews. Eén reviewcampagne naar de eigen gasten later stond de teller op 211.</p>
-            <div class="feature__big"><span class="result__from">60</span><span class="result__arrow">→</span><span class="result__to" data-count="211">211</span><span class="result__delta">3,5×</span></div>
-            <p style="font-size:14px;margin-top:10px">Nu: 361 reviews met 4,7 sterren.</p>
+        <div class="section__head reveal">
+          <span class="kicker">Ook in Amsterdam</span>
+          <h2>De horecakoning<br><span class="muted">van de Dam.</span></h2>
+          <p>Won Yip bouwde in dertig jaar een van de grootste horecabedrijven van Amsterdam. Voor zijn nieuwste zaak werkt hij met ons.</p>
+        </div>
+        <article class="wy reveal">
+          <div class="wy__portrait">
+            <span class="wy__tag wy__tag--a"><span class="dot"></span>Mr. Damsquare</span>
+            <span class="wy__tag wy__tag--b">Amsterdamse horecakoning</span>
+            <img src="/site/media/restaurants/wonyip.png" alt="Won Yip, horecaondernemer in Amsterdam">
           </div>
-          <div class="feature__visual">
-            <div class="feature__notifs" aria-hidden="true">
-              <div class="notif__card"><span class="notif__star">★</span><div><b>Nieuwe Google-review</b><span><em class="stars">★★★★★</em> Rokin 85</span></div></div>
-              <div class="notif__card"><span class="notif__star">★</span><div><b>Nieuwe Google-review</b><span><em class="stars">★★★★★</em> Rokin 85</span></div></div>
-              <div class="notif__card"><span class="notif__star">★</span><div><b>Nieuwe Google-review</b><span><em class="stars">★★★★★</em> Rokin 85</span></div></div>
+          <div class="wy__body">
+            <span class="wy__name">Won Yip</span>
+            <h3>Van één café in Goes tot de Dam.</h3>
+            <ul class="tl">
+              <li><b>19 jaar</b><span>Koopt zijn eerste café, aan de Grote Markt in Goes.</span></li>
+              <li><b>Een jaar later</b><span>Opent zijn eerste zaak op de Dam in Amsterdam.</span></li>
+              <li><b>Vandaag</b><span>Bijna alle horeca op en rond de Dam is van hem. Zijn bijnaam: Mr. Damsquare.</span></li>
+              <li><b>Ook</b><span>Investeerder in vastgoed en startups, en mede-initiatiefnemer van het Chinees Nieuwjaar in Amsterdam.</span></li>
+            </ul>
+            <div class="wy__result">
+              <p><b>Gastropub aan het Rokin.</b> Zijn nieuwste zaak kreeg een reviewcampagne van ons.</p>
+              <strong><em>60 →</em> 211</strong>
             </div>
-            <img src="/site/media/restaurants/wonyip.png" alt="Won Yip, eigenaar van Gastropub Rokin 85">
           </div>
         </article>
       </div>
@@ -449,10 +453,6 @@
     'use strict';
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /* Nav */
-    var nav = document.getElementById('nav'), toggle = document.getElementById('navToggle');
-    toggle.addEventListener('click', function () { var o = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', o); });
-    document.querySelectorAll('#navLinks a').forEach(function (a) { a.addEventListener('click', function () { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', false); }); });
 
     /* Count-up + bars */
     var nl = function (n) { return Math.round(n).toLocaleString('nl-NL'); };
@@ -485,7 +485,7 @@
     var script = [
       { q: 'Meer Google-reviews voor ons restaurant', a: 'Akropolis Geleen ging met één campagne van 812 naar 1.076 reviews.' },
       { q: 'Meer reserveringen op doordeweekse avonden', a: 'Eén mailing bij Akropolis: 14 reserveringen, zo’n €1.700 omzet.' },
-      { q: 'Werkt dit ook buiten Limburg?', a: 'Rokin 85 in Amsterdam, van Won Yip: van 60 naar 211 reviews.' },
+      { q: 'Werken jullie ook buiten Limburg?', a: 'Zeker. Ook Won Yip, de horecakoning van de Dam, koos voor ons.' },
       { q: 'Ons terras moet voller deze zomer', a: 'La Bodega: een sangria-campagne en 9 reserveringen erbij.' },
       { q: 'Wij hebben een café, werkt het daar ook?', a: 'Dé Wieëtsjaf in Kerkrade: +174 reviews uit één campagne.' }
     ];
