@@ -49,7 +49,8 @@ async function onboardingPreview(url, id) {
 // deleted: the files stay in the repo and the leads stay in the database. Still served: Jiang's own videos
 // (/v/media/jiang-*) and the unsubscribe page (/a/afmelden). To bring the pages back, set LEADS_OFFLINE = false.
 const LEADS_OFFLINE = true;
-const STILL_ONLINE = /^\/(v\/media\/jiang-[a-z0-9.-]+|a\/afmelden(\.html)?|a\/apollo-logo\.svg)$/;
+// Test page for the restaurant VSL (Jiang, 3 Dec 2026): /v/akropolis-geleen-test and its media stay reachable.
+const STILL_ONLINE = /^\/(v\/media\/jiang-[a-z0-9.-]+|v\/akropolis-geleen-test(\.html)?|v\/media\/akropolis-geleen-test-[a-z0-9.-]+|a\/afmelden(\.html)?|a\/apollo-logo\.svg)$/;
 const OFFLINE_HTML = `<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Social Wave</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;
 justify-content:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#111;text-align:center;padding:24px}
