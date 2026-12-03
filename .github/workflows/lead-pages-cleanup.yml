@@ -4,9 +4,10 @@ name: lead-pages-cleanup
 # slugs (GET /functions/v1/lead-pages); this only deletes those files, in one commit through the GitHub API (no
 # checkout of the 3 GB repo). Vercel deploys the smaller site after the commit.
 # One-time setup: repo secret PAGES_CLEANUP_SECRET (same value as the Supabase function secret).
+# Schedule off since 3 Dec 2026 (Jiang: lead pages offline, nothing gets deleted). Manual run only.
 on:
-  schedule:
-    - cron: "15 4 * * *"
+  # schedule:
+  #   - cron: "15 4 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
