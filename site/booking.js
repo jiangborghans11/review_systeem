@@ -57,6 +57,7 @@
     { title: 'Werken jullie met een reserveringssysteem?', custom: 'res', fields: [] },
     { title: 'Wat zijn jullie rustigste dagen?', sub: 'Kies er één of meer.', custom: 'days', fields: [] },
     { title: 'Hoe actief zijn jullie nu met Google-reviews?', sub: 'Schuif naar wat het beste past.', custom: 'reviews', fields: [] },
+    { title: 'Wat is de gemiddelde besteding per persoon?', sub: 'Een schatting is goed.', custom: 'spend', fields: [] },
     { title: 'Hoe kan ik je bereiken?', fields: [
       { id: 'wEmail', name: 'email', ph: 'E-mailadres', type: 'email', ac: 'email', req: true },
       { id: 'wPhone', name: 'phone', ph: 'Persoonlijk 06-nummer', type: 'tel', ac: 'tel', mode: 'tel', req: true }
@@ -64,6 +65,7 @@
   ];
   var DAYS = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
   var RATE = ['', 'Er gebeurt nog niks mee', 'Af en toe', 'Redelijk', 'Actief', 'Heel actief'];
+  function euro(n) { return '€' + n + (+n >= 100 ? '+' : ''); }
   function customHtml(kind) {
     if (kind === 'res') return '<div class="wgt__seg" role="radiogroup" aria-label="Reserveringssysteem">' +
         '<label><input type="radio" name="wRes" value="ja"><span>Ja</span></label>' +
@@ -76,6 +78,10 @@
         '<div class="wgt__rateval"><b data-rateval>3</b><span data-ratelbl>' + RATE[3] + '</span></div>' +
         '<input id="wRev" type="range" min="1" max="5" step="1" value="3" aria-label="Hoe actief met Google-reviews, 1 tot 5">' +
         '<div class="wgt__ratescale"><span>1 · Niks</span><span>5 · Heel actief</span></div></div>';
+    if (kind === 'spend') return '<div class="wgt__rate">' +
+        '<div class="wgt__rateval"><b data-spendval>' + euro(35) + '</b><span>per persoon</span></div>' +
+        '<input id="wSpend" type="range" min="10" max="100" step="5" value="35" aria-label="Gemiddelde besteding per persoon in euro">' +
+        '<div class="wgt__ratescale"><span>€10</span><span>€100+</span></div></div>';
     return '';
   }
   if (FLOW === 'restaurant' && !document.getElementById('wgtRestCss')) {
@@ -335,6 +341,8 @@
     $$('input[name="wDay"]').forEach(function (c) { c.addEventListener('change', function () { $('.wgt__days').classList.toggle('bad', false); clearMsg(c); }); });
     var rev = $('#wRev');
     rev.addEventListener('input', function () { $('[data-rateval]').textContent = rev.value; $('[data-ratelbl]').textContent = RATE[+rev.value]; });
+    var spend = $('#wSpend');
+    spend.addEventListener('input', function () { $('[data-spendval]').textContent = euro(spend.value); });
   }
   function checkCustom(form, kind) {
     var msg = form.querySelector('[data-msg]'), err = '';
@@ -393,7 +401,8 @@
       note = [
         'Reserveringssysteem: ' + (res && res.value === 'ja' ? 'ja, ' + v('wResName') : 'nee'),
         'Rustige dagen: ' + $$('input[name="wDay"]:checked').map(function (c) { return c.value; }).join(', '),
-        'Google-reviews, hoe actief (1-5): ' + v('wRev') + ' (' + RATE[+v('wRev')] + ')'
+        'Google-reviews, hoe actief (1-5): ' + v('wRev') + ' (' + RATE[+v('wRev')] + ')',
+        'Gemiddelde besteding per persoon: ' + euro(v('wSpend'))
       ].join('\n');
     }
     var payload = {
