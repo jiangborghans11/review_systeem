@@ -112,6 +112,9 @@ const RESTAURANT_ONLINE = new Set([
   'deining-retranchement',
   '3-keuken-bar-oudewater',
   'stadsboerderij-rijssen',
+  'rosalie-tilburg',
+  'stadsbrasserie-marie-oss',
+  'vaderland-nu-nuenen',
   // restaurants:end
 ]);
 const LEAD_SLUG = /^\/v\/(?:media\/)?([a-z0-9-]+?)(?:-(?:site\.jpg|loom\.mp4|loom\.jpg|thumb\.jpg)|\.html)?$/;
