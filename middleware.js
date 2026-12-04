@@ -115,6 +115,7 @@ const RESTAURANT_ONLINE = new Set([
   'rosalie-tilburg',
   'stadsbrasserie-marie-oss',
   'vaderland-nu-nuenen',
+  'backyard-rotterdam',
   // restaurants:end
 ]);
 const LEAD_SLUG = /^\/v\/(?:media\/)?([a-z0-9-]+?)(?:-(?:site\.jpg|loom\.mp4|loom\.jpg|thumb\.jpg)|\.html)?$/;
