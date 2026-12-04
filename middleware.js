@@ -71,6 +71,10 @@ const RESTAURANT_ONLINE = new Set([
   'proto-alphen-aan-den-rijn',
   'strandpaviljoen-paal-10-ouddorp',
   'gastrobar-finch-oss',
+  'norra-bilthoven',
+  'millstreet-s-foodbar-zundert',
+  'the-roast-club-eindhoven',
+  'waldhoorn-otterlo',
   // restaurants:end
 ]);
 const LEAD_SLUG = /^\/v\/(?:media\/)?([a-z0-9-]+?)(?:-(?:site\.jpg|loom\.mp4|loom\.jpg|thumb\.jpg)|\.html)?$/;
