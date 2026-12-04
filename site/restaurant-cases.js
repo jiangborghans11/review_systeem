@@ -106,37 +106,50 @@
 
     // FAQ under the cases (Jiang, 4 Dec 2026): the doubts an owner has before booking. Never explain the method here.
     var FAQ = [
-      ['Ga je mij duizenden euro’s per maand vragen?', 'Nee. Ik ga je geen duizenden euro’s per maand vragen. In het gesprek hoor je precies wat het kost, zodat je vooraf weet waar je aan toe bent.'],
+      ['Ga je mij duizenden euro’s per maand vragen?', 'Nee. Veel bureaus vragen duizenden euro’s per maand voor een paar foto’s en filmpjes. Zo werken wij niet: je betaalt een eerlijk bedrag dat in verhouding staat tot de resultaten die we voor je neerzetten.'],
       ['Gaan jullie advertenties draaien?', 'Nee, we draaien geen advertenties. Je hoeft dus ook geen advertentiebudget vrij te maken.'],
       ['Werkt dit ook voor mijn restaurant?', 'Dat zoeken we samen uit in het gesprek. Past het niet bij jouw zaak, dan zeg ik dat eerlijk.'],
       ['Ik heb al iemand voor social media of marketing.', 'Prima, dat kan gewoon blijven. Dit staat daar los van en zit niemand in de weg.'],
       ['Hoe snel merk ik er iets van?', 'Bij Akropolis in Geleen leverde het 14 extra reserveringen en 264 nieuwe Google-reviews op, binnen 12 dagen tijd.']
     ];
+    // One grouped card with hairlines; the answer slides open (grid rows 0fr -> 1fr), the chevron turns.
     var fcss = '' +
       '.rf{width:100%;display:grid;justify-items:center;gap:24px;text-align:center}' +
-      '.rf__list{width:min(680px,100%);display:grid;gap:10px;text-align:left}' +
-      '.rf__item{background:#fff;border-radius:20px;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.04),0 12px 32px rgba(30,60,120,.08)}' +
-      '.rf__item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;' +
-        'font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.01em;color:#1d1d1f;-webkit-tap-highlight-color:transparent}' +
-      '.rf__item summary::-webkit-details-marker{display:none}' +
-      '.rf__item summary:focus-visible{outline:2px solid var(--blue,#0071e3);outline-offset:2px;border-radius:20px}' +
-      '.rf__plus{flex:none;position:relative;width:28px;height:28px;border-radius:50%;background:#f2f2f7;transition:transform .3s cubic-bezier(.22,1,.36,1),background .2s}' +
-      '.rf__plus::before,.rf__plus::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:2px;background:var(--blue,#0071e3)}' +
-      '.rf__plus::after{transform:rotate(90deg)}' +
-      '.rf__item[open] .rf__plus{transform:rotate(45deg);background:#e8f1fd}' +
-      '.rf__item p{margin:0;padding:0 20px 20px;font-size:16px;line-height:1.5;color:var(--muted,#6e6e73);text-wrap:pretty}' +
-      '@media (prefers-reduced-motion:reduce){.rf__plus{transition:none}}';
+      '.rf__list{width:min(680px,100%);background:#fff;border-radius:24px;overflow:hidden;text-align:left;' +
+        'box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.04),0 18px 44px rgba(30,60,120,.10)}' +
+      '.rf__item+.rf__item{box-shadow:inset 0 .5px 0 rgba(0,0,0,.12)}' +
+      '.rf__q{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:14px;padding:19px 20px;' +
+        'font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.01em;color:#1d1d1f;-webkit-tap-highlight-color:transparent;transition:background .2s}' +
+      '.rf__q:hover{background:#fafafc}' +
+      '.rf__q:focus-visible{outline:2px solid var(--blue,#0071e3);outline-offset:-2px}' +
+      '.rf__q span{flex:1}' +
+      '.rf__q svg{flex:none;width:20px;height:20px;color:#aeaeb2;transition:transform .35s cubic-bezier(.22,1,.36,1),color .2s}' +
+      '.rf__item.is-open .rf__q svg{transform:rotate(180deg);color:var(--blue,#0071e3)}' +
+      '.rf__a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.22,1,.36,1)}' +
+      '.rf__item.is-open .rf__a{grid-template-rows:1fr}' +
+      '.rf__a>div{overflow:hidden}' +
+      '.rf__a p{margin:0;padding:0 20px 20px;font-size:16px;line-height:1.55;color:var(--muted,#6e6e73);text-wrap:pretty;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .35s}' +
+      '.rf__item.is-open .rf__a p{opacity:1;transform:none;transition-delay:.05s}' +
+      '@media (prefers-reduced-motion:reduce){.rf__a,.rf__a p,.rf__q svg{transition:none}}';
     var fst = document.createElement('style'); fst.textContent = fcss; document.head.appendChild(fst);
+    var chev = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var f = document.createElement('section');
     f.className = 'rf'; f.id = 'rfaq'; f.setAttribute('aria-labelledby', 'rfaqTitle');
     f.innerHTML =
-      '<div class="rc__head"><div class="rc__eyebrow">Veelgestelde vragen</div>' +
-        '<h2 id="rfaqTitle">Even eerlijk.</h2></div>' +
-      '<div class="rf__list">' + FAQ.map(function (q) {
-        return '<details class="rf__item"><summary>' + esc(q[0]) + '<span class="rf__plus" aria-hidden="true"></span></summary><p>' + esc(q[1]) + '</p></details>';
+      '<div class="rc__head"><div class="rc__eyebrow">Goed om te weten</div>' +
+        '<h2 id="rfaqTitle">Veelgestelde vragen.</h2></div>' +
+      '<div class="rf__list">' + FAQ.map(function (q, i) {
+        return '<div class="rf__item"><button type="button" class="rf__q" aria-expanded="false" aria-controls="rfa' + i + '"><span>' + esc(q[0]) + '</span>' + chev + '</button>' +
+          '<div class="rf__a" id="rfa' + i + '" role="region"><div><p>' + esc(q[1]) + '</p></div></div></div>';
       }).join('') + '</div>' +
       '<div class="rc__more"><p>Nog een andere vraag? Stel hem gerust in het gesprek.</p>' +
         '<a class="btn btn--blue" href="#plan" data-rc-plan>Kies een moment</a></div>';
+    [].forEach.call(f.querySelectorAll('.rf__q'), function (btn) {
+      btn.addEventListener('click', function () {
+        var item = btn.parentNode, open = !item.classList.contains('is-open');
+        item.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    });
     s.parentNode.insertBefore(f, s.nextSibling);
 
     var cta = document.getElementById('toPlan');
