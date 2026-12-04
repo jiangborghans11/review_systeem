@@ -93,6 +93,16 @@ const RESTAURANT_ONLINE = new Set([
   'tapasbar-plan-b-breda',
   'gloed-almere',
   'nederlanden-boutique-hotel-vreeland',
+  'mr-sam-amsterdam',
+  'luytervelde-eindhoven',
+  'bistro-ertepeller-papendrecht',
+  'smoezer-apeldoorn',
+  'hooihuis-roosendaal',
+  'huis-wiers-nieuwegein',
+  'baeckermat-westdorpe',
+  'papermoon-voorburg',
+  'westeinder-paviljoen-aalsmeer',
+  'bergpaviljoen-bistronomique-bar-amersfoort',
   // restaurants:end
 ]);
 const LEAD_SLUG = /^\/v\/(?:media\/)?([a-z0-9-]+?)(?:-(?:site\.jpg|loom\.mp4|loom\.jpg|thumb\.jpg)|\.html)?$/;
