@@ -85,6 +85,14 @@ const RESTAURANT_ONLINE = new Set([
   'bobbi-s-bar-breda',
   'keizerskroon-deventer',
   'donato-ristorante-pizzeria-leidschendam',
+  'clemens-oss',
+  'coucou-vught',
+  'mia-s-lounge-axel',
+  'foyer-club-rex-hilversum',
+  'ysbreeker-amsterdam',
+  'tapasbar-plan-b-breda',
+  'gloed-almere',
+  'nederlanden-boutique-hotel-vreeland',
   // restaurants:end
 ]);
 const LEAD_SLUG = /^\/v\/(?:media\/)?([a-z0-9-]+?)(?:-(?:site\.jpg|loom\.mp4|loom\.jpg|thumb\.jpg)|\.html)?$/;
