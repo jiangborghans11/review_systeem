@@ -49,7 +49,10 @@
     .lp-play[hidden] { display: none; }
     .lp-progress { position: absolute; left: 3.4%; right: 3.4%; bottom: 3.6%; border-radius: 0 0 14px 14px; overflow: hidden; height: 4px; background: rgba(0,0,0,.08); pointer-events: none; }
     .lp-progress i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .25s linear; }
-    .lp-player.lp-on .lp-progress { display: none; }
+    /* One tap anywhere on the video plays or pauses it; no native controls, no fullscreen (Jiang, 4 Dec 2026). */
+    .lp-player video { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .lp-player video::-webkit-media-controls { display: none !important; }
+    .lp-player.lp-on .lp-play { opacity: 0; pointer-events: none; }
 
     .lp-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .lp-actions small { font-size: 14px; color: var(--muted); }
@@ -132,7 +135,8 @@
       </div>
 
       <div class="lp-player" id="player">
-        <video id="loom" src="/v/media/akropolis-geleen-test-loom.mp4" poster="/v/media/akropolis-geleen-test-loom.jpg" playsinline preload="metadata"
+        <video id="loom" src="/v/media/akropolis-geleen-test-loom.mp4?v=3" poster="/v/media/akropolis-geleen-test-loom.jpg?v=3" playsinline webkit-playsinline preload="metadata"
+               disablepictureinpicture disableremoteplayback controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"
                aria-label="Persoonlijke video van Jiang voor Restaurant Akropolis, met ondertiteling"></video>
         <button class="lp-play" id="play" type="button" aria-label="Speel de video af"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
         <div class="lp-progress" aria-hidden="true"><i id="bar"></i></div>
@@ -170,14 +174,21 @@
       if (plan.hidden) { plan.hidden = false; plan.classList.add('lp-reveal'); }
       if (scroll) plan.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start', inline: 'nearest' });
     }
-    function start() {
-      play.hidden = true; v.controls = true; player.classList.add('lp-on');
-      var p = v.play(); if (p && p.catch) p.catch(function () { play.hidden = false; v.controls = false; player.classList.remove('lp-on'); });
+    // One tap plays, the next tap pauses. Never native controls, so no fullscreen button (and no double-tap zoom into fullscreen).
+    v.controls = false;
+    function toggle() {
+      if (v.paused || v.ended) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      else v.pause();
     }
-    play.addEventListener('click', start);
+    play.addEventListener('click', toggle);
+    v.addEventListener('click', function (e) { e.preventDefault(); toggle(); });
+    v.addEventListener('dblclick', function (e) { e.preventDefault(); });
+    v.addEventListener('play', function () { player.classList.add('lp-on'); });
+    v.addEventListener('pause', function () { player.classList.remove('lp-on'); play.setAttribute('aria-label', v.ended ? 'Speel de video af' : 'Speel verder'); });
+    v.addEventListener('webkitbeginfullscreen', function () { if (v.webkitExitFullscreen) v.webkitExitFullscreen(); });
     v.addEventListener('timeupdate', function () { if (v.duration) bar.style.width = (v.currentTime / v.duration * 100) + '%'; });
     v.addEventListener('ended', function () {
-      v.controls = false; play.hidden = false; player.classList.remove('lp-on');
+      player.classList.remove('lp-on');
       var cta = document.getElementById('toPlan'); cta.classList.remove('lp-nudge'); void cta.offsetWidth; cta.classList.add('lp-nudge');
     });
 
