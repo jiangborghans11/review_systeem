@@ -75,6 +75,16 @@ const RESTAURANT_ONLINE = new Set([
   'millstreet-s-foodbar-zundert',
   'the-roast-club-eindhoven',
   'waldhoorn-otterlo',
+  'ledeboer-almelo',
+  'rechthuis-eten-drinken-mijdrecht',
+  'strand-tien-oss',
+  'dedakkas-haarlem',
+  'the-siren-amsterdam',
+  'veganees-amsterdam',
+  'rheezerbelten-hardenberg',
+  'bobbi-s-bar-breda',
+  'keizerskroon-deventer',
+  'donato-ristorante-pizzeria-leidschendam',
   // restaurants:end
 ]);
 const LEAD_SLUG = /^\/v\/(?:media\/)?([a-z0-9-]+?)(?:-(?:site\.jpg|loom\.mp4|loom\.jpg|thumb\.jpg)|\.html)?$/;
