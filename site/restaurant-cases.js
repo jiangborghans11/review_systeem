@@ -103,8 +103,46 @@
         '<a class="btn btn--blue" href="#plan" data-rc-plan>Kies een moment</a></div>';
     plan.parentNode.insertBefore(s, plan.nextSibling);
 
-    var go = s.querySelector('[data-rc-plan]'), cta = document.getElementById('toPlan');
-    go.addEventListener('click', function (e) { if (cta) { e.preventDefault(); cta.click(); } });
+
+    // FAQ under the cases (Jiang, 4 Dec 2026): the doubts an owner has before booking. Never explain the method here.
+    var FAQ = [
+      ['Ga je mij duizenden euro’s per maand vragen?', 'Nee. Ik ga je geen duizenden euro’s per maand vragen. In het belletje hoor je precies wat het kost, zodat je vooraf weet waar je aan toe bent.'],
+      ['Gaan jullie advertenties draaien?', 'Nee, we draaien geen advertenties. Je hoeft dus ook geen advertentiebudget vrij te maken.'],
+      ['Werkt dit ook voor mijn restaurant?', 'Dat zoeken we samen uit in het belletje. Past het niet bij jouw zaak, dan zeg ik dat eerlijk.'],
+      ['Ik heb al iemand voor social media of marketing.', 'Prima, dat kan gewoon blijven. Dit staat daar los van en zit niemand in de weg.'],
+      ['Hoe snel merk ik er iets van?', 'Bij Akropolis in Geleen leverde het 14 extra reserveringen en 264 nieuwe Google-reviews op, binnen 12 dagen tijd.']
+    ];
+    var fcss = '' +
+      '.rf{width:100%;display:grid;justify-items:center;gap:24px;text-align:center}' +
+      '.rf__list{width:min(680px,100%);display:grid;gap:10px;text-align:left}' +
+      '.rf__item{background:#fff;border-radius:20px;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.04),0 12px 32px rgba(30,60,120,.08)}' +
+      '.rf__item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;' +
+        'font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.01em;color:#1d1d1f;-webkit-tap-highlight-color:transparent}' +
+      '.rf__item summary::-webkit-details-marker{display:none}' +
+      '.rf__item summary:focus-visible{outline:2px solid var(--blue,#0071e3);outline-offset:2px;border-radius:20px}' +
+      '.rf__plus{flex:none;position:relative;width:28px;height:28px;border-radius:50%;background:#f2f2f7;transition:transform .3s cubic-bezier(.22,1,.36,1),background .2s}' +
+      '.rf__plus::before,.rf__plus::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:2px;background:var(--blue,#0071e3)}' +
+      '.rf__plus::after{transform:rotate(90deg)}' +
+      '.rf__item[open] .rf__plus{transform:rotate(45deg);background:#e8f1fd}' +
+      '.rf__item p{margin:0;padding:0 20px 20px;font-size:16px;line-height:1.5;color:var(--muted,#6e6e73);text-wrap:pretty}' +
+      '@media (prefers-reduced-motion:reduce){.rf__plus{transition:none}}';
+    var fst = document.createElement('style'); fst.textContent = fcss; document.head.appendChild(fst);
+    var f = document.createElement('section');
+    f.className = 'rf'; f.id = 'rfaq'; f.setAttribute('aria-labelledby', 'rfaqTitle');
+    f.innerHTML =
+      '<div class="rc__head"><div class="rc__eyebrow">Veelgestelde vragen</div>' +
+        '<h2 id="rfaqTitle">Even eerlijk.</h2></div>' +
+      '<div class="rf__list">' + FAQ.map(function (q) {
+        return '<details class="rf__item"><summary>' + esc(q[0]) + '<span class="rf__plus" aria-hidden="true"></span></summary><p>' + esc(q[1]) + '</p></details>';
+      }).join('') + '</div>' +
+      '<div class="rc__more"><p>Nog een andere vraag? Stel hem gerust in het belletje.</p>' +
+        '<a class="btn btn--blue" href="#plan" data-rc-plan>Kies een moment</a></div>';
+    s.parentNode.insertBefore(f, s.nextSibling);
+
+    var cta = document.getElementById('toPlan');
+    [].forEach.call(document.querySelectorAll('[data-rc-plan]'), function (go) {
+      go.addEventListener('click', function (e) { if (cta) { e.preventDefault(); cta.click(); } });
+    });
 
     // Bars grow and the big number counts up the first time a card comes into view.
     var list = [].slice.call(s.querySelectorAll('.rc__card'));
