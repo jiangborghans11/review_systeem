@@ -61,6 +61,16 @@ justify-content:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;b
 // by socialwave-freevid `restaurants/rtool.py build`. The archived leads of before 3 Dec stay offline.
 const RESTAURANT_ONLINE = new Set([
   // restaurants:start
+  'koks-gemert',
+  'wijnrestaurant-mes-amis-maastricht',
+  'lugar-waalre',
+  'blow-beach-house-the-hague',
+  'funky-moose-lisse',
+  'daalder-amsterdam',
+  'inter-scaldes-kruiningen',
+  'proto-alphen-aan-den-rijn',
+  'strandpaviljoen-paal-10-ouddorp',
+  'gastrobar-finch-oss',
   // restaurants:end
 ]);
 const LEAD_SLUG = /^\/v\/(?:media\/)?([a-z0-9-]+?)(?:-(?:site\.jpg|loom\.mp4|loom\.jpg|thumb\.jpg)|\.html)?$/;
