@@ -106,9 +106,9 @@
 
     // FAQ under the cases (Jiang, 4 Dec 2026): the doubts an owner has before booking. Never explain the method here.
     var FAQ = [
-      ['Ga je mij duizenden euro’s per maand vragen?', 'Nee. Ik ga je geen duizenden euro’s per maand vragen. In het belletje hoor je precies wat het kost, zodat je vooraf weet waar je aan toe bent.'],
+      ['Ga je mij duizenden euro’s per maand vragen?', 'Nee. Ik ga je geen duizenden euro’s per maand vragen. In het gesprek hoor je precies wat het kost, zodat je vooraf weet waar je aan toe bent.'],
       ['Gaan jullie advertenties draaien?', 'Nee, we draaien geen advertenties. Je hoeft dus ook geen advertentiebudget vrij te maken.'],
-      ['Werkt dit ook voor mijn restaurant?', 'Dat zoeken we samen uit in het belletje. Past het niet bij jouw zaak, dan zeg ik dat eerlijk.'],
+      ['Werkt dit ook voor mijn restaurant?', 'Dat zoeken we samen uit in het gesprek. Past het niet bij jouw zaak, dan zeg ik dat eerlijk.'],
       ['Ik heb al iemand voor social media of marketing.', 'Prima, dat kan gewoon blijven. Dit staat daar los van en zit niemand in de weg.'],
       ['Hoe snel merk ik er iets van?', 'Bij Akropolis in Geleen leverde het 14 extra reserveringen en 264 nieuwe Google-reviews op, binnen 12 dagen tijd.']
     ];
@@ -135,7 +135,7 @@
       '<div class="rf__list">' + FAQ.map(function (q) {
         return '<details class="rf__item"><summary>' + esc(q[0]) + '<span class="rf__plus" aria-hidden="true"></span></summary><p>' + esc(q[1]) + '</p></details>';
       }).join('') + '</div>' +
-      '<div class="rc__more"><p>Nog een andere vraag? Stel hem gerust in het belletje.</p>' +
+      '<div class="rc__more"><p>Nog een andere vraag? Stel hem gerust in het gesprek.</p>' +
         '<a class="btn btn--blue" href="#plan" data-rc-plan>Kies een moment</a></div>';
     s.parentNode.insertBefore(f, s.nextSibling);
 
