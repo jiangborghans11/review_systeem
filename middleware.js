@@ -57,8 +57,18 @@ justify-content:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;b
 @media(prefers-color-scheme:dark){body{background:#111;color:#eee}}a{color:inherit}</style></head><body><div>
 <p>Deze pagina is niet meer beschikbaar.</p><p><a href="https://socialwave-agency.nl">socialwave-agency.nl</a></p></div></body></html>`;
 
+// Restaurant lead pages (SW Lead Engine, since 4 Dec 2026) are online: one slug per lead, added between the markers
+// by socialwave-freevid `restaurants/rtool.py build`. The archived leads of before 3 Dec stay offline.
+const RESTAURANT_ONLINE = new Set([
+  // restaurants:start
+  // restaurants:end
+]);
+const LEAD_SLUG = /^\/v\/(?:media\/)?([a-z0-9-]+?)(?:-(?:site\.jpg|loom\.mp4|loom\.jpg|thumb\.jpg)|\.html)?$/;
+
 function offline(url) {
   if (!LEADS_OFFLINE || !/^\/[va](\/|$)/.test(url.pathname) || STILL_ONLINE.test(url.pathname)) return null;
+  const lead = url.pathname.match(LEAD_SLUG);
+  if (lead && RESTAURANT_ONLINE.has(lead[1])) return null;
   return new Response(OFFLINE_HTML, {
     status: 410,
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
