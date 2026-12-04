@@ -53,6 +53,14 @@
     .lp-player video { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .lp-player video::-webkit-media-controls { display: none !important; }
     .lp-player.lp-on .lp-play { opacity: 0; pointer-events: none; }
+    /* Video length like Loom: under the play button before the start, counting down in the corner while it plays (Jiang, 4 Dec 2026). */
+    .lp-len, .lp-left { position: absolute; pointer-events: none; font-size: 13px; font-weight: 600; letter-spacing: -0.01em; line-height: 1;
+      font-variant-numeric: tabular-nums; color: #fff; background: rgba(0,0,0,.62); border-radius: 980px; white-space: nowrap;
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: opacity .3s var(--ease); }
+    .lp-len { left: 50%; top: calc(50% + 72px); transform: translateX(-50%); padding: 7px 12px; }
+    .lp-left { right: 5%; bottom: 7.5%; padding: 6px 10px; opacity: 0; }
+    .lp-player.lp-on .lp-len { opacity: 0; }
+    .lp-player.lp-on .lp-left { opacity: 1; }
 
     .lp-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .lp-actions small { font-size: 14px; color: var(--muted); }
@@ -115,11 +123,12 @@
       .lead { padding-block: 72px 40px; gap: 56px; }
       .lp-player { width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); border-radius: 0; }
       .lp-play { width: 72px; height: 72px; } .lp-play svg { width: 28px; height: 28px; }
+      .lp-len { top: calc(50% + 50px); font-size: 12px; padding: 6px 10px; } .lp-left { font-size: 12px; bottom: 9%; }
       .lp-gift { grid-template-columns: 1fr; grid-template-areas: "text" "reel" "dl"; row-gap: 24px; text-align: center; }
       .lp-gift__text p { margin-inline: auto; }
       .lp-gift__facts { justify-items: center; }
     }
-    @media (prefers-reduced-motion: reduce) { .lp-play, .lp-book.lp-reveal, .lp-float, .lp-float.is-on, .btn.lp-nudge { transition: none; animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .lp-play, .lp-len, .lp-left, .lp-book.lp-reveal, .lp-float, .lp-float.is-on, .btn.lp-nudge { transition: none; animation: none; } }
   </style>
 </head>
 <body class="lead-page">
@@ -139,6 +148,8 @@
                disablepictureinpicture disableremoteplayback controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"
                aria-label="Persoonlijke video van Jiang voor Bistrot Neuf, met ondertiteling"></video>
         <button class="lp-play" id="play" type="button" aria-label="Speel de video af"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+        <span class="lp-len" id="len" data-sec="65.3">1 min</span>
+        <span class="lp-left" id="left" aria-hidden="true"></span>
         <div class="lp-progress" aria-hidden="true"><i id="bar"></i></div>
       </div>
 
@@ -186,6 +197,19 @@
     v.addEventListener('play', function () { player.classList.add('lp-on'); });
     v.addEventListener('pause', function () { player.classList.remove('lp-on'); play.setAttribute('aria-label', v.ended ? 'Speel de video af' : 'Speel verder'); });
     v.addEventListener('webkitbeginfullscreen', function () { if (v.webkitExitFullscreen) v.webkitExitFullscreen(); });
+    // Video length: '35 sec' or '1 min' before the start, 'nog 0:42' when paused halfway, a countdown while it plays.
+    var len = document.getElementById('len'), left = document.getElementById('left'), total = parseFloat(len.getAttribute('data-sec')) || 0;
+    function clock(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+    function whole(s) { s = Math.round(s); return s < 60 ? s + ' sec' : Math.round(s / 60) + ' min'; }
+    function showTime() {
+      if (isFinite(v.duration) && v.duration > 0) total = v.duration;
+      if (!total) { len.hidden = true; return; }
+      var t = v.ended ? 0 : v.currentTime;
+      len.hidden = false; len.textContent = t > 0.5 ? 'nog ' + clock(total - t) : whole(total);
+      left.textContent = clock(total - t);
+    }
+    ['loadedmetadata', 'durationchange', 'timeupdate', 'pause', 'ended'].forEach(function (n) { v.addEventListener(n, showTime); });
+    showTime();
     v.addEventListener('timeupdate', function () { if (v.duration) bar.style.width = (v.currentTime / v.duration * 100) + '%'; });
     v.addEventListener('ended', function () {
       player.classList.remove('lp-on');
