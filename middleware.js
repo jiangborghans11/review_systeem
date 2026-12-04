@@ -103,6 +103,15 @@ const RESTAURANT_ONLINE = new Set([
   'papermoon-voorburg',
   'westeinder-paviljoen-aalsmeer',
   'bergpaviljoen-bistronomique-bar-amersfoort',
+  'pikaar-hilvarenbeek',
+  'buck-bar-kitchen-boskoop',
+  'vuur-baarn',
+  'pand-33-utrecht',
+  't-jagthuijs-ulvenhout',
+  'grand-cafe-lust-nijkerk',
+  'deining-retranchement',
+  '3-keuken-bar-oudewater',
+  'stadsboerderij-rijssen',
   // restaurants:end
 ]);
 const LEAD_SLUG = /^\/v\/(?:media\/)?([a-z0-9-]+?)(?:-(?:site\.jpg|loom\.mp4|loom\.jpg|thumb\.jpg)|\.html)?$/;
