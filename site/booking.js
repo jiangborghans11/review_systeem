@@ -44,6 +44,62 @@
     ] }
   ];
 
+  /* data-flow="restaurant" (the restaurant lead pages, Jiang 4 Dec 2026): first + last name, reservation system,
+     quiet days, how active they are with Google reviews (1-5), then e-mail + personal 06 number.
+     The answers travel in the note, so they land in the calendar invite. Other pages keep the questions above. */
+  var FLOW = mount.getAttribute('data-flow') || '';
+  if (FLOW === 'restaurant') QUESTIONS = [
+    { title: 'Wie zit er straks aan de andere kant?', fields: [
+      { id: 'wFirst', name: 'first', ph: 'Voornaam', ac: 'given-name', req: true },
+      { id: 'wLast', name: 'last', ph: 'Achternaam', ac: 'family-name', req: true },
+      { id: 'wCompany', name: 'company', ph: 'Naam van je restaurant', ac: 'organization', req: true }
+    ] },
+    { title: 'Werken jullie met een reserveringssysteem?', custom: 'res', fields: [] },
+    { title: 'Wat zijn jullie rustigste dagen?', sub: 'Kies er één of meer.', custom: 'days', fields: [] },
+    { title: 'Hoe actief zijn jullie nu met Google-reviews?', sub: 'Schuif naar wat het beste past.', custom: 'reviews', fields: [] },
+    { title: 'Hoe kan ik je bereiken?', fields: [
+      { id: 'wEmail', name: 'email', ph: 'E-mailadres', type: 'email', ac: 'email', req: true },
+      { id: 'wPhone', name: 'phone', ph: 'Persoonlijk 06-nummer', type: 'tel', ac: 'tel', mode: 'tel', req: true }
+    ] }
+  ];
+  var DAYS = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
+  var RATE = ['', 'Er gebeurt nog niks mee', 'Af en toe', 'Redelijk', 'Actief', 'Heel actief'];
+  function customHtml(kind) {
+    if (kind === 'res') return '<div class="wgt__seg" role="radiogroup" aria-label="Reserveringssysteem">' +
+        '<label><input type="radio" name="wRes" value="ja"><span>Ja</span></label>' +
+        '<label><input type="radio" name="wRes" value="nee"><span>Nee</span></label></div>' +
+      '<div class="wgt__group" data-resname hidden><input id="wResName" name="resname" type="text" placeholder="Welk systeem? Bijv. Zenchef of Formitable" aria-label="Welk reserveringssysteem"></div>';
+    if (kind === 'days') return '<div class="wgt__days" role="group" aria-label="Rustige dagen">' + DAYS.map(function (d) {
+        return '<label><input type="checkbox" name="wDay" value="' + d.toLowerCase() + '"><span>' + d + '</span></label>';
+      }).join('') + '</div>';
+    if (kind === 'reviews') return '<div class="wgt__rate">' +
+        '<div class="wgt__rateval"><b data-rateval>3</b><span data-ratelbl>' + RATE[3] + '</span></div>' +
+        '<input id="wRev" type="range" min="1" max="5" step="1" value="3" aria-label="Hoe actief met Google-reviews, 1 tot 5">' +
+        '<div class="wgt__ratescale"><span>1 · Niks</span><span>5 · Heel actief</span></div></div>';
+    return '';
+  }
+  if (FLOW === 'restaurant' && !document.getElementById('wgtRestCss')) {
+    var css = document.createElement('style'); css.id = 'wgtRestCss';
+    css.textContent =
+      '.wgt__days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}' +
+      '.wgt__days label{position:relative;cursor:pointer}' +
+      '.wgt__days input{position:absolute;opacity:0;pointer-events:none}' +
+      '.wgt__days span{display:grid;place-items:center;height:46px;border-radius:12px;background:#f2f2f7;font-size:14px;font-weight:600;color:var(--ink-2);transition:background .2s,color .2s,transform .2s}' +
+      '.wgt__days input:checked+span{background:var(--blue-2);color:#fff}' +
+      '.wgt__days label:active span{transform:scale(.94)}' +
+      '.wgt__days input:focus-visible+span{outline:3px solid rgba(0,113,227,.35)}' +
+      '.wgt__days.bad span{box-shadow:inset 0 0 0 1.5px #ff3b30}' +
+      '.wgt__seg.bad{box-shadow:inset 0 0 0 1.5px #ff3b30}' +
+      '[data-resname]{margin-top:-2px}' +
+      '.wgt__rate{background:#f2f2f7;border-radius:14px;padding:16px 16px 12px}' +
+      '.wgt__rateval{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}' +
+      '.wgt__rateval b{font-size:32px;font-weight:700;letter-spacing:-.03em;color:var(--blue-2);font-variant-numeric:tabular-nums;line-height:1}' +
+      '.wgt__rateval span{font-size:15px;font-weight:600;color:var(--ink)}' +
+      '.wgt__rate input[type=range]{width:100%;accent-color:var(--blue-2);height:28px;margin:0;cursor:pointer}' +
+      '.wgt__ratescale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}';
+    document.head.appendChild(css);
+  }
+
   function fieldHtml(f) {
     var common = ' id="' + f.id + '" name="' + f.name + '" placeholder="' + f.ph + '" aria-label="' + f.ph + '"' +
       (f.ac ? ' autocomplete="' + f.ac + '"' : '');
@@ -80,7 +136,7 @@
         back() +
         '<div class="wgt__progress"><i><b data-pbar></b></i></div>' +
         '<div class="wgt__h">' + q.title + '</div>' + (q.sub ? '<p class="wgt__hsub">' + q.sub + '</p>' : '') +
-        '<div class="wgt__group">' + q.fields.map(fieldHtml).join('') + '</div>' +
+        (q.custom ? customHtml(q.custom) : '<div class="wgt__group">' + q.fields.map(fieldHtml).join('') + '</div>') +
         (last ? '<input type="text" name="hp" id="wHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">' : '') +
         '<button type="submit" class="wgt__cta"' + (last ? ' data-submit' : '') + '>' + (last ? 'Plan in' : 'Volgende') + '</button>' +
         '<p class="wgt__msg" data-msg></p>' +
@@ -102,8 +158,12 @@
 
   // Optional prefill from data attributes (the per-lead video pages in /v/)
   [['name', '#wName'], ['company', '#wCompany'], ['site', '#wSite']].forEach(function (p) {
-    var v = mount.getAttribute('data-' + p[0]); if (v) $(p[1]).value = v;
+    var v = mount.getAttribute('data-' + p[0]); if (v && $(p[1])) $(p[1]).value = v;
   });
+  if (FLOW === 'restaurant' && mount.getAttribute('data-name')) {
+    var nm = mount.getAttribute('data-name').trim().split(/\s+/);
+    $('#wFirst').value = nm.shift() || ''; $('#wLast').value = nm.join(' ');
+  }
   // The company is already known on a lead page: no need to ask for it.
   if ($('#wCompany').value) $('#wCompany').hidden = true;
   var SOURCE = mount.getAttribute('data-source') || '';
@@ -113,7 +173,7 @@
   var TITLE = mount.getAttribute('data-title'); if (TITLE) $('.wgt__title').textContent = TITLE;
   // A question step is only shown when one of its required fields is still empty, or it is the last step.
   var qSteps = QUESTIONS.map(function (q, i) { return i; }).filter(function (i) {
-    if (i === QUESTIONS.length - 1) return true;
+    if (i === QUESTIONS.length - 1 || QUESTIONS[i].custom) return true;
     return QUESTIONS[i].fields.some(function (f) { return f.req && !$('#' + f.id).value.trim(); });
   });
 
@@ -261,20 +321,50 @@
     i.addEventListener('input', function () { i.classList.remove('bad'); });
   });
 
+  // restaurant flow: the custom controls
+  var mobileOk = function (v) { var d = v.replace(/[^0-9+]/g, '').replace(/^\+31|^0031/, '0'); return /^06\d{8}$/.test(d); };
+  function clearMsg(node) { var m = node.closest('form').querySelector('[data-msg]'); m.textContent = ''; m.classList.toggle('err', false); }
+  if (FLOW === 'restaurant') {
+    $$('input[name="wRes"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        var yes = r.value === 'ja' && r.checked, g = $('[data-resname]');
+        $('.wgt__seg').classList.toggle('bad', false); g.hidden = !yes; clearMsg(r);
+        if (yes) setTimeout(function () { $('#wResName').focus(); }, 50);
+      });
+    });
+    $$('input[name="wDay"]').forEach(function (c) { c.addEventListener('change', function () { $('.wgt__days').classList.toggle('bad', false); clearMsg(c); }); });
+    var rev = $('#wRev');
+    rev.addEventListener('input', function () { $('[data-rateval]').textContent = rev.value; $('[data-ratelbl]').textContent = RATE[+rev.value]; });
+  }
+  function checkCustom(form, kind) {
+    var msg = form.querySelector('[data-msg]'), err = '';
+    if (kind === 'res') {
+      var pick = $('input[name="wRes"]:checked');
+      if (!pick) { err = 'Kies ja of nee.'; $('.wgt__seg').classList.add('bad'); }
+      else if (pick.value === 'ja' && !$('#wResName').value.trim()) { err = 'Welk systeem gebruiken jullie?'; $('#wResName').classList.add('bad'); }
+    }
+    if (kind === 'days' && !$$('input[name="wDay"]:checked').length) { err = 'Kies minstens één dag.'; $('.wgt__days').classList.add('bad'); }
+    msg.classList.toggle('err', !!err); msg.textContent = err;
+    return !err;
+  }
+
   function checkStep(form, idx) {
+    if (QUESTIONS[idx].custom) return checkCustom(form, QUESTIONS[idx].custom);
     var bad = [];
     QUESTIONS[idx].fields.forEach(function (f) {
       var i = $('#' + f.id), v = i.value.trim(), wrong = false;
       if (f.req && !v) wrong = true;
       if (f.name === 'email' && v && !emailOk(v)) wrong = true;
       if (f.name === 'phone' && v.replace(/[^0-9]/g, '').length < 8) wrong = true;
+      if (f.name === 'phone' && FLOW === 'restaurant' && !mobileOk(v)) wrong = true;
       i.classList.toggle('bad', wrong); if (wrong) bad.push(f);
     });
     var msg = form.querySelector('[data-msg]');
     msg.classList.toggle('err', bad.length > 0);
     msg.textContent = !bad.length ? ''
       : bad[0].name === 'email' ? 'Vul een geldig e-mailadres in.'
-      : bad[0].name === 'phone' ? 'Vul je telefoonnummer in, zodat ik je kan bellen als de videocall niet lukt.'
+      : bad[0].name === 'phone' ? (FLOW === 'restaurant' ? 'Vul je 06-nummer in, bijv. 06 12345678.' : 'Vul je telefoonnummer in, zodat ik je kan bellen als de videocall niet lukt.')
+      : FLOW === 'restaurant' && bad[0].name !== 'company' ? 'Vul je voor- en achternaam in.'
       : 'Vul je naam en bedrijf in.';
     return !bad.length;
   }
@@ -295,10 +385,19 @@
     for (var i = 0; i < QUESTIONS.length; i++) {
       if (qSteps.indexOf(i) < 0 && !checkStep($('[data-step="q' + i + '"]'), i)) return show('q' + i);
     }
-    var v = function (id) { return $('#' + id).value.trim(); };
-    var note = v('wNote');
+    var v = function (id) { var x = $('#' + id); return x ? x.value.trim() : ''; };
+    var note = v('wNote'), name = v('wName');
+    if (FLOW === 'restaurant') {
+      name = (v('wFirst') + ' ' + v('wLast')).trim();
+      var res = $('input[name="wRes"]:checked');
+      note = [
+        'Reserveringssysteem: ' + (res && res.value === 'ja' ? 'ja, ' + v('wResName') : 'nee'),
+        'Rustige dagen: ' + $$('input[name="wDay"]:checked').map(function (c) { return c.value; }).join(', '),
+        'Google-reviews, hoe actief (1-5): ' + v('wRev') + ' (' + RATE[+v('wRev')] + ')'
+      ].join('\n');
+    }
     var payload = {
-      start: state.slot, name: v('wName'), company: v('wCompany'), site: v('wSite'),
+      start: state.slot, name: name, company: v('wCompany'), site: v('wSite') || (mount.getAttribute('data-site') || ''),
       email: v('wEmail'), phone: v('wPhone'), note: note + (SOURCE && SOURCE_IN_NOTE ? (note ? '\n\n' : '') + '[' + SOURCE + ']' : ''),
       hp: $('#wHp').value, source: SOURCE
     };
