@@ -14,16 +14,16 @@
     var M = '/site/media/';
     var CASES = [
       { name: 'Akropolis', place: 'Geleen', photo: M + 'restaurants/akropolis.jpg', pos: '50% 55%', alt: 'Interieur van Akropolis in Geleen',
-        logo: M + 'restaurants/logo-akropolis.png', logoClass: 'rc__logo--wide', score: '4,4', total: '1.580',
-        big: 264, bigLabel: 'Google-reviews uit één campagne', from: 812, to: 1076,
-        tiles: [['14', 'reserveringen uit één mailing'], ['± €1.700', 'extra omzet, geschat']] },
+        logo: M + 'restaurants/logo-akropolis-heart.png', logoClass: 'rc__logo--dark', score: '4,4', total: '1.580',
+        big: 264, bigLabel: 'nieuwe reviews op Google', from: 812, to: 1076,
+        tiles: [['14', 'extra reserveringen'], ['± €1.700', 'extra omzet, geschat']] },
       { name: 'La Bodega', place: 'Maastricht', photo: M + 'restaurants/labodega.jpg', pos: '50% 50%', alt: 'Het terras van La Bodega in Maastricht',
         logo: M + 'logo-labodega.png', score: '4,5', total: '1.898',
-        big: 300, bigLabel: 'Google-reviews uit de reviewcampagne', from: 1300, to: 1600,
-        tiles: [['9', 'reserveringen uit sangria-acties'], ['+598', 'reviews sinds de start']] },
+        big: 300, bigLabel: 'nieuwe reviews op Google', from: 1300, to: 1600,
+        tiles: [['9', 'reserveringen uit Sangria Nights'], ['+598', 'reviews sinds de start']] },
       { name: 'Dé Wieëtsjaf', place: 'Kerkrade', photo: M + 'restaurants/wieetsjaf.jpg', pos: '40% 50%', alt: 'De bar van Dé Wieëtsjaf in Kerkrade',
         logo: M + 'restaurants/logo-wieetsjaf.png', logoClass: 'rc__logo--round', score: '4,6', total: '1.267',
-        big: 174, bigLabel: 'Google-reviews uit één campagne', from: 766, to: 940,
+        big: 174, bigLabel: 'nieuwe reviews op Google', from: 766, to: 940,
         tiles: [['+23%', 'meer reviews in één keer'], ['4,6 ★', 'score op Google']] }
     ];
     var nl = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
@@ -45,9 +45,11 @@
         'background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13px;font-weight:600;color:#1d1d1f;font-variant-numeric:tabular-nums}' +
       '.rc__score i{font-style:normal;color:#f5a623;font-size:14px}' +
       '.rc__id{position:absolute;left:14px;right:14px;bottom:14px;z-index:1;display:flex;align-items:center;gap:12px;color:#fff}' +
-      '.rc__logo{flex:none;width:52px;height:52px;border-radius:14px;background:#fff;display:grid;place-items:center;padding:7px;box-shadow:0 4px 14px rgba(0,0,0,.25)}' +
+      '.rc__logo{flex:none;width:56px;height:56px;border-radius:15px;background:#fff;display:grid;place-items:center;padding:7px;overflow:hidden;' +
+        'box-shadow:0 0 0 1px rgba(255,255,255,.18),0 4px 14px rgba(0,0,0,.3)}' +
       '.rc__logo img{max-width:100%;max-height:100%;object-fit:contain}' +
-      '.rc__logo--wide{padding:5px}.rc__logo--round{padding:3px}' +
+      '.rc__logo--dark{background:#0b0b0c;padding:11px}' +
+      '.rc__logo--round{background:#0b0b0c;padding:0}.rc__logo--round img{width:100%;height:100%;max-width:none;max-height:none;transform:scale(1.04)}' +
       '.rc__id b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.15}' +
       '.rc__id span{display:block;font-size:14px;opacity:.85}' +
       '.rc__body{padding:20px 20px 22px;display:grid;gap:16px}' +
