@@ -7,11 +7,15 @@
 // The engine filters the rest: Apple Mail Privacy Protection, security scanners, Jiang's own drafts.
 // Also: a shared onboarding (/welkomsformulier?bekijk=<id>) gets its own link preview in WhatsApp, iMessage, ...:
 // "Bekijk resultaten <bedrijf>" instead of the form's own title. Only for preview bots; people get the page as it is.
+// Also: a page of Jiang's notes shared as /notities?p=<page id> gets a Notion-like link preview (title, first line,
+// cover). Only for pages he shared ("Delen"); any other page shows the plain "Notities" preview, never its title.
 
-export const config = { matcher: ['/v/:path*', '/a/:path*', '/welkomsformulier'] };
+export const config = { matcher: ['/v/:path*', '/a/:path*', '/welkomsformulier', '/notities'] };
 
 const ENDPOINT = 'https://urlpudzyeumiunaireeh.supabase.co/functions/v1/lead-signal';
 const WELCOME = 'https://urlpudzyeumiunaireeh.supabase.co/functions/v1/os-welcome';
+const NOTES = 'https://urlpudzyeumiunaireeh.supabase.co/functions/v1/os-pages';
+const PAGE_ID = /^[A-Za-z0-9_-]{6,80}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PREVIEW_BOTS = /bot|crawl|spider|facebookexternalhit|facebot|whatsapp|telegram|slack|discord|linkedin|skype|embedly|pinterest|vkshare|preview|headless|python|curl|wget/i;
 
@@ -42,6 +46,65 @@ async function onboardingPreview(url, id) {
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(url.href)}"><meta property="og:image" content="${esc(image)}">
 <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png"></head><body></body></html>`;
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
+/** First real line of a page, for the preview's description. */
+function firstText(blocks) {
+  const out = [];
+  const walk = (list) => {
+    for (const b of list || []) {
+      if (out.join(' ').length > 200) return;
+      if (Array.isArray(b.content)) {
+        const t = b.content.map((c) => c.text ?? (c.content || []).map?.((x) => x.text || '').join('') ?? '').join('').trim();
+        if (t) out.push(t);
+      }
+      if (b.children && b.children.length) walk(b.children);
+    }
+  };
+  walk(blocks);
+  const text = out.join(' · ');
+  return text.length > 160 ? text.slice(0, 157).trimEnd() + '…' : text;
+}
+
+/** The link preview of a shared notes page: title, first line and cover, like Notion's. */
+async function notesPreview(url, id) {
+  const base = `${url.origin}/notities/`;
+  let title = 'Notities';
+  let description = 'Social Wave';
+  let image = `${base}sw-logo.png`;
+  try {
+    const res = await fetch(NOTES, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'page', id }),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const page = data.pages && data.pages[id];
+      if (page) {
+        title = (page.title || '').trim() || 'Nieuwe pagina';
+        description = firstText(data.doc) || 'Social Wave';
+        const files = data.files || {};
+        const pick = (v) => {
+          if (typeof v !== 'string' || !v) return null;
+          if (v.startsWith('idb://')) return files[v.slice(6)] || null;
+          if (v.startsWith('/')) return base + v.slice(1);
+          if (/^https:\/\//.test(v)) return v;
+          return null; // colours, gradients, emoji
+        };
+        image = pick(page.cover) || pick(page.icon) || image;
+      }
+    }
+  } catch { /* the plain preview still works */ }
+  const full = `${title} | Social Wave`;
+  const html = `<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>${esc(full)}</title>
+<meta name="description" content="${esc(description)}"><meta name="robots" content="noindex">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Social Wave">
+<meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(url.href)}"><meta property="og:image" content="${esc(image)}">
+<meta name="twitter:card" content="summary"><link rel="apple-touch-icon" href="${base}sw-logo.png"></head><body></body></html>`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
@@ -324,6 +387,11 @@ export default function middleware(request, context) {
   if (gone) return gone;
   if (request.method !== 'GET') return;
   const h = request.headers;
+  if (url.pathname === '/notities') {
+    const id = url.searchParams.get('p') || '';
+    if (PAGE_ID.test(id) && PREVIEW_BOTS.test(h.get('user-agent') || '')) return notesPreview(url, id);
+    return;
+  }
   if (url.pathname === '/welkomsformulier') {
     const id = url.searchParams.get('bekijk') || '';
     if (UUID.test(id) && PREVIEW_BOTS.test(h.get('user-agent') || '')) return onboardingPreview(url, id);
