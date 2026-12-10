@@ -15,15 +15,15 @@
     var CASES = [
       { name: 'Akropolis', place: 'Geleen', photo: M + 'restaurants/akropolis.jpg', pos: '50% 55%', alt: 'Interieur van Akropolis in Geleen',
         logo: M + 'restaurants/logo-akropolis-heart.png', logoClass: 'rc__logo--dark', score: '4,4', total: '1.580',
-        big: 264, bigLabel: 'nieuwe reviews op Google', from: 812, to: 1076,
+        big: 264, bigLabel: 'nieuwe reviews op Google', from: 812, to: 1076, days: 12,
         tiles: [['14', 'extra reserveringen'], ['± €1.700', 'extra omzet, geschat']] },
       { name: 'La Bodega', place: 'Maastricht', photo: M + 'restaurants/labodega.jpg', pos: '50% 50%', alt: 'Het terras van La Bodega in Maastricht',
         logo: M + 'logo-labodega.png', score: '4,5', total: '1.898',
-        big: 300, bigLabel: 'nieuwe reviews op Google', from: 1300, to: 1600,
+        big: 300, bigLabel: 'nieuwe reviews op Google', from: 1300, to: 1600, days: 15,
         tiles: [['9', 'reserveringen uit Sangria Nights'], ['+598', 'reviews sinds de start']] },
       { name: 'Dé Wieëtsjaf', place: 'Kerkrade', photo: M + 'restaurants/wieetsjaf.jpg', pos: '40% 50%', alt: 'De bar van Dé Wieëtsjaf in Kerkrade',
         logo: M + 'restaurants/logo-wieetsjaf.png', logoClass: 'rc__logo--round', score: '4,6', total: '1.267',
-        big: 174, bigLabel: 'nieuwe reviews op Google', from: 766, to: 940,
+        big: 174, bigLabel: 'nieuwe reviews op Google', from: 766, to: 940, days: 10,
         tiles: [['+23%', 'meer reviews in één keer'], ['4,6 ★', 'score op Google']] }
     ];
     var nl = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
@@ -56,6 +56,8 @@
       '.rc__big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}' +
       '.rc__big b{font-size:52px;line-height:1;font-weight:700;letter-spacing:-.045em;color:var(--blue,#0071e3);font-variant-numeric:tabular-nums}' +
       '.rc__big span{font-size:16px;font-weight:600;line-height:1.3;color:#1d1d1f;max-width:15ch}' +
+      '.rc__days{display:inline-flex;align-items:center;gap:6px;justify-self:start;height:30px;padding:0 12px;border-radius:980px;background:#eaf3ff;color:var(--blue,#0071e3);font-size:14px;font-weight:600;margin-top:-6px}' +
+      '.rc__days svg{width:15px;height:15px}' +
       '.rc__bars{display:grid;gap:8px}' +
       '.rc__bar{display:grid;grid-template-columns:44px minmax(0,1fr) 54px;align-items:center;gap:10px;font-size:13px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}' +
       '.rc__bar em{font-style:normal;text-align:right;font-weight:600;color:#1d1d1f}' +
@@ -84,6 +86,7 @@
             '<div><b>' + esc(c.name) + '</b><span>' + esc(c.place) + '</span></div></div></div>' +
         '<div class="rc__body">' +
           '<div class="rc__big"><b data-to="' + c.big + '">+' + c.big + '</b><span>' + c.bigLabel + '</span></div>' +
+          (c.days ? '<div class="rc__days"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.75V8l2.25 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Binnen ' + c.days + ' dagen</div>' : '') +
           '<div class="rc__bars" aria-label="Google-reviews van ' + nl(c.from) + ' naar ' + nl(c.to) + '">' +
             '<div class="rc__bar"><span>Voor</span><span class="rc__track"><i style="--w:' + (c.from / max * 100).toFixed(1) + '%"></i></span><em>' + nl(c.from) + '</em></div>' +
             '<div class="rc__bar rc__bar--after"><span>Na</span><span class="rc__track"><i style="--w:100%"></i></span><em>' + nl(c.to) + '</em></div>' +
