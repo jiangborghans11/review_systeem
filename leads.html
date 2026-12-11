@@ -1102,6 +1102,23 @@ function renderVideo() {
   $('#v-video').innerHTML = html;
 }
 
+// When the business opens today (leads.opening_hours: 7 lists of times, Monday first; [] = closed). Null = unknown.
+function opensToday(l) {
+  const h = l && l.opening_hours;
+  if (!Array.isArray(h) || h.length !== 7) return null;
+  const wd = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'Europe/Amsterdam' }).format(new Date());
+  return h[['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(wd)] || [];
+}
+const openingLabel = (l) => { const t = opensToday(l); return !t ? null : t.length ? `Open vanaf ${t.join(' en ')}` : 'Vandaag dicht'; };
+// For sorting the call list: who opens first comes first; closed and unknown last.
+function opensKey(l) {
+  const t = opensToday(l);
+  if (!t) return 3000;
+  if (!t.length) return 2000;
+  const [hh, mm] = t[0].split(':').map(Number);
+  return hh * 60 + mm;
+}
+
 // ───────────── Vandaag ─────────────
 function renderToday() {
   const now = Date.now();
@@ -1117,6 +1134,7 @@ function renderToday() {
     const phone = S.leads.find((l) => l.id === t.lead_id)?.phone || t.phone || p.phone; // the lead's current number, not the one the task was made with
     const gmail = p.gmail_url || p.web_url;
     const late = new Date(t.due_at).getTime() < now - 60 * 60e3;
+    const opens = t.kind === 'call' ? openingLabel(S.leads.find((l) => l.id === t.lead_id)) : null;
     const acts = [];
     if ((t.kind === 'call' || t.kind === 'recontact') && phone) {
       acts.push(`<a class="btn primary" href="${tel(phone)}">${icon('phone')} ${esc(prettyPhone(phone))}</a>`);
@@ -1129,7 +1147,7 @@ function renderToday() {
     return `<div class="card task">
       <div class="tic ic ${color}">${icon(ic)}</div>
       <div><h4>${esc(t.company || '–')} <span class="chip st-blue">${esc(taskLabel(t))}</span>${apolloChip(S.leads.find((l) => l.id === t.lead_id))}</h4>
-        <div class="meta">${meta}${meta ? ' · ' : ''}<span class="${late ? 'late' : ''}">${late ? 'sinds ' : ''}${due(t.due_at)}</span>${p.attempt > 1 ? ` · poging ${p.attempt}` : ''}</div>${t.kind === 'recontact' && p.note ? `<div class="meta" style="margin-top:4px;color:var(--ink)">${esc(p.note)}</div>` : ''}</div>
+        <div class="meta">${meta}${meta ? ' · ' : ''}<span class="${late ? 'late' : ''}">${late ? 'sinds ' : ''}${due(t.due_at)}</span>${p.attempt > 1 ? ` · poging ${p.attempt}` : ''}</div>${opens ? `<div class="meta" style="margin-top:4px${opens === 'Vandaag dicht' ? ';color:var(--orange)' : ''}">${icon('clock')} ${esc(opens)}</div>` : ''}${t.kind === 'recontact' && p.note ? `<div class="meta" style="margin-top:4px;color:var(--ink)">${esc(p.note)}</div>` : ''}</div>
       <div class="acts">${acts.join('')}</div>
       ${p.script ? `<details class="script"><summary>Belscript</summary><pre>${esc(p.script)}</pre></details>` : ''}
       ${t.kind !== 'call' && p.text ? `<details class="script"><summary>Bericht bekijken</summary><pre>${esc(p.text)}</pre></details>` : ''}
@@ -1138,8 +1156,12 @@ function renderToday() {
   const used = new Set();
   let html = `<div class="hello"><h1>Vandaag</h1><p>${S.today.length ? `${S.today.length} ${S.today.length === 1 ? 'ding' : 'dingen'} om te doen.` : ''}</p></div>${banner()}`;
   for (const [title, f] of groups) {
-    const list = S.today.filter((t) => f(t) && !used.has(t.id));
+    let list = S.today.filter((t) => f(t) && !used.has(t.id));
     list.forEach((t) => used.add(t.id));
+    if (title === 'Bellen') {
+      const key = (t) => opensKey(S.leads.find((l) => l.id === t.lead_id));
+      list = list.map((t, i) => [t, i]).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).map((x) => x[0]);
+    }
     if (list.length) html += `<div class="tgroup"><h3>${title} · ${list.length}</h3>${list.map(card).join('')}</div>`;
   }
   const rest = S.today.filter((t) => !used.has(t.id));
@@ -1398,6 +1420,7 @@ function drawerBody(l, events, tasks, notes) {
   const contact = [
     l.email ? ['mail', `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>`] : null,
     l.phone ? ['phone', `<a href="${tel(l.phone)}">${esc(prettyPhone(l.phone))}</a> <button class="btn icon" style="padding:3px" data-copy="${esc(l.phone)}" data-what="Nummer" title="Kopieer">${icon('copy')}</button>`] : null,
+    openingLabel(l) ? ['clock', esc(openingLabel(l))] : null,
     web ? ['globe', `<a href="${esc(web)}" target="_blank" rel="noopener">${esc(host(l.website))}</a>`] : null,
     ig ? ['insta', `<a href="${esc(ig)}" target="_blank" rel="noopener">@${esc(String(l.instagram).replace(/^@/, ''))}</a>`] : null,
     fb ? ['fb', `<a href="${esc(fb)}" target="_blank" rel="noopener">Facebook</a>`] : null,
