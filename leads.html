@@ -1109,9 +1109,11 @@ function opensToday(l) {
   const wd = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'Europe/Amsterdam' }).format(new Date());
   return h[['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(wd)] || [];
 }
-const openingLabel = (l) => { const t = opensToday(l); return !t ? null : t.length ? `Open vanaf ${t.join(' en ')}` : 'Vandaag dicht'; };
+const CLOSED = { temporarily_closed: 'Tijdelijk gesloten (Google Maps)', permanently_closed: 'Definitief gesloten (Google Maps)' };
+const openingLabel = (l) => { if (l && CLOSED[l.opening_status]) return CLOSED[l.opening_status]; const t = opensToday(l); return !t ? null : t.length ? `Open vanaf ${t.join(' en ')}` : 'Vandaag dicht'; };
 // For sorting the call list: who opens first comes first; closed and unknown last.
 function opensKey(l) {
+  if (l && CLOSED[l.opening_status]) return 2500;
   const t = opensToday(l);
   if (!t) return 3000;
   if (!t.length) return 2000;
@@ -1147,7 +1149,7 @@ function renderToday() {
     return `<div class="card task">
       <div class="tic ic ${color}">${icon(ic)}</div>
       <div><h4>${esc(t.company || '–')} <span class="chip st-blue">${esc(taskLabel(t))}</span>${apolloChip(S.leads.find((l) => l.id === t.lead_id))}</h4>
-        <div class="meta">${meta}${meta ? ' · ' : ''}<span class="${late ? 'late' : ''}">${late ? 'sinds ' : ''}${due(t.due_at)}</span>${p.attempt > 1 ? ` · poging ${p.attempt}` : ''}</div>${opens ? `<div class="meta" style="margin-top:4px${opens === 'Vandaag dicht' ? ';color:var(--orange)' : ''}">${icon('clock')} ${esc(opens)}</div>` : ''}${t.kind === 'recontact' && p.note ? `<div class="meta" style="margin-top:4px;color:var(--ink)">${esc(p.note)}</div>` : ''}</div>
+        <div class="meta">${meta}${meta ? ' · ' : ''}<span class="${late ? 'late' : ''}">${late ? 'sinds ' : ''}${due(t.due_at)}</span>${p.attempt > 1 ? ` · poging ${p.attempt}` : ''}</div>${opens ? `<div class="meta" style="margin-top:4px${opens.startsWith('Open') ? '' : ';color:var(--orange)'}">${icon('clock')} ${esc(opens)}</div>` : ''}${t.kind === 'recontact' && p.note ? `<div class="meta" style="margin-top:4px;color:var(--ink)">${esc(p.note)}</div>` : ''}</div>
       <div class="acts">${acts.join('')}</div>
       ${p.script ? `<details class="script"><summary>Belscript</summary><pre>${esc(p.script)}</pre></details>` : ''}
       ${t.kind !== 'call' && p.text ? `<details class="script"><summary>Bericht bekijken</summary><pre>${esc(p.text)}</pre></details>` : ''}
