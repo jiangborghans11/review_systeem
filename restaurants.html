@@ -53,8 +53,8 @@
 
     /* Hero */
     .hero { position: relative; margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); overflow: hidden; background: #000; color: #fff; min-height: min(760px, 92vh); display: flex; flex-direction: column; isolation: isolate; }
-    .hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(46% 60% at 70% 52%, rgba(190, 20, 40, .34) 0%, rgba(120, 10, 24, .12) 45%, rgba(0, 0, 0, 0) 75%); }
-    .hero__cherry { position: absolute; z-index: -1; right: -13%; top: 45%; width: min(78%, 980px); max-width: none; mix-blend-mode: screen; pointer-events: none; animation: float 8s ease-in-out infinite; }
+    .hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+    .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .66) 0%, rgba(0, 0, 0, .38) 45%, rgba(0, 0, 0, .8) 100%); }
     .nav { display: flex; align-items: center; gap: 24px; padding: 22px clamp(18px, 3.4vw, 46px); }
     .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
     .brand img { width: 34px; height: 34px; border-radius: 9px; }
@@ -64,7 +64,7 @@
     .nav .pill { min-height: 42px; padding: 0 20px; font-size: 14px; }
     .hero__body { flex: 1; display: grid; align-items: center; padding: 30px clamp(18px, 3.4vw, 46px) 0; }
     .hero h1 { margin-top: 22px; font-size: clamp(42px, 6vw, 86px); line-height: 1; letter-spacing: -0.045em; }
-    @keyframes float { 0%, 100% { transform: translateY(-50%) rotate(-3deg); } 50% { transform: translateY(calc(-50% - 16px)) rotate(2deg); } }
+    @keyframes float { 0%, 100% { transform: translate(-50%, 0) rotate(-2deg); } 50% { transform: translate(-50%, -12px) rotate(1.5deg); } }
     .hero__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; padding: 30px clamp(18px, 3.4vw, 46px) clamp(24px, 3.4vw, 44px); }
     .hero__list { display: flex; flex-wrap: wrap; gap: 12px clamp(28px, 6vw, 90px); font-size: 14px; font-weight: 500; opacity: .86; }
     .hero__list li::before { content: '+'; margin-right: 10px; opacity: .7; }
@@ -85,16 +85,30 @@
     .say h2 span { color: #A9A9AE; }
     .dotlink { display: inline-flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px dashed #B4B4B9; font-size: 15px; font-weight: 600; white-space: nowrap; }
 
+    /* One dark card with the cherries, two soft cards */
+    .bento { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+    .bento__dark { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; align-items: center; min-height: 580px; padding: 44px 28px; border-radius: 26px; text-align: center; color: #fff; background: radial-gradient(70% 55% at 50% 88%, #3B0A13 0%, #150608 48%, #0B0B0C 78%); box-shadow: 0 26px 50px -20px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .1); }
+    .bento__dark small { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #A5A5AA; }
+    .bento__dark small::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+    .bento__dark p { margin-top: 12px; max-width: 15em; font-size: clamp(22px, 2.3vw, 31px); line-height: 1.2; letter-spacing: -0.03em; }
+    .bento__dark em { font-style: normal; color: #FF4D5E; }
+    .pill--glass { min-height: 42px; margin-top: 22px; padding: 0 22px; font-size: 14px; color: #fff; background: rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 20px rgba(0, 0, 0, .35); }
+    .pill--glass:hover { background: rgba(255, 255, 255, .18); }
+    .bento__cherry { position: absolute; z-index: -1; left: 50%; bottom: -46px; width: 86%; max-width: none; mix-blend-mode: screen; pointer-events: none; animation: float 8s ease-in-out infinite; }
+    .bento__side { display: flex; flex-direction: column; gap: 14px; }
+    .soft { position: relative; overflow: hidden; flex: 1; padding: 30px; border-radius: 26px; background: linear-gradient(180deg, #fff 0%, #F3F3F5 100%); box-shadow: inset 0 1px 0 #fff, 0 22px 40px -18px rgba(20, 20, 30, .24), 0 0 0 1px #ECECEF; }
+    .soft p { position: relative; z-index: 1; max-width: 17em; font-size: 18px; font-weight: 500; line-height: 1.35; letter-spacing: -0.02em; }
+    .soft small { display: block; margin-top: 12px; font-size: 13px; color: var(--soft); }
+    .stars { position: absolute; left: 30px; bottom: 28px; z-index: 1; font-size: 13px; font-weight: 600; }
+    .stars i { font-style: normal; color: #E8A100; letter-spacing: 2px; margin-right: 8px; }
+    .ghost { position: absolute; right: 22px; bottom: 4px; font-size: clamp(76px, 9vw, 128px); font-weight: 600; letter-spacing: -0.06em; line-height: 1; color: #E4E4E8; }
+    .soft--row { display: grid; grid-template-columns: 116px 1fr; align-items: center; gap: 24px; }
+    .soft--row img { width: 116px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 16px; box-shadow: 0 16px 26px -10px rgba(0, 0, 0, .45); }
+
     /* Photo strip */
-    .strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); margin-inline: calc(var(--pad) * -0.6); }
+    .strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; padding-bottom: clamp(64px, 8vw, 104px); }
     .strip img { width: 100%; aspect-ratio: 3 / 4.2; object-fit: cover; border-radius: clamp(12px, 1.4vw, 20px); }
 
-    /* Numbers */
-    .nums { padding-block: clamp(64px, 8vw, 104px); }
-    .nums ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px clamp(20px, 3.4vw, 50px); margin-top: 26px; }
-    .nums b { display: block; padding-bottom: 14px; border-bottom: 1px dashed #B4B4B9; font-size: clamp(44px, 5.2vw, 72px); font-weight: 500; line-height: 1; letter-spacing: -0.05em; }
-    .nums strong { display: block; margin-top: 16px; font-size: 16px; font-weight: 600; }
-    .nums li span { display: block; margin-top: 6px; font-size: 14px; color: var(--soft); max-width: 22em; }
 
     /* Won Yip, dark */
     .dark { background: #0B0B0C; color: #fff; padding-block: clamp(64px, 8vw, 110px); }
@@ -166,8 +180,7 @@
       .nav ul { display: none; }
       .nav .pill { margin-left: auto; }
       .hero { min-height: 0; }
-      .hero__body { padding-top: 44px; padding-bottom: 250px; }
-      .hero__cherry { width: 150%; right: -38%; top: 56%; }
+      .hero__body { padding-top: 44px; padding-bottom: 60px; }
       .hero__foot { flex-direction: column-reverse; align-items: flex-start; }
       .hero__side { max-width: none; }
       .logos { flex-direction: column; align-items: flex-start; }
@@ -176,8 +189,10 @@
       .strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scrollbar-width: none; }
       .strip::-webkit-scrollbar { display: none; }
       .strip img { flex: none; width: 62%; scroll-snap-align: center; }
-      .nums ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .wy, .get, .faq, .cards { grid-template-columns: 1fr; }
+      .wy, .get, .faq, .cards, .bento { grid-template-columns: 1fr; }
+      .bento__dark { min-height: 470px; }
+      .soft { min-height: 190px; }
+      .bento__cherry { width: 128%; bottom: -30px; }
       .foot p { margin-left: 0; }
     }
     @media (max-width: 480px) {
@@ -189,7 +204,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .hero__cherry { animation: none; }
+      .bento__cherry { animation: none; }
       .pill { transition: none; }
     }
   </style>
@@ -200,7 +215,7 @@
   <div class="site">
 
     <header class="hero">
-      <img class="hero__cherry" src="/site/media/restaurants/cherry.jpg" alt="">
+      <img class="hero__photo" src="/site/media/restaurants/sfeer/hero.jpg" alt="">
       <div class="nav">
         <a href="/website" class="brand" aria-label="Social Wave home"><img src="/site/media/sw-icon.png" alt="">Social Wave</a>
         <ul>
@@ -256,6 +271,28 @@
           </div>
           <a href="#results" class="dotlink">See the results</a>
         </div>
+        <div class="bento">
+          <div class="bento__dark">
+            <small>For restaurants</small>
+            <p>We turn empty chairs into <em>regular guests.</em></p>
+            <a href="/plan" class="pill pill--glass">Book a call</a>
+            <img class="bento__cherry" src="/site/media/restaurants/cherries.jpg" alt="" loading="lazy">
+          </div>
+          <div class="bento__side">
+            <div class="soft">
+              <p>Trusted by 25+ restaurants, from tapas bars to fine dining.</p>
+              <div class="stars" aria-label="4.5 out of 5 on Google"><i>★★★★★</i>4.5 on Google</div>
+              <b class="ghost" aria-hidden="true">25+</b>
+            </div>
+            <div class="soft soft--row">
+              <img src="/site/media/restaurants/akropolis.jpg" alt="" loading="lazy">
+              <div>
+                <p>14 extra reservations and 264 new reviews in 12 days.</p>
+                <small>Akropolis, Geleen</small>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="strip">
           <img src="/site/media/restaurants/sfeer/s1.jpg" alt="" loading="lazy">
           <img src="/site/media/restaurants/sfeer/s2.jpg" alt="" loading="lazy">
@@ -265,15 +302,6 @@
         </div>
       </section>
 
-      <section class="in nums">
-        <span class="tag">By the numbers</span>
-        <ul>
-          <li><b>25+</b><strong>Restaurants</strong><span>From tapas bars to fine dining.</span></li>
-          <li><b>+889</b><strong>New Google reviews</strong><span>Across four restaurants.</span></li>
-          <li><b>15</b><strong>Days or less</strong><span>From start to result, in each case below.</span></li>
-          <li><b>4.5</b><strong>Stars on Google</strong><span>The average of the restaurants below.</span></li>
-        </ul>
-      </section>
 
       <section class="dark" id="wonyip">
         <div class="in wy">
