@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Wave voor restaurants — Meer reserveringen, hoger op Google</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://www.socialwave-agency.nl/restaurants">
+<meta name="description" content="Extra reserveringen op korte termijn, hoger op Google op lange termijn. 25+ restaurants werken al met ons, van Limburg tot de Dam in Amsterdam.">
+<meta name="theme-color" content="#F9E6DE">
+<meta property="og:title" content="Meer reserveringen. Hoger op Google.">
+<meta property="og:description" content="Nu extra omzet. Straks beter gevonden. 25+ restaurants werken al met ons.">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.socialwave-agency.nl/restaurants">
+<meta property="og:image" content="https://www.socialwave-agency.nl/site/restaurants-poster/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/site/media/favicon.png">
+<link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
+<link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo";src:url("/site/restaurants-poster/fonts/archivo-var.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:block}
+:root{
+  /* Layout idea: every section is a campaign poster. One justified block of giant type each, copy on a shared left margin. */
+  --milk:#F9E6DE; --cherry:#A30A1B; --lacquer:#D3122E; --ink:#000; --stem:#5E7A1E; --white:#fff;
+  --display:"Archivo","Arial Narrow","Helvetica Neue",Impact,sans-serif;
+  --body:"Archivo",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --gut:clamp(16px,4.2vw,60px); --maxw:1360px; --lh-shout:.76;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--milk)}
+body{margin:0;background:var(--milk);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;font-variation-settings:"wdth" 100;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}
+h1,h2,h3,p,ul,figure{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ring,var(--stem));outline-offset:3px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gut)}
+
+/* grounds */
+.g-milk{background:var(--milk);color:var(--ink);--ring:var(--stem);--shout:var(--cherry);--soft:rgba(0,0,0,.68);--rule:rgba(0,0,0,.16)}
+.g-cherry{background:var(--cherry);color:var(--milk);--ring:var(--white);--shout:var(--milk);--soft:rgba(249,230,222,.82);--rule:rgba(249,230,222,.3)}
+.g-ink{background:var(--ink);color:var(--milk);--ring:var(--milk);--shout:var(--milk);--soft:rgba(249,230,222,.72);--rule:rgba(249,230,222,.22)}
+
+/* the shout: giant rows, each justified to the same measure by the font's width axis */
+.fit{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%;font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:var(--lh-shout);color:var(--shout);letter-spacing:-.012em}
+.fit .row{display:block;width:max-content;max-width:none;white-space:nowrap;font-variation-settings:"wght" 900,"wdth" 80;font-size:clamp(34px,9vw,150px)}
+.lead{font-size:clamp(20px,2.1vw,28px);line-height:1.28;font-weight:500;letter-spacing:-.01em;text-wrap:balance}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:999px;font:700 17px/1 var(--body);font-variation-settings:"wdth" 100;letter-spacing:-.005em;text-decoration:none;white-space:nowrap;transition:background-color .18s ease,color .18s ease,transform .12s ease}
+.btn:active{transform:translateY(1px)}
+.btn--ink{background:var(--ink);color:var(--milk)}
+.btn--ink:hover{background:var(--cherry)}
+.btn--milk{background:var(--milk);color:var(--ink)}
+.btn--milk:hover{background:var(--white)}
+.btn--big{min-height:66px;padding:0 40px;font-size:20px}
+.link{font-weight:700;text-underline-offset:5px;text-decoration-thickness:2px}
+.link:hover{text-decoration-color:var(--lacquer)}
+
+/* nav: floats over the poster, becomes a bar once you scroll */
+.nav{position:fixed;z-index:50;inset:0 0 auto 0;display:flex;align-items:center;gap:clamp(12px,2vw,28px);padding:16px var(--gut);color:var(--ink);pointer-events:none;transition:color .25s ease;--bar:rgba(249,230,222,.84);--bar-line:rgba(0,0,0,.08)}
+.nav::before{content:"";position:absolute;z-index:-1;inset:8px max(8px,calc(var(--gut) - 16px));border-radius:999px;background:var(--bar);box-shadow:0 0 0 1px var(--bar-line),0 10px 34px rgba(0,0,0,.14);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);opacity:0;transform:translateY(-10px);transition:opacity .28s ease,transform .28s ease,background-color .25s ease}
+.nav.is-bar::before{opacity:1;transform:none}
+.nav > *{pointer-events:auto}
+.nav__brand{display:inline-flex;align-items:center;gap:12px;margin-right:auto;font-weight:800;font-size:18px;letter-spacing:-.02em;text-decoration:none}
+.nav__brand img{width:44px;height:44px;border-radius:50%}
+.nav__brand span{display:none}
+.nav__links{display:none;gap:30px;font-weight:600;font-size:16px}
+.nav__links a{text-decoration:none}
+.nav__links a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.nav .btn{min-height:44px;padding:0 20px;font-size:15px}
+.lang{display:inline-flex;align-items:center;gap:2px;font-weight:700;font-size:14px}
+.lang button{padding:8px 7px;border:0;background:none;cursor:pointer;opacity:.5;letter-spacing:.02em}
+.lang button[aria-pressed="true"]{opacity:1;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.lang button:hover{opacity:1}
+.nav[data-on="cherry"]{color:var(--milk);--bar:rgba(132,8,22,.84);--bar-line:rgba(249,230,222,.16)}
+.nav[data-on="ink"]{color:var(--milk);--bar:rgba(24,24,24,.84);--bar-line:rgba(249,230,222,.16)}
+.nav[data-on="cherry"] .btn,.nav[data-on="ink"] .btn{background:var(--milk);color:var(--ink)}
+.nav[data-on="cherry"] .btn:hover,.nav[data-on="ink"] .btn:hover{background:var(--white)}
+.nav[data-on="ink"] .nav__brand img,.nav[data-on="cherry"] .nav__brand img{box-shadow:0 0 0 1.5px rgba(249,230,222,.55)}
+@media (min-width:480px){.nav__brand span{display:inline}}
+@media (min-width:940px){.nav__links{display:flex}}
+
+/* ---------- hero: the poster ---------- */
+.hero{position:relative;height:100svh;min-height:540px;overflow-x:clip}
+.js.dive .hero{height:200svh}
+.hero__pin{position:sticky;top:0;height:100svh;min-height:540px;display:flex;flex-direction:column;gap:clamp(12px,2.4vh,28px);padding:84px var(--gut) clamp(20px,4vh,44px)}
+.poster{position:relative;flex:1 1 auto;min-height:0;max-width:none;align-self:center;align-items:center;justify-content:center;--shout:var(--cherry)}
+.poster .row{position:relative;font-size:min(17.5vh,29vw);font-variation-settings:"wght" 900,"wdth" 100;will-change:transform}
+.poster .row{-webkit-text-stroke:2px var(--cherry)}
+.poster .row::after{content:attr(data-t);position:absolute;inset:0;color:var(--cherry);clip-path:inset(-10% 0 -10% 0);transition:clip-path .8s cubic-bezier(.76,0,.18,1)}
+.poster .row:nth-child(2)::after{transition-delay:.17s}
+.poster .row:nth-child(3)::after{transition-delay:.34s}
+.poster.is-empty .row,.poster.is-filling .row{color:transparent}
+.poster.is-empty .row::after{clip-path:inset(-10% 100% -10% 0);transition:none}
+.hero__still{position:absolute;left:50%;top:50%;width:90%;max-width:none;aspect-ratio:10/11;height:auto;transform:translate(-50%,-49%);pointer-events:none;transition:opacity .5s ease;-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+.hero__gl{position:absolute;left:0;top:0;width:100%;height:100vh;height:100lvh;min-height:100%;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.close__gl .hero__gl{height:100%;min-height:0}
+.gl-on .hero__gl{opacity:1}
+.gl-on .hero__still,.gl-on .close__still{opacity:0}
+.hero__copy{position:relative;z-index:3;flex:none;display:grid;gap:14px 40px;align-items:end}
+.hero h1{font-family:var(--display);font-weight:800;font-variation-settings:"wght" 800,"wdth" 96;font-size:clamp(34px,8.6vw,58px);line-height:.98;letter-spacing:-.028em}
+.hero__act p{font-size:clamp(17px,1.5vw,21px);font-weight:500;line-height:1.3;letter-spacing:-.008em;max-width:22em}
+.hero__btns{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin-top:16px}
+.hero__fine{margin-top:12px;font-size:14px;color:var(--soft);font-weight:500}
+.hero__flood{position:absolute;left:0;top:0;width:100%;height:100vh;height:100lvh;min-height:100%;z-index:4;background:var(--cherry);opacity:0;pointer-events:none}
+@media (min-width:640px){.hero__copy{grid-template-columns:1fr auto}}
+@media (max-height:640px) and (max-width:639px){.hero__fine,.hero__act > p:first-child{display:none}.hero__btns{margin-top:4px}}
+/* wide screens: poster in the middle, copy in the wings */
+@media (min-width:1120px) and (min-aspect-ratio:13/10){
+  .hero__pin{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;column-gap:clamp(24px,3vw,56px)}
+  .poster{grid-column:2;grid-row:1;align-self:center}
+  .hero__copy{display:contents}
+  .hero__lede{grid-column:1;grid-row:1;position:relative;z-index:3;padding-bottom:8px}
+  .hero__act{grid-column:3;grid-row:1;position:relative;z-index:3;padding-bottom:8px}
+  .hero h1{font-size:clamp(22px,2.2vw,42px)}
+}
+
+/* ---------- midweek ---------- */
+.s{position:relative;padding-block:clamp(72px,11vw,150px)}
+.midweek{padding-top:clamp(56px,8vw,110px);z-index:5}
+.js.dive .midweek{margin-top:-26svh}
+.midweek .lead{margin-top:clamp(22px,3vw,40px);font-size:clamp(24px,3.4vw,46px);font-weight:600;line-height:1.1;letter-spacing:-.022em}
+.trust{margin-top:clamp(56px,8vw,112px);padding-top:26px;border-top:1px solid var(--rule);display:grid;gap:26px}
+.trust p{font-size:17px;font-weight:500;max-width:26em;color:var(--soft)}
+.logos{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:30px 8%}
+.logos li{flex:0 0 26%;display:flex;justify-content:center}
+.logos img{width:auto;height:auto;max-width:min(132px,100%);max-height:60px}
+.logos__leuf img{filter:brightness(0) invert(1);max-height:66px}
+.logotext{font-family:"Didot","Bodoni 72","Bodoni MT",Georgia,serif;font-size:19px;letter-spacing:.3em;text-transform:uppercase;text-align:center;line-height:1;white-space:nowrap}
+.logotext small{display:block;margin-top:7px;font-size:8px;letter-spacing:.4em}
+@media (min-width:900px){.trust{grid-template-columns:minmax(0,17em) 1fr;align-items:center;gap:44px}.logos{flex-wrap:nowrap;justify-content:space-between;gap:22px}.logos li{flex:0 1 auto}.logos img{max-height:66px;max-width:min(124px,100%)}}
+
+/* ---------- results ---------- */
+.results__head{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end}
+.results__head .lead{max-width:17em;color:var(--soft)}
+.cases{margin-top:clamp(44px,6vw,84px);display:grid;grid-template-columns:minmax(0,1fr);gap:64px clamp(20px,2.6vw,40px)}
+.case__ph{position:relative;aspect-ratio:3/2;overflow:hidden;background:#161616}
+.case__ph img{width:100%;height:100%;object-fit:cover}
+.case__ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 48%,rgba(0,0,0,.9) 100%)}
+.case__days{position:relative;z-index:1;margin-top:-.5em;margin-left:-.03em;font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 66;font-size:clamp(84px,25vw,150px);line-height:.8;letter-spacing:-.015em;text-transform:uppercase;white-space:nowrap;color:var(--milk);font-variant-numeric:lining-nums}
+.case__name{margin-top:18px;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.case__facts{margin-top:16px;border-top:1px solid var(--rule)}
+.case__facts li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:13px 0 12px;border-bottom:1px solid var(--rule)}
+.case__facts b{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 74;font-size:34px;line-height:1;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:lining-nums}
+.case__facts span{font-size:17px;line-height:1.3;color:var(--soft)}
+.voice{margin-top:clamp(64px,8vw,120px);display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(26px,4vw,60px);align-items:center}
+.voice__player{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.voice__player video{display:block;width:100%;height:100%;object-fit:cover}
+.voice__play{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
+.voice__play:hover{background:rgba(249,230,222,.06)}
+.voice blockquote{margin:0}
+.voice blockquote p{font-size:clamp(26px,2.7vw,40px);font-weight:700;line-height:1.1;letter-spacing:-.024em;text-wrap:balance}
+.voice figcaption{margin-top:22px;font-size:17px}
+.voice figcaption small{display:block;margin-top:4px;font-size:14px;color:var(--soft)}
+html[lang="nl"] .voice figcaption small{display:none}
+@media (min-width:860px){
+  .results__head{grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:48px}
+  .cases{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .case__ph{aspect-ratio:4/5}
+  .case__days{font-size:clamp(64px,7.9vw,122px)}
+  .voice{grid-template-columns:minmax(0,62fr) minmax(0,38fr)}
+}
+
+/* ---------- won yip ---------- */
+.wy{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(32px,5vw,64px)}
+.wy__body{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(26px,3.2vw,44px);align-content:start}
+.wy__body .lead{max-width:23em}
+.wy__stat{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .16em;font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 74;font-size:clamp(84px,15vw,176px);line-height:.8;letter-spacing:-.02em;color:var(--cherry)}
+.wy__stat .from{color:transparent;-webkit-text-stroke:2px var(--cherry)}
+.wy__stat .to-word{font-family:var(--body);font-variation-settings:"wght" 600,"wdth" 100;font-weight:600;font-size:.17em;letter-spacing:0;color:var(--ink);padding:0 .5em}
+.wy__cap{margin-top:14px;font-size:19px;font-weight:600;max-width:18em}
+.wy__ph{aspect-ratio:4/3;overflow:hidden;background:var(--ink)}
+.wy__ph img{width:100%;height:100%;object-fit:cover;object-position:46% 30%}
+@media (min-width:900px){
+  .wy{grid-template-columns:minmax(0,60fr) minmax(0,40fr);align-items:stretch;column-gap:clamp(40px,5vw,84px)}
+  .wy__ph{aspect-ratio:auto;min-height:100%}
+}
+
+/* ---------- what you get ---------- */
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,4vw,56px)}
+.split h2{font-family:var(--display);font-weight:800;font-variation-settings:"wght" 800,"wdth" 96;font-size:clamp(34px,4.5vw,62px);line-height:1;letter-spacing:-.028em;text-wrap:balance;max-width:12em}
+.menu > li{padding:26px 0 28px;border-top:1px solid var(--rule)}
+.menu > li:last-child{border-bottom:1px solid var(--rule)}
+.menu h3{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 74;font-size:clamp(32px,4.2vw,54px);line-height:.92;text-transform:uppercase;letter-spacing:-.008em;color:var(--cherry)}
+.menu p{margin-top:10px;font-size:19px;max-width:30em}
+.get{padding-bottom:0}
+@media (min-width:900px){.split{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(48px,7vw,120px)}}
+
+/* ---------- questions ---------- */
+.faq details{border-top:1px solid var(--rule)}
+.faq details:last-child{border-bottom:1px solid var(--rule)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 0;cursor:pointer;list-style:none;font-size:clamp(20px,2vw,26px);font-weight:700;letter-spacing:-.014em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:18px;height:18px;background:linear-gradient(currentColor,currentColor) center/100% 2.5px no-repeat,linear-gradient(currentColor,currentColor) center/2.5px 100% no-repeat;transition:transform .25s ease}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 44px 26px 0;font-size:19px;max-width:32em}
+
+/* ---------- close ---------- */
+.close{position:relative;overflow:hidden;padding-block:clamp(64px,9vw,120px) clamp(56px,8vw,100px);text-align:center}
+.close__poster{position:relative;align-items:center;width:max-content;max-width:100%;margin-inline:auto}
+.close__poster .row{font-size:min(15vh,17vw)}
+.close__still{position:absolute;left:50%;top:auto;bottom:0;width:44%;max-width:none;aspect-ratio:10/11;height:auto;transform:translateX(-50%);pointer-events:none;transition:opacity .5s ease;-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+.close__gl{position:absolute;inset:0;pointer-events:none}
+.close__copy{position:relative;z-index:3;margin-top:clamp(28px,4vw,52px);display:grid;justify-items:center;gap:22px}
+.close__copy p{font-size:clamp(20px,2.2vw,28px);font-weight:600;letter-spacing:-.012em;max-width:24em;text-wrap:balance}
+.close__copy .close__fine{font-size:15px;font-weight:500;letter-spacing:0;opacity:.85;margin-top:-8px}
+
+/* ---------- footer ---------- */
+.foot{padding-block:40px 34px;font-size:15px}
+.foot__in{display:flex;flex-wrap:wrap;align-items:center;gap:18px 34px}
+.foot__brand{display:inline-flex;align-items:center;gap:12px;font-weight:800;font-size:17px;text-decoration:none;margin-right:auto}
+.foot__brand img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(249,230,222,.55)}
+.foot nav{display:flex;flex-wrap:wrap;gap:10px 28px;font-weight:600}
+.foot nav a{text-decoration:none}
+.foot nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.foot small{flex-basis:100%;font-size:14px;color:var(--soft)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav" data-on="milk" aria-label="Hoofdmenu">
+  <a class="nav__brand" href="#top"><img src="/site/restaurants-poster/img/sw-icon.png" width="44" height="44" alt="Social Wave"><span>Social Wave</span></a>
+  <div class="nav__links">
+    <a href="#results" data-en="Results">Resultaten</a>
+    <a href="#get" data-en="What you get">Wat je krijgt</a>
+    <a href="#faq" data-en="Questions">Vragen</a>
+  </div>
+  <div class="lang" role="group" aria-label="Taal / Language">
+    <button type="button" data-setlang="nl" aria-pressed="true" aria-label="Nederlands">NL</button>
+    <button type="button" data-setlang="en" aria-pressed="false" aria-label="English">EN</button>
+  </div>
+  <a class="btn btn--ink" href="/plan" data-plan data-en="Book a call">Plan een call</a>
+</nav>
+
+<header class="hero g-milk" id="top" data-ground="milk">
+  <div class="hero__pin" id="pin">
+    <div class="poster fit" id="poster" aria-hidden="true" lang="en">
+      <span class="row" data-t="MON">MON</span>
+      <span class="row" data-t="TUE">TUE</span>
+      <span class="row" data-t="WED">WED</span>
+      <img class="hero__still" id="still" src="/site/restaurants-poster/img/still-cherries.webp" width="1000" height="1100" alt="">
+    </div>
+    <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('poster').classList.add('is-empty')</script>
+    <div class="hero__copy" id="copy">
+      <div class="hero__lede"><h1 data-en="More bookings.&lt;br&gt;Higher on Google.">Meer reserveringen.<br>Hoger op Google.</h1></div>
+      <div class="hero__act">
+        <p data-en="Extra revenue now. Easier to find later.">Nu extra omzet. Straks beter gevonden.</p>
+        <div class="hero__btns">
+          <a class="btn btn--ink" href="/plan" data-plan data-en="Book a call">Plan een call</a>
+          <a class="link" href="#results" data-en="See results">Bekijk resultaten</a>
+        </div>
+        <p class="hero__fine" data-en="15 minutes. No strings attached.">15 minuten. Vrijblijvend.</p>
+      </div>
+    </div>
+    <canvas class="hero__gl" id="gl" aria-hidden="true"></canvas>
+    <div class="hero__flood" id="flood" aria-hidden="true"></div>
+  </div>
+</header>
+
+<main>
+<section class="s midweek g-cherry" id="midweek" data-ground="cherry">
+  <div class="wrap">
+    <h2 class="fit" data-fit data-base="74" data-rows-nl="Je weekenden|lopen vanzelf vol." data-rows-en="Your weekends|fill themselves.">
+      <span class="row">Je weekenden</span>
+      <span class="row">lopen vanzelf vol.</span>
+    </h2>
+    <p class="lead" data-en="We are here for Monday to Wednesday.">Wij zijn er voor maandag tot en met woensdag.</p>
+    <div class="trust">
+      <p data-en="25+ restaurants already work with us, from tapas bars to fine dining.">25+ restaurants werken al met ons, van tapasbar tot fine dining.</p>
+      <ul class="logos">
+        <li><img src="/site/restaurants-poster/img/logo-labodega.png" width="287" height="240" alt="La Bodega, Maastricht" loading="lazy"></li>
+        <li><img src="/site/restaurants-poster/img/logo-akropolis.png" width="329" height="124" alt="Akropolis, Geleen" loading="lazy"></li>
+        <li><img src="/site/restaurants-poster/img/logo-wieetsjaf.png" width="256" height="221" alt="Dé Wieëtsjaf, Kerkrade" loading="lazy"></li>
+        <li><img src="/site/restaurants-poster/img/logo-brazza.png" width="360" height="152" alt="Brazza, Valkenburg" loading="lazy"></li>
+        <li><img src="/site/restaurants-poster/img/logo-elfuego.png" width="360" height="231" alt="El Fuego, Valkenburg" loading="lazy"></li>
+        <li><img src="/site/restaurants-poster/img/logo-larossa.png" width="360" height="166" alt="La Rossa, Valkenburg" loading="lazy"></li>
+        <li class="logos__leuf"><img src="https://deleuf.nl/wp-content/uploads/2023/04/logo-zwart-website-1ster.svg" alt="De Leuf" loading="lazy" onerror="this.outerHTML='<span class=&quot;logotext&quot;>De Leuf<small>van de Bunt</small></span>'"></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="s g-ink" id="results" data-ground="ink">
+  <div class="wrap">
+    <div class="results__head">
+      <h2 class="fit" data-fit data-base="88" data-rows-nl="Geen beloftes.|Gewoon cijfers." data-rows-en="No promises.|Just numbers.">
+        <span class="row">Geen beloftes.</span>
+        <span class="row">Gewoon cijfers.</span>
+      </h2>
+      <p class="lead" data-en="Three restaurants in Limburg, and what ten to fifteen days did for them.">Drie restaurants in Limburg, en wat tien tot vijftien dagen voor ze deden.</p>
+    </div>
+    <ul class="cases">
+      <li class="case">
+        <figure class="case__ph"><img src="/site/restaurants-poster/img/akropolis.webp" width="1280" height="871" alt="Het interieur van Akropolis in Geleen" data-en-alt="Interior of Akropolis in Geleen" loading="lazy"></figure>
+        <p class="case__days" data-en="12 days">12 dagen</p>
+        <h3 class="case__name">Akropolis, Geleen</h3>
+        <ul class="case__facts">
+          <li><b>14</b><span data-en="extra reservations">extra reserveringen</span></li>
+          <li><b data-en="± €1,700">± €1.700</b><span data-en="extra revenue, estimated">extra omzet, geschat</span></li>
+          <li><b>+264</b><span data-en="Google reviews, from 812 to 1,076">Google-reviews, van 812 naar 1.076</span></li>
+        </ul>
+      </li>
+      <li class="case">
+        <figure class="case__ph"><img src="/site/restaurants-poster/img/labodega.webp" width="1280" height="721" alt="Het terras van La Bodega in Maastricht" data-en-alt="The terrace of La Bodega in Maastricht" loading="lazy"></figure>
+        <p class="case__days" data-en="15 days">15 dagen</p>
+        <h3 class="case__name">La Bodega, Maastricht</h3>
+        <ul class="case__facts">
+          <li><b>9</b><span data-en="reservations for Sangria Nights">reserveringen voor Sangria Nights</span></li>
+          <li><b>+300</b><span data-en="Google reviews, from 1,300 to 1,600">Google-reviews, van 1.300 naar 1.600</span></li>
+          <li><b>+598</b><span data-en="Google reviews since we started">Google-reviews sinds de start</span></li>
+        </ul>
+      </li>
+      <li class="case">
+        <figure class="case__ph"><img src="/site/restaurants-poster/img/wieetsjaf.webp" width="1280" height="854" alt="De bar van Dé Wieëtsjaf in Kerkrade" data-en-alt="The bar of Dé Wieëtsjaf in Kerkrade" loading="lazy"></figure>
+        <p class="case__days" data-en="10 days">10 dagen</p>
+        <h3 class="case__name">Dé Wieëtsjaf, Kerkrade</h3>
+        <ul class="case__facts">
+          <li><b>+174</b><span data-en="Google reviews, from 766 to 940">Google-reviews, van 766 naar 940</span></li>
+          <li><b>+23%</b><span data-en="more reviews in one go">meer reviews in één keer</span></li>
+          <li><b data-en="4.6">4,6</b><span data-en="stars on Google">sterren op Google</span></li>
+        </ul>
+      </li>
+    </ul>
+    <div class="voice" id="michalis">
+      <div class="voice__player">
+        <video id="iv" preload="none" playsinline poster="/site/restaurants-poster/img/interview-akropolis-thumb.jpg" src="/site/restaurants-poster/video/interview-akropolis.mp4"></video>
+        <button class="voice__play" type="button" id="ivplay"><span class="sr" data-en="Play the interview with Michalis of Akropolis, 8 minutes">Speel het interview met Michalis van Akropolis af, 8 minuten</span></button>
+      </div>
+      <figure>
+        <blockquote><p data-en="“I can recommend Social Wave to every business owner. It's just really good. You can only get better from it, not worse.”">“Ik kan het iedere ondernemer aanbevelen, want het is gewoon echt top. Je kan er alleen maar beter van worden.”</p></blockquote>
+        <figcaption><strong>Michalis Tsiplakis</strong>, Akropolis Geleen<small>Translated from the Dutch interview.</small></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="s g-milk" id="wonyip" data-ground="milk">
+  <div class="wrap wy">
+    <div class="wy__body">
+      <h2 class="fit" data-fit data-base="66" data-rows-nl="De man achter de Dam|koos voor ons." data-rows-en="The man behind|Dam Square|chose us.">
+        <span class="row">De man achter de Dam</span>
+        <span class="row">koos voor ons.</span>
+      </h2>
+      <p class="lead" data-en="Won Yip bought his first café at nineteen. Today, almost every venue on and around Dam Square is his. For his newest place, he works with Social Wave.">Won Yip kocht zijn eerste café op zijn negentiende. Vandaag is bijna elke zaak op en rond de Dam van hem. Voor zijn nieuwste zaak werkt hij met Social Wave.</p>
+      <div>
+        <p class="wy__stat"><span class="from">60</span><span class="to-word" data-en="to">naar</span><span>211</span></p>
+        <p class="wy__cap" data-en="Google reviews for his gastropub on Rokin, Amsterdam.">Google-reviews voor zijn gastropub aan het Rokin, Amsterdam.</p>
+      </div>
+    </div>
+    <figure class="wy__ph"><img src="/site/restaurants-poster/img/wonyip.webp" width="1200" height="800" alt="Won Yip in een van zijn zaken" data-en-alt="Won Yip in one of his restaurants" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="s get g-milk" id="get" data-ground="milk">
+  <div class="wrap split">
+    <h2 data-en="What it brings you.">Wat het je oplevert.</h2>
+    <ul class="menu">
+      <li><h3 data-en="Extra bookings">Extra reserveringen</h3><p data-en="You see it in your revenue straight away. Akropolis: 14 extra reservations in 12 days, about €1,700 in extra revenue (estimated).">Dat zie je meteen terug in je omzet. Akropolis: 14 extra reserveringen in 12 dagen, ± €1.700 extra omzet (geschat).</p></li>
+      <li><h3 data-en="Higher on Google">Hoger op Google</h3><p data-en="That is the long game: more and better reviews. La Bodega went from 1300 to 1600 in 15 days.">Dat is de lange termijn: meer en betere reviews. La Bodega ging in 15 dagen van 1300 naar 1600.</p></li>
+      <li><h3 data-en="No extra work">Geen extra werk</h3><p data-en="We handle everything. You approve, and see exactly what it brings in.">Wij regelen alles. Jij keurt goed en ziet precies wat het oplevert.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="s g-milk" id="faq" data-ground="milk">
+  <div class="wrap split">
+    <h2 data-en="What owners ask us.">Wat eigenaren ons vragen.</h2>
+    <div class="faq">
+      <details open><summary data-en="How does it work?">Hoe werkt het?</summary><p data-en="We show you on a 15-minute call, with examples from restaurants like yours.">Dat laten we je zien in een gesprek van 15 minuten, met voorbeelden van restaurants zoals het jouwe.</p></details>
+      <details><summary data-en="I don't have time for marketing.">Ik heb geen tijd voor marketing.</summary><p data-en="You don't need any. We handle everything from start to finish. You only approve.">Hoeft ook niet. Wij regelen alles van begin tot eind. Jij keurt alleen goed.</p></details>
+      <details><summary data-en="Will it work for my restaurant?">Werkt het voor mijn restaurant?</summary><p data-en="From tapas bars to fine dining, from Kerkrade to Dam Square. It has worked for 25+ restaurants so far.">Van tapasbar tot fine dining, van Kerkrade tot de Dam. Het werkte tot nu toe voor 25+ restaurants.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="close g-cherry" id="book" data-ground="cherry">
+  <div class="wrap">
+    <h2 class="sr" data-en="14 extra bookings and 264 reviews in 12 days.">14 extra reserveringen en 264 reviews in 12 dagen.</h2>
+    <div class="close__poster fit" id="poster2" aria-hidden="true" lang="en">
+      <span class="row">14 bookings.</span>
+      <span class="row">264 reviews.</span>
+      <span class="row">12 days.</span>
+      <img class="close__still" id="still2" src="/site/restaurants-poster/img/still-cherries.webp" width="1000" height="1100" alt="" loading="lazy">
+    </div>
+    <div class="close__copy">
+      <p data-en="That was Akropolis in Geleen. Curious what it does for your place?">Dat was Akropolis in Geleen. Benieuwd wat het voor jouw zaak doet?</p>
+      <a class="btn btn--milk btn--big" href="/plan" data-plan data-en="Book a call">Plan een call</a>
+      <p class="close__fine" data-en="15 minutes. No strings attached.">15 minuten. Vrijblijvend.</p>
+    </div>
+  </div>
+  <div class="close__gl" id="gl2" aria-hidden="true"></div>
+</section>
+</main>
+
+<footer class="foot g-ink" data-ground="ink">
+  <div class="wrap foot__in">
+    <a class="foot__brand" href="#top"><img src="/site/restaurants-poster/img/sw-icon.png" width="40" height="40" alt=""><span>Social Wave</span></a>
+    <nav aria-label="Footer">
+      <a href="#results" data-en="Results">Resultaten</a>
+      <a href="#faq" data-en="Questions">Vragen</a>
+      <a href="https://www.instagram.com/socialwave.nl/">Instagram</a>
+      <a href="/website">Social Wave</a>
+      <a href="/privacy">Privacy</a>
+    </nav>
+    <small>© 2026 Social Wave Agency, Limburg. KVK 97985260</small>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement, nav = $('#nav');
+  const hero = $('#top'), pin = $('#pin'), poster = $('#poster'), copy = $('#copy'), flood = $('#flood'), still = $('#still');
+  const poster2 = $('#poster2'), still2 = $('#still2'), closeEl = $('#book');
+  const LH = parseFloat(getComputedStyle(root).getPropertyValue('--lh-shout')) || 0.76;
+  root.classList.add('js');
+  // the dive into the cherry is a desktop and tablet moment; phones just scroll
+  let noGL = false;
+  const wantDive = () => !RM && !noGL && matchMedia('(min-width: 820px)').matches;
+  root.classList.toggle('dive', wantDive());
+
+  /* ---- language: Dutch at home, English for visitors from elsewhere, and a switch that remembers ---- */
+  const TITLE = { nl: document.title, en: document.title.replace('voor restaurants', 'for restaurants').replace('Meer reserveringen, hoger op Google', 'More bookings, higher on Google') };
+  let saved = null; try { saved = localStorage.getItem('sw-lang'); } catch (e) {}
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  const dutchHere = /^Europe\/(Amsterdam|Brussels)$/.test(tz) || (navigator.languages || [navigator.language || '']).some(l => /^nl\b/i.test(l));
+  let lang = (saved === 'nl' || saved === 'en') ? saved : (dutchHere ? 'nl' : 'en');
+  function setLang(l, byUser) {
+    lang = l; root.lang = l; document.title = TITLE[l];
+    $$('[data-en]').forEach(el => { if (el.dataset.nl == null) el.dataset.nl = el.innerHTML; el.innerHTML = l === 'en' ? el.dataset.en : el.dataset.nl; });
+    $$('[data-en-alt]').forEach(el => { if (el.dataset.nlAlt == null) el.dataset.nlAlt = el.alt; el.alt = l === 'en' ? el.dataset.enAlt : el.dataset.nlAlt; });
+    $$('[data-rows-en]').forEach(b => {
+      const rows = (l === 'en' ? b.dataset.rowsEn : b.dataset.rowsNl).split('|');
+      $$(':scope > .row', b).forEach(r => r.remove());
+      rows.forEach((t, i) => { const s = document.createElement('span'); s.className = 'row'; s.textContent = t; b.insertBefore(s, b.children[i] || null); });
+    });
+    $$('[data-setlang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setlang === l)));
+    nav.setAttribute('aria-label', l === 'en' ? 'Main' : 'Hoofdmenu');
+    if (byUser) { try { localStorage.setItem('sw-lang', l); } catch (e) {} fitAll(); onScroll(); }
+  }
+  $$('[data-setlang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.setlang, true)));
+
+  /* ---- fitted type: same size on every row, the width axis does the justifying ---- */
+  const setW = (row, w) => { row.style.fontVariationSettings = `"wght" 900, "wdth" ${w}`; };
+  const em = (row, w) => { setW(row, w); return row.getBoundingClientRect().width / 100; };
+  function fitEven(block, W, Hmax, base, fill) {
+    const rows = $$(':scope > .row', block); if (!rows.length || W <= 0) return;
+    rows.forEach(r => { r.style.fontSize = '100px'; r.style.letterSpacing = ''; });
+    const lo = rows.map(r => em(r, 62)), hi = rows.map(r => em(r, 125));
+    const longest = lo.indexOf(Math.max(...lo));
+    let fs = W / em(rows[longest], base);
+    if (Hmax) fs = Math.min(fs, Hmax / (rows.length * LH));
+    const target = fill ? W : Math.max(Math.min(W, fs * Math.min(...hi)), fs * Math.max(...lo));
+    rows.forEach((r, i) => {
+      let a = 62, b = 125;
+      if (lo[i] * fs >= target) b = 62; else if (hi[i] * fs <= target) a = 125;
+      else for (let n = 0; n < 10; n++) { const m = (a + b) / 2; if (em(r, m) * fs > target) b = m; else a = m; }
+      const w = Math.round((a + b) / 2 * 10) / 10;
+      const got = em(r, w) * fs, n = r.textContent.length;
+      r.style.fontSize = fs.toFixed(2) + 'px';
+      if (target - got > 1 && n > 1) r.style.letterSpacing = ((target - got) / n / fs).toFixed(4) + 'em';
+    });
+  }
+  function fitAll() {
+    root.classList.toggle('dive', wantDive());
+    $$('.fit .row').forEach(r => { r.style.fontSize = '10px'; });
+    // hero poster: as tall as the screen allows, letters widen to use the room
+    const cs = getComputedStyle(pin), iw = pin.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const ih = pin.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const wide = getComputedStyle(copy).display === 'contents';
+    fitEven(poster, wide ? iw * 0.56 : iw, wide ? ih * 0.98 : ih - copy.offsetHeight - parseFloat(cs.rowGap || 0) - 4, 62);
+    $$('[data-fit]').forEach(b => fitEven(b, b.clientWidth, 0, b.clientWidth < 640 ? 62 : +(b.dataset.base || 70), true));
+    poster2.style.paddingBottom = '0px';
+    fitEven(poster2, Math.min(poster2.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(poster2.parentElement).paddingLeft), 1100), innerHeight * 0.5, 62);
+    const q0 = $('.row', poster2), bw2 = q0 ? q0.getBoundingClientRect().width : 0;
+    if (bw2) { const sw = Math.round(bw2 * 0.44); still2.style.width = sw + 'px'; poster2.style.paddingBottom = Math.round(sw * 1.1 * 0.62) + 'px'; }
+    window.dispatchEvent(new Event('sw:layout'));
+  }
+
+  /* ---- scroll: the dive into the cherry, nav colours, the bar ---- */
+  const grounds = $$('[data-ground]'), wings = $$('.hero__lede, .hero__act');
+  let lastY = scrollY, ticking = false, stageApi = null;
+  const state = { p: 0, flood: 0 };
+  function onScroll() {
+    ticking = false;
+    const y = scrollY, track = hero.offsetHeight - innerHeight;
+    const p = (root.classList.contains('dive') && track > 40) ? clamp(y / track, 0, 1) : 0;
+    state.p = p;
+    const slide = smooth(0.02, 0.6, p), fl = smooth(0.7, 0.9, p);
+    state.flood = fl;
+    $$(':scope > .row', poster).forEach((r, i) => { r.style.transform = `translate3d(${(i % 2 ? 1 : -1) * slide * 82}vw,0,0)`; });
+    const o = 1 - smooth(0, 0.16, p);
+    wings.forEach(e => { e.style.opacity = o; e.style.pointerEvents = o < 0.3 ? 'none' : ''; });
+    flood.style.opacity = fl;
+    // nav colour follows the ground under it; the bar shows once the page has moved
+    let on = 'milk';
+    for (const g of grounds) { const r = g.getBoundingClientRect(); if (r.top <= 38 && r.bottom > 38) on = g.dataset.ground; }
+    if (on === 'milk' && y < hero.offsetHeight && p > 0.52) on = 'cherry';
+    if (nav.dataset.on !== on) nav.dataset.on = on;
+    nav.classList.toggle('is-bar', y > 24);
+    if (stageApi) stageApi.scrolled(y - lastY, p);
+    lastY = y;
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+
+  let rw = innerWidth, rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - rw) > 2 || !('ontouchstart' in window)) { rw = innerWidth; fitAll(); onScroll(); } }, 120); });
+
+  /* ---- interview: the poster is the button; native controls appear once it plays ---- */
+  const iv = $('#iv'), ivplay = $('#ivplay');
+  if (iv && ivplay) ivplay.addEventListener('click', () => { ivplay.hidden = true; iv.controls = true; const p = iv.play(); if (p && p.catch) p.catch(() => {}); iv.focus(); });
+
+  /* ---- booking links: same tab on the site, new tab inside a preview frame ---- */
+  if (window.self !== window.top) $$('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+
+  /* ---- start ---- */
+  if (lang !== 'nl') setLang(lang);
+  const fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  Promise.race([fontsReady, new Promise(r => setTimeout(r, 1800))]).then(() => {
+    fitAll(); onScroll();
+    requestAnimationFrame(() => requestAnimationFrame(fill));
+    window.swReady = true;
+    if (!RM) boot3D();
+  });
+  function fill() {
+    if (!poster.classList.contains('is-empty')) return;
+    poster.classList.replace('is-empty', 'is-filling');
+    setTimeout(() => poster.classList.remove('is-filling'), 1500);
+  }
+  setTimeout(fill, 3200);
+
+  /* ---- 3D: the cherries ---- */
+  function boot3D() {
+    const probe = document.createElement('canvas');
+    const off = () => { noGL = true; root.classList.remove('dive'); };
+    if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) { off(); return; }
+    const start = () => import('/site/restaurants-poster/scene.js').then(m => run(m)).catch(off);
+    ('requestIdleCallback' in window) ? requestIdleCallback(start, { timeout: 900 }) : setTimeout(start, 200);
+  }
+  function run(mod) {
+    const canvas = $('#gl'), host2 = $('#gl2');
+    const lite = matchMedia('(max-width: 820px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+    const stage = mod.createStage(canvas, { lite, lips: false });
+    let mode = 'hero', active = false, raf = 0, last = 0, heroOn = true, closeOn = false, mx = 0, my = 0, mvx = 0, mvy = 0, mt = 0;
+
+    function layout() {
+      const box = canvas.getBoundingClientRect(), w = Math.max(2, Math.round(box.width)), h = Math.max(2, Math.round(box.height));
+      const budget = lite ? 2.2e6 : 3.4e6, dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget / (w * h)));
+      stage.resize(w, h, Math.max(dpr, 0.75));
+      const s = (mode === 'hero' ? still : still2).getBoundingClientRect();
+      stage.setAnchor(s.left + s.width / 2 - box.left, s.top + s.height / 2 - box.top, s.width / 2.5);
+    }
+    function setMode(m) {
+      if (m === mode) return;
+      mode = m;
+      if (m === 'hero') pin.insertBefore(canvas, flood); else host2.appendChild(canvas);
+      stage.setMode(m); stage.setProgress(m === 'hero' ? smooth(0.03, 0.9, state.p) : 0);
+      layout();
+    }
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min((t - last) / 1000, 0.05); last = t;
+      stage.tick(dt); stage.render();
+    }
+    function sync() {
+      const want = !document.hidden && ((mode === 'hero' && heroOn && state.flood < 0.999) || (mode === 'outro' && closeOn));
+      if (want && !active) { active = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+      else if (!want && active) { active = false; cancelAnimationFrame(raf); }
+    }
+    stageApi = {
+      scrolled(dy, p) {
+        if (mode === 'hero') stage.setProgress(smooth(0.03, 0.9, p));
+        stage.flick(-1, clamp(dy * 0.004, -0.5, 0.5), clamp(dy * 0.006, -0.7, 0.7));
+        sync();
+      }
+    };
+    new IntersectionObserver(es => { heroOn = es[0].isIntersecting; if (heroOn) setMode('hero'); sync(); }, { rootMargin: '10% 0px' }).observe(hero);
+    new IntersectionObserver(es => { closeOn = es[0].isIntersecting; if (closeOn) setMode('outro'); sync(); }, { rootMargin: '25% 0px' }).observe(closeEl);
+    document.addEventListener('visibilitychange', sync);
+    addEventListener('sw:layout', layout);
+    if ('ResizeObserver' in window) new ResizeObserver(() => { layout(); if (!active) { stage.tick(0.001); stage.render(); } }).observe(canvas);
+
+    // the cursor turns the pair; passing over a cherry flicks it
+    addEventListener('pointermove', e => {
+      if (!active) return;
+      const now = performance.now(), dt = Math.max(8, now - mt);
+      mvx = (e.clientX - mx) / dt; mvy = (e.clientY - my) / dt; mx = e.clientX; my = e.clientY; mt = now;
+      const box = canvas.getBoundingClientRect();
+      if (e.pointerType !== 'touch') stage.setPointer((e.clientX - box.left) / box.width * 2 - 1, (e.clientY - box.top) / box.height * 2 - 1);
+      hit(e.clientX - box.left, e.clientY - box.top, clamp(mvx * 1.6, -2.6, 2.6), clamp(-mvy * 0.9, -1.6, 1.6));
+    }, { passive: true });
+    addEventListener('pointerdown', e => {
+      if (!active) return;
+      const box = canvas.getBoundingClientRect();
+      hit(e.clientX - box.left, e.clientY - box.top, (Math.random() > 0.5 ? 1 : -1) * 2.2, 1.2, 1.5);
+    }, { passive: true });
+    function hit(x, y, ix, iz, reach = 1.1) {
+      for (let i = 0; i < 2; i++) { const c = stage.cherryScreen(i); if (Math.hypot(x - c.x, y - c.y) < c.r * reach) stage.flick(i, ix, iz); }
+    }
+
+    layout();
+    stage.setProgress(smooth(0.03, 0.9, state.p));
+    stage.tick(1 / 60); stage.render();
+    stage.flick(0, 1.5, 0.5); stage.flick(1, -1.1, 0.8);
+    root.classList.add('gl-on');
+    sync();
+    window.swStage = stage;
+  }
+})();
+</script>
+</body>
+</html>
