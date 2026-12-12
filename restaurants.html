@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Social Wave voor restaurants — Volle tafels, ook doordeweeks</title>
   <meta name="description" content="Het weekend loopt vanzelf, maandag tot woensdag niet. Social Wave vult je rustige avonden. Al voor 25+ restaurants, van Akropolis Geleen tot Won Yip in Amsterdam.">
-  <meta name="theme-color" content="#fff3f1">
+  <meta name="theme-color" content="#000000">
   <meta property="og:title" content="Volle tafels. Ook op dinsdag.">
   <meta property="og:description" content="Bekijk hoe 25+ restaurants hun rustige avonden vullen, van Limburg tot de Dam in Amsterdam.">
   <meta property="og:image" content="/site/media/restaurants/akropolis.jpg">
@@ -13,19 +13,19 @@
   <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,62..125,700..900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --kers: #C2123A;
-      --kers-diep: #8E0B29;
-      --nacht: #24080F;
-      --blos: #FFF3F1;
-      --wit: #FFFFFF;
-      --inkt: #24161A;
-      --zacht: #6F5E63;
-      --lijn: #F1DAD8;
+      --kers: #D2143A;
+      --kers-diep: #E6E6E6;
+      --nacht: #000000;
+      --blos: #000000;
+      --wit: #000000;
+      --inkt: #FFFFFF;
+      --zacht: #9B9B9B;
+      --lijn: rgba(255, 255, 255, .16);
       --steel: #2F6B3F;
-      --serif: 'Young Serif', Georgia, serif;
+      --serif: 'Archivo', 'Arial Narrow', sans-serif;
       --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     }
     *, *::before, *::after { box-sizing: border-box; }
@@ -35,19 +35,18 @@
     h1, h2, h3, p, ul { margin: 0; }
     ul { padding: 0; list-style: none; }
     a { color: inherit; }
-    :focus-visible { outline: 3px solid var(--kers); outline-offset: 3px; border-radius: 6px; }
+    :focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
     .wrap { width: min(1160px, 100% - 48px); margin-inline: auto; }
-    h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.012em; }
-    h2 { font-size: clamp(34px, 4.6vw, 60px); line-height: 1.04; }
+    h1, h2, .zaak__groot, .wy__cijfer strong { font-family: var(--serif); font-style: italic; font-weight: 850; font-stretch: 84%; text-transform: uppercase; letter-spacing: -0.02em; }
+    h3 { font-weight: 600; letter-spacing: -0.01em; }
+    h2 { font-size: clamp(34px, 4.8vw, 64px); line-height: .98; }
     .lead { font-size: clamp(18px, 1.5vw, 21px); color: var(--zacht); max-width: 34em; }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border-radius: 14px; background: var(--kers); color: #fff; font-weight: 600; font-size: 17px; text-decoration: none; transition: background .15s ease, transform .15s ease; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border-radius: 14px; background: #fff; color: #000; font-weight: 600; font-size: 17px; text-decoration: none; transition: background .15s ease, transform .15s ease; }
     .btn:hover { background: var(--kers-diep); }
     .btn:active { transform: translateY(1px); }
     .btn--sm { min-height: 44px; padding: 0 20px; font-size: 15px; border-radius: 12px; }
-    .btn--wit { background: #fff; color: var(--kers-diep); }
-    .btn--wit:hover { background: var(--blos); }
-    .tekstlink { font-weight: 600; color: var(--kers-diep); text-underline-offset: 5px; text-decoration-thickness: 2px; }
+        .tekstlink { font-weight: 600; color: #fff; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 
     /* Nav */
     .nav { position: absolute; inset: 0 0 auto 0; z-index: 5; }
@@ -60,19 +59,19 @@
     /* Hero */
     .hero { background: var(--blos); padding: 150px 0 90px; overflow: hidden; }
     .hero__in { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
-    .hero h1 { font-size: clamp(46px, 6.3vw, 86px); line-height: .98; }
+    .hero h1 { font-size: clamp(50px, 7.6vw, 108px); line-height: .9; }
     .hero .lead { margin-top: 28px; }
     .hero__knoppen { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin-top: 36px; }
 
     /* The week, one cherry per taken table */
     .week { --s: clamp(30px, 3.9vw, 48px); justify-self: end; }
-    .week__kies { display: inline-flex; padding: 4px; border-radius: 14px; background: #fff; border: 1px solid var(--lijn); margin-bottom: 26px; }
+    .week__kies { display: inline-flex; padding: 4px; border-radius: 14px; background: #111; border: 1px solid var(--lijn); margin-bottom: 26px; }
     .week__kies button { font: inherit; font-size: 15px; font-weight: 600; color: var(--zacht); background: none; border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer; }
-    .week__kies button[aria-pressed="true"] { background: var(--kers); color: #fff; }
+    .week__kies button[aria-pressed="true"] { background: #fff; color: #000; }
     .week__raster { display: grid; grid-template-columns: repeat(7, var(--s)); gap: calc(var(--s) * .3); }
     .dag { display: flex; flex-direction: column-reverse; gap: calc(var(--s) * .12); }
     .dag b { order: -1; margin-top: 10px; text-align: center; font-size: 15px; font-weight: 600; color: var(--zacht); }
-    .dag--rustig b { color: var(--kers-diep); }
+    .dag--rustig b { color: #fff; }
     .plek { position: relative; width: var(--s); height: calc(var(--s) * 1.18); }
     .plek svg { position: absolute; inset: 0; width: 100%; height: 100%; }
     .plek .leeg { opacity: 1; transition: opacity .25s ease; }
@@ -85,19 +84,19 @@
     .logos { padding: 54px 0 20px; }
     .logos p { text-align: center; font-size: 15px; color: var(--zacht); }
     .logos__rij { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px clamp(26px, 4vw, 56px); margin-top: 26px; }
-    .logos__rij img { height: 54px; width: auto; filter: brightness(0); opacity: .5; }
+    .logos__rij img { height: 54px; width: auto; filter: brightness(0) invert(1); opacity: .62; }
     .logos__rij img.klein { height: 36px; }
 
     /* Won Yip */
     .wy { position: relative; margin-top: 90px; background: var(--nacht); color: #fff; overflow: hidden; }
     .wy__foto { position: absolute; inset: 0 auto 0 0; width: 128%; height: 100%; object-fit: cover; object-position: center 28%; }
-    .wy::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(28, 6, 12, .96) 0%, rgba(28, 6, 12, .86) 34%, rgba(28, 6, 12, 0) 62%); }
+    .wy::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .96) 0%, rgba(0, 0, 0, .86) 34%, rgba(0, 0, 0, 0) 62%); }
     .wy__in { position: relative; z-index: 1; min-height: 660px; display: flex; flex-direction: column; justify-content: center; padding-block: 80px; }
-    .wy__tekst { max-width: 470px; }
-    .wy h2 { font-size: clamp(34px, 4.2vw, 56px); }
+    .wy__tekst { max-width: 500px; }
+    .wy h2 { font-size: clamp(32px, 3.7vw, 48px); }
     .wy p { margin-top: 22px; color: rgba(255, 255, 255, .78); }
     .wy__cijfer { margin-top: 36px; padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, .22); }
-    .wy__cijfer strong { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 5vw, 68px); line-height: 1; }
+    .wy__cijfer strong { display: block; font-size: clamp(44px, 5vw, 68px); line-height: 1; }
     .wy__cijfer strong span { color: rgba(255, 255, 255, .5); }
     .wy__cijfer small { display: block; margin-top: 10px; font-size: 16px; color: rgba(255, 255, 255, .78); }
 
@@ -109,22 +108,22 @@
     .zaak--om .zaak__foto { order: 2; }
     .zaak__foto { position: relative; }
     .zaak__foto img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 22px; }
-    .zaak__score { position: absolute; left: 16px; bottom: 16px; padding: 8px 14px; border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; }
+    .zaak__score { position: absolute; left: 16px; bottom: 16px; padding: 8px 14px; border-radius: 10px; background: #fff; color: #000; font-size: 14px; font-weight: 600; }
     .zaak__score i { font-style: normal; color: #E8A100; margin-right: 6px; }
     .zaak__naam { font-family: var(--sans); font-size: 17px; font-weight: 600; letter-spacing: 0; color: var(--zacht); }
-    .zaak__groot { margin-top: 14px; font-family: var(--serif); font-size: clamp(64px, 8.4vw, 120px); line-height: .92; color: var(--kers); }
-    .zaak__wat { margin-top: 14px; font-family: var(--serif); font-size: clamp(22px, 2.2vw, 30px); line-height: 1.2; }
+    .zaak__groot { margin-top: 12px; font-size: clamp(72px, 9.4vw, 136px); line-height: .9; }
+    .zaak__wat { margin-top: 14px; font-size: clamp(20px, 1.9vw, 25px); line-height: 1.3; font-weight: 500; }
     .zaak__feiten { margin-top: 26px; border-top: 1px solid var(--lijn); }
     .zaak__feiten li { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--lijn); font-size: 17px; color: var(--zacht); }
     .zaak__feiten b { color: var(--inkt); font-weight: 600; white-space: nowrap; }
 
     /* What you get */
-    .krijg { margin-top: 110px; padding: 100px 0; background: var(--blos); }
+    .krijg { --inkt: #000; --zacht: #5C5C5C; --lijn: #DEDEDE; margin-top: 110px; padding: 100px 0; background: #fff; color: #000; }
     .krijg__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
     .krijg__lijst li { display: grid; grid-template-columns: 34px 1fr; gap: 18px; padding: 24px 0; border-bottom: 1px solid var(--lijn); }
     .krijg__lijst li:first-child { padding-top: 6px; }
     .krijg__lijst svg { width: 30px; height: 36px; margin-top: 2px; }
-    .krijg__lijst h3 { font-size: 26px; line-height: 1.15; }
+    .krijg__lijst h3 { font-size: 24px; line-height: 1.2; }
     .krijg__lijst p { margin-top: 6px; color: var(--zacht); }
 
     /* Questions */
@@ -132,21 +131,21 @@
     .vragen__in > div { max-width: 780px; }
     .vragen details { border-bottom: 1px solid var(--lijn); }
     .vragen details:first-of-type { margin-top: 34px; border-top: 1px solid var(--lijn); }
-    .vragen summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; font-family: var(--serif); font-size: clamp(20px, 2vw, 26px); cursor: pointer; list-style: none; }
+    .vragen summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; font-weight: 600; font-size: clamp(19px, 1.8vw, 23px); cursor: pointer; list-style: none; }
     .vragen summary::-webkit-details-marker { display: none; }
-    .vragen summary::after { content: '+'; font-family: var(--sans); font-size: 28px; line-height: 1; color: var(--kers); transition: transform .2s ease; }
+    .vragen summary::after { content: '+'; font-family: var(--sans); font-size: 28px; line-height: 1; color: #fff; font-weight: 400; transition: transform .2s ease; }
     .vragen details[open] summary::after { transform: rotate(45deg); }
     .vragen details p { padding: 0 0 26px; max-width: 36em; color: var(--zacht); }
 
     /* Closing */
-    .slot { position: relative; background: var(--kers); color: #fff; padding: 110px 0; overflow: hidden; }
+    .slot { position: relative; background: #000; color: #fff; padding: 120px 0; overflow: hidden; border-top: 1px solid var(--lijn); }
     .slot__in { position: relative; z-index: 1; max-width: 760px; }
-    .slot h2 { font-size: clamp(40px, 6vw, 84px); line-height: .98; }
-    .slot p { margin-top: 20px; font-size: 20px; color: rgba(255, 255, 255, .86); }
+    .slot h2 { font-size: clamp(42px, 6.6vw, 96px); line-height: .92; }
+    .slot p { margin-top: 22px; font-size: 20px; color: var(--zacht); }
     .slot .btn { margin-top: 36px; }
-    .slot__kers { position: absolute; right: -40px; bottom: -70px; width: min(460px, 60vw); opacity: .28; }
+    .slot__kers { position: absolute; right: -40px; bottom: -70px; width: min(420px, 52vw); }
 
-    .voet { padding: 34px 0; font-size: 15px; color: var(--zacht); }
+    .voet { border-top: 1px solid var(--lijn); padding: 34px 0; font-size: 15px; color: var(--zacht); }
     .voet__in { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
     .voet img { width: 34px; height: 34px; border-radius: 9px; }
     .voet nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
@@ -195,7 +194,7 @@
       <path d="M9.2 22.4a8 8 0 0 1 4.6-5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>
     </symbol>
     <symbol id="leeg" viewBox="0 0 32 38">
-      <circle cx="16" cy="25" r="11" fill="none" stroke="#E2B9BC" stroke-width="1.6" stroke-dasharray="3.2 3.6"/>
+      <circle cx="16" cy="25" r="11" fill="none" stroke="#5A5A5A" stroke-width="1.6" stroke-dasharray="3.2 3.6"/>
     </symbol>
     <symbol id="kersen" viewBox="0 0 56 56">
       <path d="M17 36C17 23 25 13 39 7M40 38C42 27 42 16 39 7" fill="none" stroke="#2F6B3F" stroke-width="2.6" stroke-linecap="round"/>
@@ -203,12 +202,6 @@
       <circle cx="16" cy="42" r="11.5" fill="#C2123A"/>
       <circle cx="40" cy="43" r="11.5" fill="#C2123A"/>
       <path d="M9.4 39.4a7.6 7.6 0 0 1 4.4-4.8M33.4 40.4a7.6 7.6 0 0 1 4.4-4.8" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.3" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="kersen-wit" viewBox="0 0 56 56">
-      <path d="M17 36C17 23 25 13 39 7M40 38C42 27 42 16 39 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M38.6 7.2c4.6-5 11-4.6 14.2-1-3.6 4.4-9.8 5-14.2 1z" fill="#fff"/>
-      <circle cx="16" cy="42" r="11.5" fill="#fff"/>
-      <circle cx="40" cy="43" r="11.5" fill="#fff"/>
     </symbol>
   </svg>
 
@@ -374,12 +367,12 @@
     </section>
 
     <section class="slot" id="contact">
-      <svg class="slot__kers" aria-hidden="true" viewBox="0 0 56 56"><use href="#kersen-wit"/></svg>
+      <svg class="slot__kers" aria-hidden="true" viewBox="0 0 56 56"><use href="#kersen"/></svg>
       <div class="wrap">
         <div class="slot__in">
-          <h2>Dinsdag ook vol?</h2>
+          <h2>Van lege stoelen naar vaste gasten.</h2>
           <p>Plan een gesprek van 15 minuten. Vrijblijvend.</p>
-          <a href="/plan" class="btn btn--wit">Plan een gesprek</a>
+          <a href="/plan" class="btn">Plan een gesprek</a>
         </div>
       </div>
     </section>
