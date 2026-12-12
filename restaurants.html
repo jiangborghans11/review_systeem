@@ -52,9 +52,9 @@
     .pill--white:hover { background: #EDEDED; }
 
     /* Hero */
-    .hero { position: relative; margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); overflow: hidden; background: #0A0A0A; color: #fff; min-height: min(760px, 92vh); display: flex; flex-direction: column; isolation: isolate; }
-    .hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-    .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .3) 45%, rgba(0, 0, 0, .78) 100%); }
+    .hero { position: relative; margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); overflow: hidden; background: #000; color: #fff; min-height: min(760px, 92vh); display: flex; flex-direction: column; isolation: isolate; }
+    .hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(46% 60% at 70% 52%, rgba(190, 20, 40, .34) 0%, rgba(120, 10, 24, .12) 45%, rgba(0, 0, 0, 0) 75%); }
+    .hero__cherry { position: absolute; z-index: -1; right: -13%; top: 45%; width: min(78%, 980px); max-width: none; mix-blend-mode: screen; pointer-events: none; animation: float 8s ease-in-out infinite; }
     .nav { display: flex; align-items: center; gap: 24px; padding: 22px clamp(18px, 3.4vw, 46px); }
     .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
     .brand img { width: 34px; height: 34px; border-radius: 9px; }
@@ -62,10 +62,9 @@
     .nav ul a { opacity: .82; }
     .nav ul a:hover { opacity: 1; }
     .nav .pill { min-height: 42px; padding: 0 20px; font-size: 14px; }
-    .hero__body { flex: 1; display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: center; gap: 24px; padding: 30px clamp(18px, 3.4vw, 46px) 0; }
+    .hero__body { flex: 1; display: grid; align-items: center; padding: 30px clamp(18px, 3.4vw, 46px) 0; }
     .hero h1 { margin-top: 22px; font-size: clamp(42px, 6vw, 86px); line-height: 1; letter-spacing: -0.045em; }
-    .hero__cherry { justify-self: center; width: clamp(180px, 25vw, 330px); filter: drop-shadow(0 40px 50px rgba(0, 0, 0, .55)); animation: float 7s ease-in-out infinite; }
-    @keyframes float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-14px) rotate(1deg); } }
+    @keyframes float { 0%, 100% { transform: translateY(-50%) rotate(-3deg); } 50% { transform: translateY(calc(-50% - 16px)) rotate(2deg); } }
     .hero__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; padding: 30px clamp(18px, 3.4vw, 46px) clamp(24px, 3.4vw, 44px); }
     .hero__list { display: flex; flex-wrap: wrap; gap: 12px clamp(28px, 6vw, 90px); font-size: 14px; font-weight: 500; opacity: .86; }
     .hero__list li::before { content: '+'; margin-right: 10px; opacity: .7; }
@@ -133,9 +132,8 @@
     .get h2 { margin-top: 22px; }
     .get h2 span { color: #A9A9AE; }
     .get ul { display: grid; gap: 12px; }
-    .get li { display: grid; grid-template-columns: 54px 1fr; align-items: center; gap: 20px; padding: 24px 28px; border-radius: 24px; background: linear-gradient(180deg, #fff 0%, #F6F6F7 100%); box-shadow: 0 1px 0 #fff inset, 0 20px 40px -18px rgba(20, 20, 30, .2), 0 0 0 1px #EEEEF0; }
+    .get li { padding: 26px 30px; border-radius: 24px; background: linear-gradient(180deg, #fff 0%, #F6F6F7 100%); box-shadow: 0 1px 0 #fff inset, 0 20px 40px -18px rgba(20, 20, 30, .2), 0 0 0 1px #EEEEF0; }
     .get li:first-child { background: linear-gradient(180deg, #1D1D20 0%, #0B0B0C 100%); color: #fff; box-shadow: 0 24px 44px -16px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .12) inset; }
-    .get li svg { width: 54px; height: 58px; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .22)); }
     .get h3 { font-size: 23px; letter-spacing: -0.03em; }
     .get li p { margin-top: 4px; font-size: 15px; color: var(--soft); }
     .get li:first-child p { color: #A5A5AA; }
@@ -152,11 +150,11 @@
     .faq details p { padding-bottom: 24px; color: var(--soft); max-width: 34em; }
 
     /* Closing */
-    .end { position: relative; margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); overflow: hidden; background: radial-gradient(120% 140% at 85% 60%, #3A0810 0%, #120406 45%, #0A0A0A 100%); color: #fff; padding: clamp(64px, 9vw, 130px) calc(var(--pad) - 10px); }
+    .end { position: relative; margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); overflow: hidden; background: #000; color: #fff; padding: clamp(64px, 9vw, 130px) calc(var(--pad) - 10px); }
     .end h2 { position: relative; z-index: 1; max-width: 9em; font-size: clamp(40px, 6.4vw, 92px); line-height: 1; letter-spacing: -0.045em; }
     .end p { position: relative; z-index: 1; margin-top: 22px; font-size: 18px; color: #B9B9BE; }
     .end .pill { position: relative; z-index: 1; margin-top: 32px; }
-    .end svg { position: absolute; right: clamp(-30px, 4vw, 70px); top: 50%; width: clamp(200px, 34vw, 440px); transform: translateY(-50%) rotate(8deg); filter: drop-shadow(0 50px 60px rgba(0, 0, 0, .6)); }
+    .end img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .42; }
 
     .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-block: 26px 30px; font-size: 14px; color: var(--soft); }
     .foot img { width: 32px; height: 32px; border-radius: 9px; }
@@ -168,8 +166,8 @@
       .nav ul { display: none; }
       .nav .pill { margin-left: auto; }
       .hero { min-height: 0; }
-      .hero__body { grid-template-columns: 1fr; padding-top: 44px; }
-      .hero__cherry { justify-self: end; width: 150px; margin: -10px 6px -34px 0; }
+      .hero__body { padding-top: 44px; padding-bottom: 250px; }
+      .hero__cherry { width: 150%; right: -38%; top: 56%; }
       .hero__foot { flex-direction: column-reverse; align-items: flex-start; }
       .hero__side { max-width: none; }
       .logos { flex-direction: column; align-items: flex-start; }
@@ -180,8 +178,6 @@
       .strip img { flex: none; width: 62%; scroll-snap-align: center; }
       .nums ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .wy, .get, .faq, .cards { grid-template-columns: 1fr; }
-      .end svg { top: auto; bottom: -70px; right: -30px; width: 210px; transform: rotate(8deg); }
-      .end { padding-bottom: 170px; }
       .foot p { margin-left: 0; }
     }
     @media (max-width: 480px) {
@@ -189,8 +185,7 @@
       .hero__btns .pill { flex: 1; }
       .logos__row img { height: 38px; }
       .logos__row img.sm { height: 26px; }
-      .get li { grid-template-columns: 44px 1fr; gap: 16px; padding: 20px; }
-      .get li svg { width: 44px; height: 48px; }
+      .get li { padding: 22px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -201,50 +196,11 @@
 </head>
 <body>
 
-  <!-- 3D cherries -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <radialGradient id="g-body" cx="36%" cy="28%" r="78%">
-        <stop offset="0" stop-color="#FF7A86"/><stop offset=".22" stop-color="#EE2740"/><stop offset=".62" stop-color="#B10D24"/><stop offset="1" stop-color="#4A0510"/>
-      </radialGradient>
-      <radialGradient id="g-rim" cx="78%" cy="86%" r="46%">
-        <stop offset="0" stop-color="#FF8D7A" stop-opacity=".55"/><stop offset="1" stop-color="#FF8D7A" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="g-shine" cx="50%" cy="50%" r="50%">
-        <stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="g-stem" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#8FBF5A"/><stop offset=".5" stop-color="#3F7A34"/><stop offset="1" stop-color="#1E4A1F"/>
-      </linearGradient>
-      <linearGradient id="g-leaf" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#A6D86A"/><stop offset=".55" stop-color="#3F8A3A"/><stop offset="1" stop-color="#1C4A22"/>
-      </linearGradient>
-    </defs>
-    <symbol id="cherries" viewBox="0 0 220 236">
-      <path d="M70 142C66 92 96 50 150 24" fill="none" stroke="url(#g-stem)" stroke-width="7" stroke-linecap="round"/>
-      <path d="M160 150C168 104 164 62 150 24" fill="none" stroke="url(#g-stem)" stroke-width="7" stroke-linecap="round"/>
-      <path d="M148 26c16-22 46-26 66-12-12 22-42 30-66 12z" fill="url(#g-leaf)"/>
-      <path d="M152 25c20-8 40-10 58-10" fill="none" stroke="#1C4A22" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>
-      <circle cx="66" cy="176" r="56" fill="url(#g-body)"/><circle cx="66" cy="176" r="56" fill="url(#g-rim)"/>
-      <ellipse cx="44" cy="150" rx="20" ry="12" transform="rotate(-38 44 150)" fill="url(#g-shine)"/>
-      <ellipse cx="70" cy="126" rx="10" ry="4" fill="#3A050C" fill-opacity=".55"/>
-      <circle cx="160" cy="182" r="52" fill="url(#g-body)"/><circle cx="160" cy="182" r="52" fill="url(#g-rim)"/>
-      <ellipse cx="140" cy="158" rx="18" ry="11" transform="rotate(-38 140 158)" fill="url(#g-shine)"/>
-      <ellipse cx="161" cy="136" rx="9" ry="3.6" fill="#3A050C" fill-opacity=".55"/>
-    </symbol>
-    <symbol id="cherry" viewBox="0 0 108 116">
-      <path d="M54 46C54 28 62 14 80 6" fill="none" stroke="url(#g-stem)" stroke-width="5" stroke-linecap="round"/>
-      <path d="M79 7c8-9 20-9 27-3-5 10-18 12-27 3z" fill="url(#g-leaf)"/>
-      <circle cx="52" cy="74" r="40" fill="url(#g-body)"/><circle cx="52" cy="74" r="40" fill="url(#g-rim)"/>
-      <ellipse cx="36" cy="56" rx="14" ry="8.5" transform="rotate(-38 36 56)" fill="url(#g-shine)"/>
-      <ellipse cx="54" cy="38" rx="7" ry="2.8" fill="#3A050C" fill-opacity=".55"/>
-    </symbol>
-  </svg>
 
   <div class="site">
 
     <header class="hero">
-      <img class="hero__photo" src="/site/media/restaurants/sfeer/hero.jpg" alt="">
+      <img class="hero__cherry" src="/site/media/restaurants/cherry.jpg" alt="">
       <div class="nav">
         <a href="/website" class="brand" aria-label="Social Wave home"><img src="/site/media/sw-icon.png" alt="">Social Wave</a>
         <ul>
@@ -260,7 +216,6 @@
           <span class="tag">For restaurants</span>
           <h1>Full tables.<br>Even on Tuesdays.</h1>
         </div>
-        <svg class="hero__cherry" viewBox="0 0 220 236" aria-hidden="true"><use href="#cherries"/></svg>
       </div>
       <div class="hero__foot">
         <ul class="hero__list">
@@ -383,9 +338,9 @@
           <h2>You run the restaurant. <span>We fill the quiet nights.</span></h2>
         </div>
         <ul>
-          <li><svg aria-hidden="true"><use href="#cherry"/></svg><div><h3>More guests midweek</h3><p>The tables that stay empty on Monday, Tuesday and Wednesday get taken.</p></div></li>
-          <li><svg aria-hidden="true"><use href="#cherry"/></svg><div><h3>More Google reviews</h3><p>People pick the place with the most and the best reviews. That becomes you.</p></div></li>
-          <li><svg aria-hidden="true"><use href="#cherry"/></svg><div><h3>No extra work</h3><p>We handle everything. You approve, and see exactly what it brings in.</p></div></li>
+          <li><div><h3>More guests midweek</h3><p>The tables that stay empty on Monday, Tuesday and Wednesday get taken.</p></div></li>
+          <li><div><h3>More Google reviews</h3><p>People pick the place with the most and the best reviews. That becomes you.</p></div></li>
+          <li><div><h3>No extra work</h3><p>We handle everything. You approve, and see exactly what it brings in.</p></div></li>
         </ul>
       </section>
 
@@ -411,7 +366,7 @@
       </section>
 
       <section class="end" id="contact">
-        <svg viewBox="0 0 220 236" aria-hidden="true"><use href="#cherries"/></svg>
+        <img src="/site/media/restaurants/sfeer/hero.jpg" alt="" loading="lazy">
         <h2>Tuesday, fully booked.</h2>
         <p>15 minutes. No strings attached.</p>
         <a href="/plan" class="pill pill--red">Book a call</a>
