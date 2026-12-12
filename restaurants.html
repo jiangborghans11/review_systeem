@@ -1,429 +1,431 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Social Wave voor restaurants — Volle tafels, ook doordeweeks</title>
-  <meta name="description" content="Het weekend loopt vanzelf, maandag tot woensdag niet. Social Wave vult je rustige avonden. Al voor 25+ restaurants, van Akropolis Geleen tot Won Yip in Amsterdam.">
-  <meta name="theme-color" content="#000000">
-  <meta property="og:title" content="Volle tafels. Ook op dinsdag.">
-  <meta property="og:description" content="Bekijk hoe 25+ restaurants hun rustige avonden vullen, van Limburg tot de Dam in Amsterdam.">
+  <title>Social Wave for restaurants — Full tables, even on Tuesdays</title>
+  <meta name="description" content="Weekends fill themselves. Social Wave takes care of Monday to Wednesday. Trusted by 25+ restaurants, from Limburg to Dam Square in Amsterdam.">
+  <meta name="theme-color" content="#c5162b">
+  <meta property="og:title" content="Full tables. Even on Tuesdays.">
+  <meta property="og:description" content="We turn empty chairs into regular guests. Trusted by 25+ restaurants.">
   <meta property="og:image" content="/site/media/restaurants/akropolis.jpg">
   <link rel="icon" type="image/png" href="/site/media/favicon.png">
   <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,62..125,700..900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --kers: #D2143A;
-      --kers-diep: #E6E6E6;
-      --nacht: #000000;
-      --blos: #000000;
-      --wit: #000000;
-      --inkt: #FFFFFF;
-      --zacht: #9B9B9B;
-      --lijn: rgba(255, 255, 255, .16);
-      --steel: #2F6B3F;
-      --serif: 'Archivo', 'Arial Narrow', sans-serif;
-      --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --red: #DC2333;
+      --ink: #0C0C0D;
+      --soft: #77777C;
+      --line: #D9D9DD;
+      --mist: #EFEFF1;
+      --white: #FFFFFF;
+      --gap: clamp(10px, 3vw, 44px);
+      --pad: clamp(20px, 4.2vw, 56px);
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-    body { margin: 0; font-family: var(--sans); font-size: 18px; line-height: 1.55; color: var(--inkt); background: var(--wit); -webkit-font-smoothing: antialiased; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: #000; }
+    body { margin: 0; padding: var(--gap); font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.55; color: var(--ink); -webkit-font-smoothing: antialiased;
+      background: linear-gradient(180deg, #C5162B 0%, #A31224 14%, #4E0A13 46%, #150406 78%, #000 100%); }
     img, svg { display: block; max-width: 100%; }
     h1, h2, h3, p, ul { margin: 0; }
     ul { padding: 0; list-style: none; }
-    a { color: inherit; }
-    :focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
-    .wrap { width: min(1160px, 100% - 48px); margin-inline: auto; }
-    h1, h2, .zaak__groot, .wy__cijfer strong { font-family: var(--serif); font-style: italic; font-weight: 850; font-stretch: 84%; text-transform: uppercase; letter-spacing: -0.02em; }
-    h3 { font-weight: 600; letter-spacing: -0.01em; }
-    h2 { font-size: clamp(34px, 4.8vw, 64px); line-height: .98; }
-    .lead { font-size: clamp(18px, 1.5vw, 21px); color: var(--zacht); max-width: 34em; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 8px; }
+    h1, h2, h3 { font-weight: 500; letter-spacing: -0.035em; }
+    h2 { font-size: clamp(32px, 4.3vw, 58px); line-height: 1.06; }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border-radius: 14px; background: #fff; color: #000; font-weight: 600; font-size: 17px; text-decoration: none; transition: background .15s ease, transform .15s ease; }
-    .btn:hover { background: var(--kers-diep); }
-    .btn:active { transform: translateY(1px); }
-    .btn--sm { min-height: 44px; padding: 0 20px; font-size: 15px; border-radius: 12px; }
-        .tekstlink { font-weight: 600; color: #fff; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+    /* The site inside the site */
+    .site { max-width: 1280px; margin: 0 auto; background: var(--white); border-radius: clamp(18px, 2.4vw, 30px); overflow: hidden; box-shadow: 0 40px 120px rgba(0, 0, 0, .45); }
+    .in { padding-inline: var(--pad); }
 
-    /* Nav */
-    .nav { position: absolute; inset: 0 0 auto 0; z-index: 5; }
-    .nav__in { display: flex; align-items: center; gap: 12px; padding-block: 22px; }
-    .merk { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 600; font-size: 16px; }
-    .merk img { width: 40px; height: 40px; border-radius: 10px; }
-    .merk svg { width: 26px; height: 26px; }
-    .nav .btn { margin-left: auto; }
+    .tag { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
+    .tag::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: var(--red); }
+
+    .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; font-weight: 600; font-size: 15px; transition: transform .15s ease, background .15s ease; }
+    .pill:active { transform: translateY(1px); }
+    .pill--red { background: var(--red); color: #fff; }
+    .pill--red:hover { background: #BF1A29; }
+    .pill--white { background: #fff; color: var(--ink); }
+    .pill--white:hover { background: #EDEDED; }
 
     /* Hero */
-    .hero { background: var(--blos); padding: 150px 0 90px; overflow: hidden; }
-    .hero__in { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
-    .hero h1 { font-size: clamp(50px, 7.6vw, 108px); line-height: .9; }
-    .hero .lead { margin-top: 28px; }
-    .hero__knoppen { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin-top: 36px; }
-
-    /* The week, one cherry per taken table */
-    .week { --s: clamp(30px, 3.9vw, 48px); justify-self: end; }
-    .week__kies { display: inline-flex; padding: 4px; border-radius: 14px; background: #111; border: 1px solid var(--lijn); margin-bottom: 26px; }
-    .week__kies button { font: inherit; font-size: 15px; font-weight: 600; color: var(--zacht); background: none; border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer; }
-    .week__kies button[aria-pressed="true"] { background: #fff; color: #000; }
-    .week__raster { display: grid; grid-template-columns: repeat(7, var(--s)); gap: calc(var(--s) * .3); }
-    .dag { display: flex; flex-direction: column-reverse; gap: calc(var(--s) * .12); }
-    .dag b { order: -1; margin-top: 10px; text-align: center; font-size: 15px; font-weight: 600; color: var(--zacht); }
-    .dag--rustig b { color: #fff; }
-    .plek { position: relative; width: var(--s); height: calc(var(--s) * 1.18); }
-    .plek svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .plek .leeg { opacity: 1; transition: opacity .25s ease; }
-    .plek .vol { opacity: 0; transform: scale(.4); transform-origin: 50% 70%; transition: opacity .25s ease, transform .45s cubic-bezier(.2, 1.5, .4, 1); }
-    .plek.is-vol .vol { opacity: 1; transform: none; }
-    .plek.is-vol .leeg { opacity: 0; }
-    .week__noot { margin-top: 20px; font-size: 14px; color: var(--zacht); max-width: 30em; }
+    .hero { position: relative; margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); overflow: hidden; background: #0A0A0A; color: #fff; min-height: min(760px, 92vh); display: flex; flex-direction: column; isolation: isolate; }
+    .hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+    .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .3) 45%, rgba(0, 0, 0, .78) 100%); }
+    .nav { display: flex; align-items: center; gap: 24px; padding: 22px clamp(18px, 3.4vw, 46px); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; }
+    .nav ul { display: flex; gap: 30px; margin-inline: auto; font-size: 14px; font-weight: 500; }
+    .nav ul a { opacity: .82; }
+    .nav ul a:hover { opacity: 1; }
+    .nav .pill { min-height: 42px; padding: 0 20px; font-size: 14px; }
+    .hero__body { flex: 1; display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: center; gap: 24px; padding: 30px clamp(18px, 3.4vw, 46px) 0; }
+    .hero h1 { margin-top: 22px; font-size: clamp(42px, 6vw, 86px); line-height: 1; letter-spacing: -0.045em; }
+    .hero__cherry { justify-self: center; width: clamp(180px, 25vw, 330px); filter: drop-shadow(0 40px 50px rgba(0, 0, 0, .55)); animation: float 7s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-14px) rotate(1deg); } }
+    .hero__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; padding: 30px clamp(18px, 3.4vw, 46px) clamp(24px, 3.4vw, 44px); }
+    .hero__list { display: flex; flex-wrap: wrap; gap: 12px clamp(28px, 6vw, 90px); font-size: 14px; font-weight: 500; opacity: .86; }
+    .hero__list li::before { content: '+'; margin-right: 10px; opacity: .7; }
+    .hero__side { max-width: 330px; }
+    .hero__side p { font-size: clamp(19px, 1.7vw, 23px); line-height: 1.3; letter-spacing: -0.02em; }
+    .hero__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 
     /* Logos */
-    .logos { padding: 54px 0 20px; }
-    .logos p { text-align: center; font-size: 15px; color: var(--zacht); }
-    .logos__rij { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px clamp(26px, 4vw, 56px); margin-top: 26px; }
-    .logos__rij img { height: 54px; width: auto; filter: brightness(0) invert(1); opacity: .62; }
-    .logos__rij img.klein { height: 36px; }
+    .logos { display: flex; align-items: center; gap: clamp(24px, 4vw, 60px); padding-block: 34px; border-bottom: 1px solid var(--mist); }
+    .logos p { flex: none; max-width: 170px; font-size: 13px; font-weight: 600; line-height: 1.35; }
+    .logos__row { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px 30px; }
+    .logos__row img { height: 46px; width: auto; filter: brightness(0); opacity: .72; }
+    .logos__row img.sm { height: 30px; }
 
-    /* Won Yip */
-    .wy { position: relative; margin-top: 90px; background: var(--nacht); color: #fff; overflow: hidden; }
-    .wy__foto { position: absolute; inset: 0 auto 0 0; width: 128%; height: 100%; object-fit: cover; object-position: center 28%; }
-    .wy::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .96) 0%, rgba(0, 0, 0, .86) 34%, rgba(0, 0, 0, 0) 62%); }
-    .wy__in { position: relative; z-index: 1; min-height: 660px; display: flex; flex-direction: column; justify-content: center; padding-block: 80px; }
-    .wy__tekst { max-width: 500px; }
-    .wy h2 { font-size: clamp(32px, 3.7vw, 48px); }
-    .wy p { margin-top: 22px; color: rgba(255, 255, 255, .78); }
-    .wy__cijfer { margin-top: 36px; padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, .22); }
-    .wy__cijfer strong { display: block; font-size: clamp(44px, 5vw, 68px); line-height: 1; }
-    .wy__cijfer strong span { color: rgba(255, 255, 255, .5); }
-    .wy__cijfer small { display: block; margin-top: 10px; font-size: 16px; color: rgba(255, 255, 255, .78); }
+    /* Statement */
+    .say { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 30px; padding-block: clamp(64px, 8vw, 110px) clamp(40px, 5vw, 64px); }
+    .say h2 { margin-top: 22px; max-width: 15.5em; }
+    .say h2 span { color: #A9A9AE; }
+    .dotlink { display: inline-flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px dashed #B4B4B9; font-size: 15px; font-weight: 600; white-space: nowrap; }
 
-    /* Results */
-    .res { padding: 110px 0 40px; }
-    .res__kop { max-width: 720px; }
-    .res__kop .lead { margin-top: 18px; }
-    .zaak { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; margin-top: 72px; }
-    .zaak--om .zaak__foto { order: 2; }
-    .zaak__foto { position: relative; }
-    .zaak__foto img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 22px; }
-    .zaak__score { position: absolute; left: 16px; bottom: 16px; padding: 8px 14px; border-radius: 10px; background: #fff; color: #000; font-size: 14px; font-weight: 600; }
-    .zaak__score i { font-style: normal; color: #E8A100; margin-right: 6px; }
-    .zaak__naam { font-family: var(--sans); font-size: 17px; font-weight: 600; letter-spacing: 0; color: var(--zacht); }
-    .zaak__groot { margin-top: 12px; font-size: clamp(72px, 9.4vw, 136px); line-height: .9; }
-    .zaak__wat { margin-top: 14px; font-size: clamp(20px, 1.9vw, 25px); line-height: 1.3; font-weight: 500; }
-    .zaak__feiten { margin-top: 26px; border-top: 1px solid var(--lijn); }
-    .zaak__feiten li { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--lijn); font-size: 17px; color: var(--zacht); }
-    .zaak__feiten b { color: var(--inkt); font-weight: 600; white-space: nowrap; }
+    /* Photo strip */
+    .strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); margin-inline: calc(var(--pad) * -0.6); }
+    .strip img { width: 100%; aspect-ratio: 3 / 4.2; object-fit: cover; border-radius: clamp(12px, 1.4vw, 20px); }
+
+    /* Numbers */
+    .nums { padding-block: clamp(64px, 8vw, 104px); }
+    .nums ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px clamp(20px, 3.4vw, 50px); margin-top: 26px; }
+    .nums b { display: block; padding-bottom: 14px; border-bottom: 1px dashed #B4B4B9; font-size: clamp(44px, 5.2vw, 72px); font-weight: 500; line-height: 1; letter-spacing: -0.05em; }
+    .nums strong { display: block; margin-top: 16px; font-size: 16px; font-weight: 600; }
+    .nums li span { display: block; margin-top: 6px; font-size: 14px; color: var(--soft); max-width: 22em; }
+
+    /* Won Yip, dark */
+    .dark { background: #0B0B0C; color: #fff; padding-block: clamp(64px, 8vw, 110px); }
+    .wy { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+    .wy h2 { margin-top: 22px; }
+    .wy p { margin-top: 22px; color: #A5A5AA; max-width: 30em; }
+    .wy__num { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; margin-top: 38px; padding-top: 26px; border-top: 1px dashed #3C3C40; }
+    .wy__num b { font-size: clamp(40px, 4.6vw, 64px); font-weight: 500; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; }
+    .wy__num b i { font-style: normal; color: #6B6B70; }
+    .wy__num span { font-size: 14px; color: #A5A5AA; }
+    .wy__photo { position: relative; border-radius: clamp(14px, 1.8vw, 24px); overflow: hidden; box-shadow: 0 30px 70px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08); }
+    .wy__photo img { width: 100%; aspect-ratio: 16 / 11; object-fit: cover; object-position: 54% 30%; }
+    .wy__photo span { position: absolute; left: 16px; bottom: 16px; padding: 9px 16px; border-radius: 999px; background: rgba(12, 12, 13, .66); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 13px; font-weight: 600; }
+
+    /* Results, soft 3D cards */
+    .res { margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); background: var(--mist); padding: clamp(56px, 7vw, 96px) calc(var(--pad) - 10px); }
+    .res__head { display: flex; align-items: end; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
+    .res__head h2 { margin-top: 22px; }
+    .res__head p { max-width: 20em; color: var(--soft); font-size: 15px; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); margin-top: clamp(36px, 4.4vw, 56px); }
+    .card { display: flex; flex-direction: column; padding: 10px 10px 26px; border-radius: 26px; background: linear-gradient(180deg, #fff 0%, #F8F8F9 100%); box-shadow: 0 1px 0 #fff inset, 0 24px 44px -18px rgba(20, 20, 30, .22), 0 3px 8px rgba(20, 20, 30, .05); }
+    .card__photo { position: relative; }
+    .card__photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }
+    .card__photo span { position: absolute; left: 12px; top: 12px; padding: 7px 13px; border-radius: 999px; background: rgba(255, 255, 255, .92); font-size: 13px; font-weight: 600; }
+    .card__photo span i { font-style: normal; color: #E8A100; margin-right: 5px; }
+    .card__body { padding: 22px 16px 0; display: flex; flex-direction: column; flex: 1; }
+    .card h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--soft); }
+    .card b { margin-top: 8px; font-size: clamp(56px, 6.4vw, 88px); font-weight: 500; letter-spacing: -0.06em; line-height: 1; }
+    .card p { margin-top: 8px; font-size: 16px; font-weight: 500; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 22px; }
+    .chips li { padding: 7px 13px; border-radius: 999px; background: var(--mist); font-size: 13px; font-weight: 600; color: #3D3D42; }
 
     /* What you get */
-    .krijg { --inkt: #000; --zacht: #5C5C5C; --lijn: #DEDEDE; margin-top: 110px; padding: 100px 0; background: #fff; color: #000; }
-    .krijg__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
-    .krijg__lijst li { display: grid; grid-template-columns: 34px 1fr; gap: 18px; padding: 24px 0; border-bottom: 1px solid var(--lijn); }
-    .krijg__lijst li:first-child { padding-top: 6px; }
-    .krijg__lijst svg { width: 30px; height: 36px; margin-top: 2px; }
-    .krijg__lijst h3 { font-size: 24px; line-height: 1.2; }
-    .krijg__lijst p { margin-top: 6px; color: var(--zacht); }
+    .get { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 6vw, 90px); align-items: start; padding-block: clamp(64px, 8vw, 110px); }
+    .get h2 { margin-top: 22px; }
+    .get h2 span { color: #A9A9AE; }
+    .get ul { display: grid; gap: 12px; }
+    .get li { display: grid; grid-template-columns: 54px 1fr; align-items: center; gap: 20px; padding: 24px 28px; border-radius: 24px; background: linear-gradient(180deg, #fff 0%, #F6F6F7 100%); box-shadow: 0 1px 0 #fff inset, 0 20px 40px -18px rgba(20, 20, 30, .2), 0 0 0 1px #EEEEF0; }
+    .get li:first-child { background: linear-gradient(180deg, #1D1D20 0%, #0B0B0C 100%); color: #fff; box-shadow: 0 24px 44px -16px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .12) inset; }
+    .get li svg { width: 54px; height: 58px; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .22)); }
+    .get h3 { font-size: 23px; letter-spacing: -0.03em; }
+    .get li p { margin-top: 4px; font-size: 15px; color: var(--soft); }
+    .get li:first-child p { color: #A5A5AA; }
 
-    /* Questions */
-    .vragen { padding: 110px 0 100px; }
-    .vragen__in > div { max-width: 780px; }
-    .vragen details { border-bottom: 1px solid var(--lijn); }
-    .vragen details:first-of-type { margin-top: 34px; border-top: 1px solid var(--lijn); }
-    .vragen summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; font-weight: 600; font-size: clamp(19px, 1.8vw, 23px); cursor: pointer; list-style: none; }
-    .vragen summary::-webkit-details-marker { display: none; }
-    .vragen summary::after { content: '+'; font-family: var(--sans); font-size: 28px; line-height: 1; color: #fff; font-weight: 400; transition: transform .2s ease; }
-    .vragen details[open] summary::after { transform: rotate(45deg); }
-    .vragen details p { padding: 0 0 26px; max-width: 36em; color: var(--zacht); }
+    /* FAQ */
+    .faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 6vw, 90px); padding-block: 0 clamp(64px, 8vw, 110px); }
+    .faq h2 { margin-top: 22px; }
+    .faq details { border-bottom: 1px dashed #B4B4B9; }
+    .faq details:first-of-type { border-top: 1px dashed #B4B4B9; }
+    .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; cursor: pointer; list-style: none; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: '+'; font-size: 24px; font-weight: 400; transition: transform .2s ease; }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { padding-bottom: 24px; color: var(--soft); max-width: 34em; }
 
     /* Closing */
-    .slot { position: relative; background: #000; color: #fff; padding: 120px 0; overflow: hidden; border-top: 1px solid var(--lijn); }
-    .slot__in { position: relative; z-index: 1; max-width: 760px; }
-    .slot h2 { font-size: clamp(42px, 6.6vw, 96px); line-height: .92; }
-    .slot p { margin-top: 22px; font-size: 20px; color: var(--zacht); }
-    .slot .btn { margin-top: 36px; }
-    .slot__kers { position: absolute; right: -40px; bottom: -70px; width: min(420px, 52vw); }
+    .end { position: relative; margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); overflow: hidden; background: radial-gradient(120% 140% at 85% 60%, #3A0810 0%, #120406 45%, #0A0A0A 100%); color: #fff; padding: clamp(64px, 9vw, 130px) calc(var(--pad) - 10px); }
+    .end h2 { position: relative; z-index: 1; max-width: 9em; font-size: clamp(40px, 6.4vw, 92px); line-height: 1; letter-spacing: -0.045em; }
+    .end p { position: relative; z-index: 1; margin-top: 22px; font-size: 18px; color: #B9B9BE; }
+    .end .pill { position: relative; z-index: 1; margin-top: 32px; }
+    .end svg { position: absolute; right: clamp(-30px, 4vw, 70px); top: 50%; width: clamp(200px, 34vw, 440px); transform: translateY(-50%) rotate(8deg); filter: drop-shadow(0 50px 60px rgba(0, 0, 0, .6)); }
 
-    .voet { border-top: 1px solid var(--lijn); padding: 34px 0; font-size: 15px; color: var(--zacht); }
-    .voet__in { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
-    .voet img { width: 34px; height: 34px; border-radius: 9px; }
-    .voet nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
-    .voet nav a { text-decoration: none; }
-    .voet nav a:hover { text-decoration: underline; }
-    .voet p { margin-left: auto; }
+    .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-block: 26px 30px; font-size: 14px; color: var(--soft); }
+    .foot img { width: 32px; height: 32px; border-radius: 9px; }
+    .foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    .foot nav a:hover { color: var(--ink); }
+    .foot p { margin-left: auto; }
 
     @media (max-width: 900px) {
-      body { font-size: 17px; }
-      .hero { padding: 120px 0 64px; }
-      .hero__in, .zaak, .krijg__in { grid-template-columns: 1fr; }
-      .week { justify-self: start; --s: clamp(30px, 9.4vw, 46px); margin-top: 12px; }
-      .zaak { margin-top: 56px; gap: 24px; }
-      .zaak--om .zaak__foto { order: 0; }
-      .wy { margin-top: 60px; }
-      .wy__foto { position: relative; width: 100%; height: auto; aspect-ratio: 4 / 3; object-position: 52% 30%; }
-      .wy::after { display: none; }
-      .wy__in { min-height: 0; padding-block: 40px 56px; }
-      .res { padding-top: 80px; }
-      .krijg { margin-top: 80px; padding: 72px 0; }
-      .vragen { padding: 80px 0 72px; }
-      .slot { padding: 84px 0 96px; }
-      .voet p { margin-left: 0; }
+      .nav ul { display: none; }
+      .nav .pill { margin-left: auto; }
+      .hero { min-height: 0; }
+      .hero__body { grid-template-columns: 1fr; padding-top: 44px; }
+      .hero__cherry { justify-self: end; width: 150px; margin: -10px 6px -34px 0; }
+      .hero__foot { flex-direction: column-reverse; align-items: flex-start; }
+      .hero__side { max-width: none; }
+      .logos { flex-direction: column; align-items: flex-start; }
+      .logos__row { justify-content: flex-start; }
+      .say { grid-template-columns: 1fr; }
+      .strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scrollbar-width: none; }
+      .strip::-webkit-scrollbar { display: none; }
+      .strip img { flex: none; width: 62%; scroll-snap-align: center; }
+      .nums ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wy, .get, .faq, .cards { grid-template-columns: 1fr; }
+      .end svg { top: auto; bottom: -70px; right: -30px; width: 210px; transform: rotate(8deg); }
+      .end { padding-bottom: 170px; }
+      .foot p { margin-left: 0; }
     }
     @media (max-width: 480px) {
-      .wrap { width: calc(100% - 40px); }
-      .merk span { display: none; }
-      .hero__knoppen .btn { width: 100%; }
-      .logos__rij img { height: 44px; }
-      .logos__rij img.klein { height: 30px; }
+      body { font-size: 16px; }
+      .hero__btns .pill { flex: 1; }
+      .logos__row img { height: 38px; }
+      .logos__row img.sm { height: 26px; }
+      .get li { grid-template-columns: 44px 1fr; gap: 16px; padding: 20px; }
+      .get li svg { width: 44px; height: 48px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .plek .vol, .plek .leeg, .btn { transition: none; }
+      .hero__cherry { animation: none; }
+      .pill { transition: none; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Cherry symbols -->
+  <!-- 3D cherries -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="kers" viewBox="0 0 32 38">
-      <path d="M16 15C16 9 18.5 5.5 23 3" fill="none" stroke="#2F6B3F" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M22.6 3.2c3-2.6 6.6-2 8.4.4-2.4 2.4-5.8 2.6-8.4-.4z" fill="#2F6B3F"/>
-      <circle cx="16" cy="25" r="12" fill="#C2123A"/>
-      <path d="M9.2 22.4a8 8 0 0 1 4.6-5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>
+    <defs>
+      <radialGradient id="g-body" cx="36%" cy="28%" r="78%">
+        <stop offset="0" stop-color="#FF7A86"/><stop offset=".22" stop-color="#EE2740"/><stop offset=".62" stop-color="#B10D24"/><stop offset="1" stop-color="#4A0510"/>
+      </radialGradient>
+      <radialGradient id="g-rim" cx="78%" cy="86%" r="46%">
+        <stop offset="0" stop-color="#FF8D7A" stop-opacity=".55"/><stop offset="1" stop-color="#FF8D7A" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="g-shine" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="g-stem" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8FBF5A"/><stop offset=".5" stop-color="#3F7A34"/><stop offset="1" stop-color="#1E4A1F"/>
+      </linearGradient>
+      <linearGradient id="g-leaf" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#A6D86A"/><stop offset=".55" stop-color="#3F8A3A"/><stop offset="1" stop-color="#1C4A22"/>
+      </linearGradient>
+    </defs>
+    <symbol id="cherries" viewBox="0 0 220 236">
+      <path d="M70 142C66 92 96 50 150 24" fill="none" stroke="url(#g-stem)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M160 150C168 104 164 62 150 24" fill="none" stroke="url(#g-stem)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M148 26c16-22 46-26 66-12-12 22-42 30-66 12z" fill="url(#g-leaf)"/>
+      <path d="M152 25c20-8 40-10 58-10" fill="none" stroke="#1C4A22" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="66" cy="176" r="56" fill="url(#g-body)"/><circle cx="66" cy="176" r="56" fill="url(#g-rim)"/>
+      <ellipse cx="44" cy="150" rx="20" ry="12" transform="rotate(-38 44 150)" fill="url(#g-shine)"/>
+      <ellipse cx="70" cy="126" rx="10" ry="4" fill="#3A050C" fill-opacity=".55"/>
+      <circle cx="160" cy="182" r="52" fill="url(#g-body)"/><circle cx="160" cy="182" r="52" fill="url(#g-rim)"/>
+      <ellipse cx="140" cy="158" rx="18" ry="11" transform="rotate(-38 140 158)" fill="url(#g-shine)"/>
+      <ellipse cx="161" cy="136" rx="9" ry="3.6" fill="#3A050C" fill-opacity=".55"/>
     </symbol>
-    <symbol id="leeg" viewBox="0 0 32 38">
-      <circle cx="16" cy="25" r="11" fill="none" stroke="#5A5A5A" stroke-width="1.6" stroke-dasharray="3.2 3.6"/>
-    </symbol>
-    <symbol id="kersen" viewBox="0 0 56 56">
-      <path d="M17 36C17 23 25 13 39 7M40 38C42 27 42 16 39 7" fill="none" stroke="#2F6B3F" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M38.6 7.2c4.6-5 11-4.6 14.2-1-3.6 4.4-9.8 5-14.2 1z" fill="#2F6B3F"/>
-      <circle cx="16" cy="42" r="11.5" fill="#C2123A"/>
-      <circle cx="40" cy="43" r="11.5" fill="#C2123A"/>
-      <path d="M9.4 39.4a7.6 7.6 0 0 1 4.4-4.8M33.4 40.4a7.6 7.6 0 0 1 4.4-4.8" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.3" stroke-linecap="round"/>
+    <symbol id="cherry" viewBox="0 0 108 116">
+      <path d="M54 46C54 28 62 14 80 6" fill="none" stroke="url(#g-stem)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M79 7c8-9 20-9 27-3-5 10-18 12-27 3z" fill="url(#g-leaf)"/>
+      <circle cx="52" cy="74" r="40" fill="url(#g-body)"/><circle cx="52" cy="74" r="40" fill="url(#g-rim)"/>
+      <ellipse cx="36" cy="56" rx="14" ry="8.5" transform="rotate(-38 36 56)" fill="url(#g-shine)"/>
+      <ellipse cx="54" cy="38" rx="7" ry="2.8" fill="#3A050C" fill-opacity=".55"/>
     </symbol>
   </svg>
 
-  <header class="nav">
-    <div class="wrap nav__in">
-      <a href="/website" class="merk" aria-label="Social Wave home">
-        <img src="/site/media/sw-icon.png" alt="">
-        <svg aria-hidden="true"><use href="#kersen"/></svg>
-        <span>Social Wave voor restaurants</span>
-      </a>
-      <a href="/plan" class="btn btn--sm">Plan een gesprek</a>
-    </div>
-  </header>
+  <div class="site">
 
-  <main>
-
-    <section class="hero">
-      <div class="wrap hero__in">
-        <div>
-          <h1>Volle tafels.<br>Ook op dinsdag.</h1>
-          <p class="lead">Het weekend loopt vanzelf. Maandag tot en met woensdag niet. Wij vullen je rustige avonden, zonder dat jij er werk aan hebt.</p>
-          <div class="hero__knoppen">
-            <a href="/plan" class="btn">Plan een gesprek</a>
-            <a href="#resultaten" class="tekstlink">Bekijk de resultaten</a>
-          </div>
-        </div>
-
-        <div class="week">
-          <div class="week__kies" role="group" aria-label="Jouw week">
-            <button type="button" aria-pressed="true" data-week="nu">Nu</button>
-            <button type="button" aria-pressed="false" data-week="vol">Met Social Wave</button>
-          </div>
-          <div class="week__raster" id="week" role="img" aria-label="Een week in je restaurant: in het weekend zijn bijna alle tafels bezet, van maandag tot en met woensdag bijna geen. Met Social Wave zijn ook die avonden gevuld."></div>
-          <p class="week__noot">Elke kers is een bezette tafel. Een voorbeeld, elke zaak is anders.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="logos">
-      <div class="wrap">
-        <p>25+ restaurants gingen je voor, in Limburg en daarbuiten</p>
-        <div class="logos__rij">
-          <img src="/site/media/restaurants/logo-labodega-w.png" alt="La Bodega Maastricht">
-          <img src="/site/media/restaurants/logo-akropolis-w.png" alt="Akropolis Geleen" class="klein">
-          <img src="/site/media/restaurants/logo-wieetsjaf-w.png" alt="Dé Wieëtsjaf Kerkrade">
-          <img src="/site/media/restaurants/logo-brazza-w.png" alt="Brazza Valkenburg" class="klein">
-          <img src="/site/media/restaurants/logo-elfuego-w.png" alt="El Fuego Valkenburg">
-          <img src="/site/media/restaurants/logo-larossa-w.png" alt="La Rossa Valkenburg" class="klein">
-        </div>
-      </div>
-    </section>
-
-    <section class="wy" id="wonyip">
-      <img class="wy__foto" src="/site/media/restaurants/wonyip-studio.jpg" alt="Won Yip, horecaondernemer in Amsterdam" loading="lazy">
-      <div class="wrap wy__in">
-        <div class="wy__tekst">
-          <h2>De horecakoning van de Dam koos voor ons.</h2>
-          <p>Won Yip kocht op zijn negentiende zijn eerste café in Goes. Vandaag is bijna alle horeca op en rond de Dam in Amsterdam van hem. Voor zijn nieuwste zaak, een gastropub aan het Rokin, werkt hij met Social Wave.</p>
-          <div class="wy__cijfer">
-            <strong><span>60 naar</span> 211</strong>
-            <small>Google-reviews voor zijn gastropub aan het Rokin</small>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="res" id="resultaten">
-      <div class="wrap">
-        <div class="res__kop">
-          <h2>Geen beloftes. Gewoon de cijfers.</h2>
-          <p class="lead">Drie restaurants uit Limburg en wat het ze opleverde.</p>
-        </div>
-
-        <article class="zaak">
-          <div class="zaak__foto">
-            <img src="/site/media/restaurants/akropolis.jpg" alt="Interieur van Akropolis Geleen" loading="lazy">
-            <span class="zaak__score"><i>★</i>4,4 op Google, 1.580 reviews</span>
-          </div>
-          <div>
-            <h3 class="zaak__naam">Akropolis, Geleen</h3>
-            <p class="zaak__groot">+264</p>
-            <p class="zaak__wat">nieuwe Google-reviews in 12 dagen, en 14 extra reserveringen.</p>
-            <ul class="zaak__feiten">
-              <li>Google-reviews <b>812 naar 1.076</b></li>
-              <li>Extra reserveringen <b>14</b></li>
-              <li>Extra omzet, geschat <b>€1.700</b></li>
-            </ul>
-          </div>
-        </article>
-
-        <article class="zaak zaak--om">
-          <div class="zaak__foto">
-            <img src="/site/media/restaurants/labodega.jpg" alt="Het terras van La Bodega in Maastricht" loading="lazy">
-            <span class="zaak__score"><i>★</i>4,5 op Google, 1.898 reviews</span>
-          </div>
-          <div>
-            <h3 class="zaak__naam">La Bodega, Maastricht</h3>
-            <p class="zaak__groot">+300</p>
-            <p class="zaak__wat">nieuwe Google-reviews in 15 dagen, en volle Sangria Nights.</p>
-            <ul class="zaak__feiten">
-              <li>Google-reviews <b>1.300 naar 1.600</b></li>
-              <li>Reserveringen voor Sangria Nights <b>9</b></li>
-              <li>Reviews erbij sinds de start <b>+598</b></li>
-            </ul>
-          </div>
-        </article>
-
-        <article class="zaak">
-          <div class="zaak__foto">
-            <img src="/site/media/restaurants/wieetsjaf.jpg" alt="De bar van Dé Wieëtsjaf in Kerkrade" loading="lazy">
-            <span class="zaak__score"><i>★</i>4,6 op Google, 1.267 reviews</span>
-          </div>
-          <div>
-            <h3 class="zaak__naam">Dé Wieëtsjaf, Kerkrade</h3>
-            <p class="zaak__groot">+174</p>
-            <p class="zaak__wat">nieuwe Google-reviews in 10 dagen.</p>
-            <ul class="zaak__feiten">
-              <li>Google-reviews <b>766 naar 940</b></li>
-              <li>Groei in één keer <b>+23%</b></li>
-              <li>Score op Google <b>4,6 van 5</b></li>
-            </ul>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="krijg">
-      <div class="wrap krijg__in">
-        <h2>Jij runt je zaak. Wij vullen je rustige avonden.</h2>
-        <ul class="krijg__lijst">
-          <li>
-            <svg aria-hidden="true"><use href="#kers"/></svg>
-            <div><h3>Meer gasten doordeweeks</h3><p>Tafels die nu leeg blijven op maandag, dinsdag en woensdag raken bezet.</p></div>
-          </li>
-          <li>
-            <svg aria-hidden="true"><use href="#kers"/></svg>
-            <div><h3>Meer reviews op Google</h3><p>Wie een restaurant zoekt, kiest de zaak met de meeste en beste reviews. Dat word jij.</p></div>
-          </li>
-          <li>
-            <svg aria-hidden="true"><use href="#kers"/></svg>
-            <div><h3>Geen werk voor jou</h3><p>Wij regelen alles. Jij keurt goed en ziet precies wat het oplevert.</p></div>
-          </li>
+    <header class="hero">
+      <img class="hero__photo" src="/site/media/restaurants/sfeer/hero.jpg" alt="">
+      <div class="nav">
+        <a href="/website" class="brand" aria-label="Social Wave home"><img src="/site/media/sw-icon.png" alt="">Social Wave</a>
+        <ul>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#wonyip">Won Yip</a></li>
+          <li><a href="#get">What you get</a></li>
+          <li><a href="#faq">Questions</a></li>
         </ul>
+        <a href="/plan" class="pill pill--white">Book a call</a>
       </div>
-    </section>
-
-    <section class="vragen" id="vragen">
-      <div class="wrap vragen__in"><div>
-        <h2>Wat restaurants ons vragen.</h2>
-        <details>
-          <summary>Hoe werkt het precies?</summary>
-          <p>Dat laten we je zien in het gesprek, met de voorbeelden van zaken zoals die van jou erbij. Het duurt 15 minuten.</p>
-        </details>
-        <details>
-          <summary>Ik heb geen tijd voor marketing.</summary>
-          <p>Hoeft ook niet. Wij regelen alles van begin tot eind. Jij keurt alleen goed.</p>
-        </details>
-        <details>
-          <summary>Werkt dit ook voor mijn zaak?</summary>
-          <p>Van tapasbar tot sterrenzaak, van Kerkrade tot de Dam in Amsterdam. We werkten al voor 25+ restaurants.</p>
-        </details>
-      </div></div>
-    </section>
-
-    <section class="slot" id="contact">
-      <svg class="slot__kers" aria-hidden="true" viewBox="0 0 56 56"><use href="#kersen"/></svg>
-      <div class="wrap">
-        <div class="slot__in">
-          <h2>Van lege stoelen naar vaste gasten.</h2>
-          <p>Plan een gesprek van 15 minuten. Vrijblijvend.</p>
-          <a href="/plan" class="btn">Plan een gesprek</a>
+      <div class="hero__body">
+        <div>
+          <span class="tag">For restaurants</span>
+          <h1>Full tables.<br>Even on Tuesdays.</h1>
+        </div>
+        <svg class="hero__cherry" viewBox="0 0 220 236" aria-hidden="true"><use href="#cherries"/></svg>
+      </div>
+      <div class="hero__foot">
+        <ul class="hero__list">
+          <li>More guests</li>
+          <li>More reviews</li>
+          <li>No extra work</li>
+        </ul>
+        <div class="hero__side">
+          <p>We turn empty chairs into regular guests.</p>
+          <div class="hero__btns">
+            <a href="/plan" class="pill pill--red">Book a call</a>
+            <a href="#results" class="pill pill--white">See results</a>
+          </div>
         </div>
       </div>
-    </section>
-  </main>
+    </header>
 
-  <footer class="voet">
-    <div class="wrap voet__in">
+    <main>
+      <section class="in">
+        <div class="logos">
+          <p>25+ restaurants already work with us.</p>
+          <div class="logos__row">
+            <img src="/site/media/restaurants/logo-labodega-w.png" alt="La Bodega Maastricht">
+            <img src="/site/media/restaurants/logo-akropolis-w.png" alt="Akropolis Geleen" class="sm">
+            <img src="/site/media/restaurants/logo-wieetsjaf-w.png" alt="Dé Wieëtsjaf Kerkrade">
+            <img src="/site/media/restaurants/logo-brazza-w.png" alt="Brazza Valkenburg" class="sm">
+            <img src="/site/media/restaurants/logo-elfuego-w.png" alt="El Fuego Valkenburg">
+            <img src="/site/media/restaurants/logo-larossa-w.png" alt="La Rossa Valkenburg" class="sm">
+          </div>
+        </div>
+      </section>
+
+      <section class="in">
+        <div class="say">
+          <div>
+            <span class="tag">What we do</span>
+            <h2>Your weekends fill themselves. <span>We take care of Monday to Wednesday.</span></h2>
+          </div>
+          <a href="#results" class="dotlink">See the results</a>
+        </div>
+        <div class="strip">
+          <img src="/site/media/restaurants/sfeer/s1.jpg" alt="" loading="lazy">
+          <img src="/site/media/restaurants/sfeer/s2.jpg" alt="" loading="lazy">
+          <img src="/site/media/restaurants/sfeer/s3.jpg" alt="" loading="lazy">
+          <img src="/site/media/restaurants/sfeer/s4.jpg" alt="" loading="lazy">
+          <img src="/site/media/restaurants/sfeer/s5.jpg" alt="" loading="lazy">
+        </div>
+      </section>
+
+      <section class="in nums">
+        <span class="tag">By the numbers</span>
+        <ul>
+          <li><b>25+</b><strong>Restaurants</strong><span>From tapas bars to fine dining.</span></li>
+          <li><b>+889</b><strong>New Google reviews</strong><span>Across four restaurants.</span></li>
+          <li><b>15</b><strong>Days or less</strong><span>From start to result, in each case below.</span></li>
+          <li><b>4.5</b><strong>Stars on Google</strong><span>The average of the restaurants below.</span></li>
+        </ul>
+      </section>
+
+      <section class="dark" id="wonyip">
+        <div class="in wy">
+          <div>
+            <span class="tag">Trusted in Amsterdam</span>
+            <h2>The man behind Dam Square chose us.</h2>
+            <p>Won Yip bought his first café at nineteen. Today, almost every venue on and around Dam Square is his. For his newest place, he works with Social Wave.</p>
+            <div class="wy__num">
+              <b><i>60 to</i> 211</b>
+              <span>Google reviews for his gastropub on Rokin</span>
+            </div>
+          </div>
+          <div class="wy__photo">
+            <img src="/site/media/restaurants/wonyip-studio.jpg" alt="Won Yip, hospitality entrepreneur in Amsterdam" loading="lazy">
+            <span>Won Yip, Amsterdam</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="res" id="results">
+        <div class="res__head">
+          <div>
+            <span class="tag">Results</span>
+            <h2>No promises.<br>Just numbers.</h2>
+          </div>
+          <p>Three restaurants in Limburg, and what it did for them.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <div class="card__photo"><img src="/site/media/restaurants/akropolis.jpg" alt="Interior of Akropolis in Geleen" loading="lazy"><span><i>★</i>4.4 on Google</span></div>
+            <div class="card__body">
+              <h3>Akropolis, Geleen</h3>
+              <b>+264</b>
+              <p>Google reviews in 12 days</p>
+              <ul class="chips"><li>14 extra reservations</li><li>812 to 1,076 reviews</li></ul>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card__photo"><img src="/site/media/restaurants/labodega.jpg" alt="The terrace of La Bodega in Maastricht" loading="lazy"><span><i>★</i>4.5 on Google</span></div>
+            <div class="card__body">
+              <h3>La Bodega, Maastricht</h3>
+              <b>+300</b>
+              <p>Google reviews in 15 days</p>
+              <ul class="chips"><li>Sangria Nights booked</li><li>1,300 to 1,600 reviews</li></ul>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card__photo"><img src="/site/media/restaurants/wieetsjaf.jpg" alt="The bar of Dé Wieëtsjaf in Kerkrade" loading="lazy"><span><i>★</i>4.6 on Google</span></div>
+            <div class="card__body">
+              <h3>Dé Wieëtsjaf, Kerkrade</h3>
+              <b>+174</b>
+              <p>Google reviews in 10 days</p>
+              <ul class="chips"><li>+23% in one go</li><li>766 to 940 reviews</li></ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="in get" id="get">
+        <div>
+          <span class="tag">What you get</span>
+          <h2>You run the restaurant. <span>We fill the quiet nights.</span></h2>
+        </div>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#cherry"/></svg><div><h3>More guests midweek</h3><p>The tables that stay empty on Monday, Tuesday and Wednesday get taken.</p></div></li>
+          <li><svg aria-hidden="true"><use href="#cherry"/></svg><div><h3>More Google reviews</h3><p>People pick the place with the most and the best reviews. That becomes you.</p></div></li>
+          <li><svg aria-hidden="true"><use href="#cherry"/></svg><div><h3>No extra work</h3><p>We handle everything. You approve, and see exactly what it brings in.</p></div></li>
+        </ul>
+      </section>
+
+      <section class="in faq" id="faq">
+        <div>
+          <span class="tag">Questions</span>
+          <h2>What owners ask us.</h2>
+        </div>
+        <div>
+          <details>
+            <summary>How does it work?</summary>
+            <p>We show you on a 15-minute call, with examples from restaurants like yours.</p>
+          </details>
+          <details>
+            <summary>I don't have time for marketing.</summary>
+            <p>You don't need any. We handle everything from start to finish. You only approve.</p>
+          </details>
+          <details>
+            <summary>Will it work for my restaurant?</summary>
+            <p>From tapas bars to fine dining, from Kerkrade to Dam Square. It has worked for 25+ restaurants so far.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="end" id="contact">
+        <svg viewBox="0 0 220 236" aria-hidden="true"><use href="#cherries"/></svg>
+        <h2>Tuesday, fully booked.</h2>
+        <p>15 minutes. No strings attached.</p>
+        <a href="/plan" class="pill pill--red">Book a call</a>
+      </section>
+    </main>
+
+    <footer class="in foot">
       <img src="/site/media/sw-icon.png" alt="Social Wave">
       <nav>
-        <a href="#resultaten">Resultaten</a><a href="#vragen">Vragen</a><a href="/website">Social Wave</a><a href="/privacy">Privacy</a>
+        <a href="#results">Results</a><a href="#faq">Questions</a><a href="/website">Social Wave</a><a href="/privacy">Privacy</a>
       </nav>
       <p>© 2026 Social Wave Agency, Limburg. KVK 97985260</p>
-    </div>
-  </footer>
+    </footer>
+  </div>
 
-  <script>
-  (function () {
-    'use strict';
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var dagen = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
-    var nu = [2, 2, 3, 5, 7, 8, 6];
-    var vol = [6, 7, 6, 6, 7, 8, 6];
-    var week = document.getElementById('week');
-    var knoppen = document.querySelectorAll('[data-week]');
-    var aangeraakt = false;
-
-    dagen.forEach(function (d, i) {
-      var kol = document.createElement('div');
-      kol.className = 'dag' + (i < 3 ? ' dag--rustig' : '');
-      kol.setAttribute('aria-hidden', 'true');
-      var html = '<b>' + d + '</b>';
-      for (var p = 0; p < 8; p++) {
-        var soort = p < nu[i] ? ' is-vol' : '';
-        var extra = p >= nu[i] && p < vol[i] ? ' data-extra="' + (i * 3 + (p - nu[i])) + '"' : '';
-        html += '<span class="plek' + soort + '"' + extra + '><svg class="leeg"><use href="#leeg"/></svg><svg class="vol"><use href="#kers"/></svg></span>';
-      }
-      kol.innerHTML = html;
-      week.appendChild(kol);
-    });
-
-    function zet(stand) {
-      week.querySelectorAll('[data-extra]').forEach(function (el) {
-        var n = +el.dataset.extra;
-        el.querySelectorAll('svg').forEach(function (s) { s.style.transitionDelay = (stand === 'vol' && !reduce ? n * 70 : 0) + 'ms'; });
-        el.classList.toggle('is-vol', stand === 'vol');
-      });
-      knoppen.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.week === stand)); });
-    }
-    knoppen.forEach(function (b) { b.addEventListener('click', function () { aangeraakt = true; zet(b.dataset.week); }); });
-    if (reduce) zet('vol'); else setTimeout(function () { if (!aangeraakt) zet('vol'); }, 1400);
-  })();
-  </script>
 </body>
 </html>
