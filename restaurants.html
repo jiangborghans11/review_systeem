@@ -1,752 +1,426 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Social Wave voor restaurants — Volle tafels, ook doordeweeks</title>
-  <meta name="description" content="Het weekend loopt vanzelf, maandag tot woensdag niet. Social Wave vult je rustige avonden met gasten die al eens bij je aten. Al voor 25+ restaurants, van Akropolis Geleen tot Won Yip in Amsterdam.">
-  <meta name="theme-color" content="#ffffff">
-  <meta property="og:title" content="Volle tafels. Ook op dinsdag.">
-  <meta property="og:description" content="+889 Google-reviews en 23 reserveringen uit een handvol e-mailcampagnes. Bekijk hoe 25+ restaurants hun rustige avonden vullen.">
+  <title>Social Wave for restaurants — Full tables, even on Tuesdays</title>
+  <meta name="description" content="Weekends fill themselves. Social Wave takes care of Monday to Wednesday. Trusted by 25+ restaurants, from Limburg to Dam Square in Amsterdam.">
+  <meta name="theme-color" content="#c5162b">
+  <meta property="og:title" content="Full tables. Even on Tuesdays.">
+  <meta property="og:description" content="We turn empty chairs into regular guests. Trusted by 25+ restaurants.">
   <meta property="og:image" content="/site/media/restaurants/akropolis.jpg">
   <link rel="icon" type="image/png" href="/site/media/favicon.png">
   <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/site/site.css?v=7">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    /* ---------- Restaurants page additions (same tokens as site.css) ---------- */
-    .nav__cta { margin-left: auto; }
-    .logos__row--many { gap: 28px clamp(24px, 3.4vw, 48px); }
-    .logo--sm { height: 36px; }
-    .logo--md { height: 48px; }
-    .logo--lg { height: 60px; }
-    .logos__more { text-align: center; margin-top: 26px; font-size: 14px; color: var(--muted); }
-
-    /* Pain: the week + the calculator */
-    .pain { display: grid; grid-template-columns: 1.08fr 1fr; gap: 20px; }
-    .ptile { background: var(--tile); border-radius: var(--r-xl); padding: 34px 34px 30px; display: flex; flex-direction: column; min-width: 0; }
-    .ptile h3 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.12; }
-    .ptile__sub { margin-top: 8px; font-size: 16px; color: var(--muted); line-height: 1.45; }
-    .ptile__note { margin-top: 14px; font-size: 12px; color: var(--faint); }
-
-    .week__toggle { display: inline-flex; gap: 4px; padding: 4px; margin-top: 22px; border-radius: 980px; background: #fff; box-shadow: 0 0 0 1px var(--line); align-self: flex-start; }
-    .week__toggle button { height: 32px; padding: 0 14px; border-radius: 980px; font-size: 14px; font-weight: 500; color: var(--ink-2); transition: background .3s, color .3s; }
-    .week__toggle button[aria-pressed="true"] { background: var(--blue); color: #fff; }
-    .week { margin-top: 22px; flex: 1; min-height: 230px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(6px, 1.2vw, 12px); align-items: end; }
-    .week__day { display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; justify-content: flex-end; }
-    .week__bar { width: 100%; max-width: 46px; height: 200px; border-radius: 12px; background: #e6e6ea; position: relative; overflow: hidden; }
-    .week__bar i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; border-radius: 12px; background: #c7c7cc; transition: height 1.1s var(--ease), background .5s; }
-    .week__day--quiet .week__bar i { background: #ff9f0a; }
-    .week.is-full .week__day--quiet .week__bar i { background: var(--blue-2); }
-    .week__day b { font-size: 13px; font-weight: 600; color: var(--muted); }
-    .week__day--quiet b { color: var(--ink); }
-    .week__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 18px; font-size: 13px; color: var(--muted); }
-    .week__legend span { display: inline-flex; align-items: center; gap: 7px; }
-    .week__legend i { width: 10px; height: 10px; border-radius: 3px; background: #c7c7cc; }
-    .week__legend .lg-quiet { background: #ff9f0a; }
-    .week.is-full + .week__legend .lg-quiet { background: var(--blue-2); }
-
-    .calc__rows { margin-top: 22px; display: grid; gap: 18px; }
-    .calc__row label { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 500; color: var(--ink-2); }
-    .calc__row output { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .calc__row input[type=range] { width: 100%; margin-top: 10px; accent-color: var(--blue); height: 22px; }
-    .calc__out { margin-top: 24px; background: #fff; border-radius: var(--r-md); padding: 20px 22px; box-shadow: var(--shadow-sm); }
-    .calc__out small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
-    .calc__out strong { display: block; margin-top: 4px; font-size: clamp(40px, 4.6vw, 54px); font-weight: 700; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; }
-    .calc__out p { margin-top: 10px; font-size: 14px; color: var(--muted); line-height: 1.45; }
-    .calc__out p b { color: var(--ink); font-weight: 600; }
-
-    .hurts { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
-    .hurts li { background: var(--tile); border-radius: var(--r-lg); padding: 26px 26px 24px; }
-    .hurts b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
-    .hurts span { display: block; margin-top: 8px; font-size: 15px; color: var(--muted); line-height: 1.45; }
-
-    /* Old way vs new way */
-    .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .way { border-radius: var(--r-xl); padding: 36px 36px 34px; background: var(--tile); }
-    .way--new { background: linear-gradient(180deg, #f5f8ff 0%, #e8f0ff 100%); }
-    .way__label { font-size: 14px; font-weight: 600; color: var(--faint); }
-    .way--new .way__label { color: var(--blue); }
-    .way h3 { margin-top: 8px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.12; }
-    .way ul { list-style: none; margin-top: 22px; display: grid; gap: 14px; }
-    .way li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; font-size: 16px; line-height: 1.45; color: var(--ink-2); }
-    .way li::before { content: "✕"; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: #e6e6ea; color: var(--faint); }
-    .way--new li::before { content: "✓"; background: var(--blue); color: #fff; }
-
-    /* Stats */
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-    .stat { background: var(--tile); border-radius: var(--r-lg); padding: 30px 28px 28px; }
-    .stat b { display: block; font-size: clamp(44px, 5vw, 64px); line-height: 1; font-weight: 700; letter-spacing: -0.045em; }
-    .stat span { display: block; margin-top: 12px; font-size: 15px; overflow-wrap: anywhere; hyphens: auto; color: var(--muted); line-height: 1.4; }
-
-    /* Result case */
-    .rcase { display: grid; grid-template-columns: 1fr 1.05fr; background: var(--tile); border-radius: var(--r-xl); overflow: hidden; margin-bottom: 24px; }
-    .rcase--flip { grid-template-columns: 1.05fr 1fr; }
-    .rcase--flip .rcase__photo { order: 2; padding: 20px 20px 20px 0; }
-    .rcase__photo { padding: 20px 0 20px 20px; position: relative; }
-    .rcase__photo img { width: 100%; height: 100%; min-height: 440px; object-fit: cover; border-radius: var(--r-lg); }
-    .rcase__rating {
-      position: absolute; left: 36px; top: 36px;
-      display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 980px;
-      background: rgba(255,255,255,.82); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px);
-      font-size: 13px; font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,.1);
+    :root {
+      --red: #DC2333;
+      --ink: #0C0C0D;
+      --soft: #77777C;
+      --line: #D9D9DD;
+      --mist: #EFEFF1;
+      --white: #FFFFFF;
+      --gap: clamp(10px, 3vw, 44px);
+      --pad: clamp(20px, 4.2vw, 56px);
     }
-    .rcase--flip .rcase__rating { left: 16px; }
-    .rcase__rating i { font-style: normal; color: #ffb800; }
-    .rcase__body { padding: 44px 44px 40px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-    .rcase h3 { margin-top: 14px; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.1; font-weight: 700; letter-spacing: -0.035em; }
-    .result { margin-top: 26px; background: #fff; border-radius: var(--r-md); padding: 20px 22px; box-shadow: var(--shadow-sm); min-width: 0; }
-    .result__label { font-size: 13px; color: var(--muted); font-weight: 500; }
-    .result__nums { display: flex; align-items: baseline; gap: 12px; margin-top: 4px; flex-wrap: wrap; }
-    .result__from { font-size: 26px; font-weight: 600; color: #c7c7cc; letter-spacing: -0.03em; }
-    .result__arrow { color: #c7c7cc; font-size: 20px; }
-    .result__to { font-size: clamp(44px, 5vw, 58px); font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
-    .result__delta { align-self: center; height: 28px; padding: 0 11px; border-radius: 980px; display: inline-flex; align-items: center; background: rgba(52,199,89,.13); color: #1f8a3b; font-size: 14px; font-weight: 700; }
-    .result__bar { margin-top: 14px; height: 6px; border-radius: 9px; background: #f0f0f3; position: relative; overflow: hidden; }
-    .result__bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 9px; width: 0; transition: width 1.4s var(--ease) .2s; }
-    .result__bar .b-now { background: #d6e6ff; }
-    .result__bar .b-after { background: var(--blue-2); }
-    .result__bar .b-before { background: #c7c7cc; }
-    .result__foot { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--faint); }
-    .result-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-    .result-row .result { margin-top: 0; }
-    .result-row .result__to { font-size: 38px; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: #000; }
+    body { margin: 0; padding: var(--gap); font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.55; color: var(--ink); -webkit-font-smoothing: antialiased;
+      background: linear-gradient(180deg, #C5162B 0%, #A31224 14%, #4E0A13 46%, #150406 78%, #000 100%); }
+    img, svg { display: block; max-width: 100%; }
+    h1, h2, h3, p, ul { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 8px; }
+    h1, h2, h3 { font-weight: 500; letter-spacing: -0.035em; }
+    h2 { font-size: clamp(32px, 4.3vw, 58px); line-height: 1.06; }
 
-    /* Won Yip */
-    .wy { position: relative; overflow: hidden; border-radius: var(--r-xl); background: linear-gradient(180deg, #f5f8ff 0%, #e8f0ff 100%); display: grid; grid-template-columns: 1fr 1fr; min-height: 640px; }
-    .wy__portrait { position: relative; }
-    .wy__portrait::before { content: ""; position: absolute; left: 50%; bottom: 8%; width: 82%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, #fff 0%, rgba(255,255,255,.55) 45%, transparent 70%); }
-    .wy__portrait img { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 94%; width: auto; max-width: none; }
-    .wy__tag { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 980px; background: rgba(255,255,255,.82); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); font-size: 14px; font-weight: 600; box-shadow: var(--shadow-sm); animation: float2 6s ease-in-out infinite; white-space: nowrap; }
-    .wy__tag--a { left: 34px; top: 56px; }
-    .wy__tag--b { right: 26px; top: 46%; animation-delay: -3s; }
-    .wy__tag .dot { width: 8px; height: 8px; }
-    @keyframes float2 { 50% { transform: translateY(-6px); } }
-    .wy__body { padding: 56px 56px 48px 16px; display: flex; flex-direction: column; justify-content: center; }
-    .wy__name { font-size: 15px; font-weight: 600; color: var(--blue); }
-    .wy__body h3 { margin-top: 8px; font-size: clamp(34px, 4vw, 52px); line-height: 1.02; font-weight: 700; letter-spacing: -0.042em; }
-    .tl { list-style: none; margin-top: 30px; border-top: 1px solid rgba(0,0,0,.08); }
-    .tl li { display: grid; grid-template-columns: 118px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(0,0,0,.08); }
-    .tl b { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
-    .tl span { font-size: 16px; color: var(--ink-2); line-height: 1.45; }
-    .wy__result { margin-top: 26px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #fff; border-radius: var(--r-md); padding: 16px 20px; box-shadow: var(--shadow-sm); }
-    .wy__result p { font-size: 15px; color: var(--muted); line-height: 1.4; }
-    .wy__result p b { color: var(--ink); font-weight: 600; }
-    .wy__result strong { flex: none; font-size: 28px; font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
-    .wy__result strong em { font-style: normal; color: #c7c7cc; font-weight: 600; }
+    /* The site inside the site */
+    .site { max-width: 1280px; margin: 0 auto; background: var(--white); border-radius: clamp(18px, 2.4vw, 30px); overflow: hidden; box-shadow: 0 40px 120px rgba(0, 0, 0, .45); }
+    .in { padding-inline: var(--pad); }
 
-    /* Campaign tiles */
-    .bento--r .tile--photo { grid-column: span 2; grid-row: span 2; }
-    .bento--r .tile { grid-column: span 2; }
-    .bento--r .tile--wide { grid-column: span 4; }
+    .tag { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
+    .tag::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: var(--red); }
+
+    .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; font-weight: 600; font-size: 15px; transition: transform .15s ease, background .15s ease; }
+    .pill:active { transform: translateY(1px); }
+    .pill--red { background: var(--red); color: #fff; }
+    .pill--red:hover { background: #BF1A29; }
+    .pill--white { background: #fff; color: var(--ink); }
+    .pill--white:hover { background: #EDEDED; }
+
+    /* Hero */
+    .hero { position: relative; margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); overflow: hidden; background: #000; color: #fff; min-height: min(760px, 92vh); display: flex; flex-direction: column; isolation: isolate; }
+    .hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+    .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .66) 0%, rgba(0, 0, 0, .38) 45%, rgba(0, 0, 0, .8) 100%); }
+    .nav { display: flex; align-items: center; gap: 24px; padding: 22px clamp(18px, 3.4vw, 46px); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; }
+    .nav ul { display: flex; gap: 30px; margin-inline: auto; font-size: 14px; font-weight: 500; }
+    .nav ul a { opacity: .82; }
+    .nav ul a:hover { opacity: 1; }
+    .nav .pill { min-height: 42px; padding: 0 20px; font-size: 14px; }
+    .hero__body { flex: 1; display: grid; align-items: center; padding: 30px clamp(18px, 3.4vw, 46px) 0; }
+    .hero h1 { margin-top: 22px; font-size: clamp(42px, 6vw, 86px); line-height: 1; letter-spacing: -0.045em; }
+    @keyframes float { 0%, 100% { transform: translate(-50%, 0) rotate(-2deg); } 50% { transform: translate(-50%, -12px) rotate(1.5deg); } }
+    .hero__foot { display: flex; align-items: flex-end; justify-content: flex-end; gap: 30px; padding: 30px clamp(18px, 3.4vw, 46px) clamp(24px, 3.4vw, 44px); }
+    .hero__side { max-width: 330px; }
+    .hero__side p { font-size: clamp(19px, 1.7vw, 23px); line-height: 1.3; letter-spacing: -0.02em; }
+    .hero__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+    /* Logos */
+    .logos { display: flex; align-items: center; gap: clamp(24px, 4vw, 60px); padding-block: 34px; border-bottom: 1px solid var(--mist); }
+    .logos p { flex: none; max-width: 170px; font-size: 13px; font-weight: 600; line-height: 1.35; }
+    .logos__row { display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+    .logos__row span { display: grid; place-items: center; }
+    .logos__view { flex: 1; min-width: 0; }
+    .logos__row .dup { display: none; }
+    @keyframes slide { to { transform: translateX(calc(-50% - 22px)); } }
+    .logos__row img { height: 46px; width: auto; filter: brightness(0); opacity: .72; }
+    .logos__row img.sm { height: 30px; }
+
+    /* Statement */
+    .say { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 30px; padding-block: clamp(64px, 8vw, 110px) clamp(40px, 5vw, 64px); }
+    .say h2 { margin-top: 22px; max-width: 15.5em; }
+    .say h2 span { color: #A9A9AE; }
+    .dotlink { display: inline-flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px dashed #B4B4B9; font-size: 15px; font-weight: 600; white-space: nowrap; }
+
+    /* One dark card with the cherries, two soft cards */
+    .bento { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+    .bento__dark { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; align-items: center; min-height: 580px; padding: 44px 28px; border-radius: 26px; text-align: center; color: #fff; background: radial-gradient(70% 55% at 50% 88%, #3B0A13 0%, #150608 48%, #0B0B0C 78%); box-shadow: 0 26px 50px -20px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .1); }
+    .bento__dark small { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #A5A5AA; }
+    .bento__dark small::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+    .bento__dark p { margin-top: 12px; max-width: 15em; font-size: clamp(22px, 2.3vw, 31px); line-height: 1.2; letter-spacing: -0.03em; }
+    .bento__dark em { font-style: normal; color: #FF4D5E; }
+    .pill--glass { min-height: 42px; margin-top: 22px; padding: 0 22px; font-size: 14px; color: #fff; background: rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 20px rgba(0, 0, 0, .35); }
+    .pill--glass:hover { background: rgba(255, 255, 255, .18); }
+    .bento__cherry { position: absolute; z-index: -1; left: 50%; bottom: -46px; width: 86%; max-width: none; mix-blend-mode: screen; pointer-events: none; animation: float 8s ease-in-out infinite; }
+    .bento__side { display: flex; flex-direction: column; gap: 14px; }
+    .soft { position: relative; overflow: hidden; flex: 1; padding: 30px; border-radius: 26px; background: linear-gradient(180deg, #fff 0%, #F0F0F3 100%); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(20, 20, 30, .05), 0 34px 54px -22px rgba(20, 20, 30, .38), 0 6px 12px rgba(20, 20, 30, .06), 0 0 0 1px #EAEAEE; }
+    .soft p { position: relative; z-index: 1; max-width: 17em; font-size: 18px; font-weight: 500; line-height: 1.35; letter-spacing: -0.02em; }
+    .soft small { display: block; margin-top: 12px; font-size: 13px; color: var(--soft); }
+    .stars { position: absolute; left: 30px; bottom: 28px; z-index: 1; font-size: 13px; font-weight: 600; }
+    .stars i { font-style: normal; color: #E8A100; letter-spacing: 2px; margin-right: 8px; }
+    .ghost { position: absolute; right: 22px; bottom: 4px; font-size: clamp(76px, 9vw, 128px); font-weight: 600; letter-spacing: -0.06em; line-height: 1; color: #E4E4E8; }
+    .soft--row { display: grid; grid-template-columns: 116px 1fr; align-items: center; gap: 24px; }
+    .soft--row img { width: 116px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 16px; box-shadow: 0 16px 26px -10px rgba(0, 0, 0, .45); }
+
+    /* Photo strip */
+    .strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; padding-bottom: clamp(64px, 8vw, 104px); }
+    .strip img { width: 100%; aspect-ratio: 3 / 4.2; object-fit: cover; border-radius: clamp(12px, 1.4vw, 20px); box-shadow: 0 30px 40px -20px rgba(20, 20, 30, .55), 0 0 0 1px rgba(0, 0, 0, .06); }
+    .strip img:nth-child(even) { transform: translateY(22px); }
+
+
+    /* Won Yip, dark */
+    .dark { background: #0B0B0C; color: #fff; padding-block: clamp(64px, 8vw, 110px); }
+    .wy { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+    .wy h2 { margin-top: 22px; }
+    .wy p { margin-top: 22px; color: #A5A5AA; max-width: 30em; }
+    .wy__num { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; margin-top: 38px; padding-top: 26px; border-top: 1px dashed #3C3C40; }
+    .wy__num b { font-size: clamp(40px, 4.6vw, 64px); font-weight: 500; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; }
+    .wy__num b i { font-style: normal; color: #6B6B70; }
+    .wy__num span { font-size: 14px; color: #A5A5AA; }
+    .wy__photo { position: relative; border-radius: clamp(14px, 1.8vw, 24px); overflow: hidden; box-shadow: 0 30px 70px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08); }
+    .wy__photo img { width: 100%; aspect-ratio: 16 / 11; object-fit: cover; object-position: 54% 30%; }
+    .wy__photo span { position: absolute; left: 16px; bottom: 16px; padding: 9px 16px; border-radius: 999px; background: rgba(12, 12, 13, .66); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 13px; font-weight: 600; }
+
+    /* Results, soft 3D cards */
+    .res { margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); background: var(--mist); padding: clamp(56px, 7vw, 96px) calc(var(--pad) - 10px); }
+    .res__head { display: flex; align-items: end; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
+    .res__head h2 { margin-top: 22px; }
+    .res__head p { max-width: 20em; color: var(--soft); font-size: 15px; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); margin-top: clamp(36px, 4.4vw, 56px); }
+    .card { display: flex; flex-direction: column; padding: 10px 10px 26px; border-radius: 26px; background: linear-gradient(180deg, #fff 0%, #F8F8F9 100%); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(20, 20, 30, .05), 0 34px 54px -22px rgba(20, 20, 30, .38), 0 6px 12px rgba(20, 20, 30, .06), 0 0 0 1px #EAEAEE; }
+    .card__photo { position: relative; }
+    .card__photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; box-shadow: 0 14px 22px -12px rgba(0, 0, 0, .5); }
+    .card__photo span { position: absolute; left: 12px; top: 12px; padding: 7px 13px; border-radius: 999px; background: rgba(255, 255, 255, .92); font-size: 13px; font-weight: 600; }
+    .card__photo span i { font-style: normal; color: #E8A100; margin-right: 5px; }
+    .card__body { padding: 22px 16px 0; display: flex; flex-direction: column; flex: 1; }
+    .card h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--soft); }
+    .card b { margin-top: 8px; font-size: clamp(56px, 6.4vw, 88px); font-weight: 500; letter-spacing: -0.06em; line-height: 1; }
+    .card p { margin-top: 8px; font-size: 16px; font-weight: 500; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 22px; }
+    .chips li { padding: 8px 14px; border-radius: 999px; background: linear-gradient(180deg, #fff 0%, #ECECEF 100%); box-shadow: inset 0 1px 0 #fff, 0 6px 10px -5px rgba(20, 20, 30, .3), 0 0 0 1px #E4E4E8; font-size: 13px; font-weight: 600; color: #3D3D42; }
+
+    /* What you get */
+    .get { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 6vw, 90px); align-items: start; padding-block: clamp(64px, 8vw, 110px); }
+    .get h2 { margin-top: 22px; }
+    .get h2 span { color: #A9A9AE; }
+    .get ul { display: grid; gap: 12px; }
+    .get li { padding: 26px 30px; border-radius: 24px; background: linear-gradient(180deg, #fff 0%, #F6F6F7 100%); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(20, 20, 30, .05), 0 30px 48px -20px rgba(20, 20, 30, .36), 0 6px 12px rgba(20, 20, 30, .06), 0 0 0 1px #EAEAEE; }
+    .get li:first-child { background: linear-gradient(180deg, #1D1D20 0%, #0B0B0C 100%); color: #fff; box-shadow: 0 24px 44px -16px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .12) inset; }
+    .get h3 { font-size: 23px; letter-spacing: -0.03em; }
+    .get li p { margin-top: 4px; font-size: 15px; color: var(--soft); }
+    .get li:first-child p { color: #A5A5AA; }
 
     /* FAQ */
-    .faq { max-width: 820px; margin: 0 auto; border-top: 1px solid var(--line); }
-    .faq details { border-bottom: 1px solid var(--line); }
-    .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 4px; font-size: clamp(18px, 2vw, 21px); font-weight: 600; letter-spacing: -0.02em; }
+    .faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 6vw, 90px); padding-block: 0 clamp(64px, 8vw, 110px); }
+    .faq h2 { margin-top: 22px; }
+    .faq details { border-bottom: 1px dashed #B4B4B9; }
+    .faq details:first-of-type { border-top: 1px dashed #B4B4B9; }
+    .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; cursor: pointer; list-style: none; }
     .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: "+"; flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--tile); font-size: 20px; font-weight: 500; color: var(--blue); transition: transform .3s var(--ease); }
+    .faq summary::after { content: '+'; font-size: 24px; font-weight: 400; transition: transform .2s ease; }
     .faq details[open] summary::after { transform: rotate(45deg); }
-    .faq details p { padding: 0 48px 26px 4px; font-size: 17px; color: var(--ink-2); line-height: 1.55; }
+    .faq details p { padding-bottom: 24px; color: var(--soft); max-width: 34em; }
 
-    /* Offer */
-    .offer-list { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 26px; }
-    .offer-list li { height: 34px; padding: 0 15px; display: inline-flex; align-items: center; gap: 8px; border-radius: 980px; font-size: 14px; font-weight: 500; background: #fff; box-shadow: 0 0 0 1px var(--line); }
-    .offer-list li::before { content: "✓"; color: #34c759; font-weight: 700; }
-    .contact__note { text-align: center; margin-top: 16px; font-size: 13px; color: var(--faint); }
+    /* Closing */
+    .end { position: relative; margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); overflow: hidden; background: #000; color: #fff; padding: clamp(64px, 9vw, 130px) calc(var(--pad) - 10px); }
+    .end h2 { position: relative; z-index: 1; max-width: 9em; font-size: clamp(40px, 6.4vw, 92px); line-height: 1; letter-spacing: -0.045em; }
+    .end p { position: relative; z-index: 1; margin-top: 22px; font-size: 18px; color: #B9B9BE; }
+    .end .pill { position: relative; z-index: 1; margin-top: 32px; }
+    .end img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .42; }
 
-    @media (max-width: 1000px) {
-      .pain { grid-template-columns: 1fr; }
-      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .rcase, .rcase--flip { grid-template-columns: 1fr; }
-      .rcase--flip .rcase__photo { order: 0; padding: 20px 20px 0; }
-      .rcase__photo { padding: 20px 20px 0; }
-      .rcase__photo img { min-height: 0; aspect-ratio: 16 / 10; }
-      .rcase--flip .rcase__rating, .rcase__rating { left: 36px; }
-      .wy { grid-template-columns: 1fr; }
-      .wy__portrait { height: 520px; order: 0; }
-      .wy__body { padding: 8px 40px 44px; }
-      .bento--r .tile, .bento--r .tile--wide { grid-column: span 1; }
-      .bento--r .tile--photo { grid-column: 1 / -1; }
+    .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-block: 26px 30px; font-size: 14px; color: var(--soft); }
+    .foot img { width: 32px; height: 32px; border-radius: 9px; }
+    .foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    .foot nav a:hover { color: var(--ink); }
+    .foot p { margin-left: auto; }
+
+    @media (max-width: 900px) {
+      .nav ul { display: none; }
+      .nav .pill { margin-left: auto; }
+      .hero { min-height: 0; }
+      .hero__body { padding-top: 44px; padding-bottom: 60px; }
+      .hero__foot { flex-direction: column; align-items: flex-start; }
+      .hero__side { max-width: none; }
+      .logos { flex-direction: column; align-items: flex-start; }
+      .logos { align-items: stretch; }
+      .logos { border-bottom: 0; padding-bottom: 0; }
+      .logos__view { overflow: hidden; margin-inline: calc(var(--pad) * -1); padding-block: 4px 30px; border-bottom: 1px solid var(--mist); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); }
+      .logos__row { justify-content: flex-start; width: max-content; gap: 44px; animation: slide 26s linear infinite; }
+      .logos__row .dup { display: grid; }
+      .logos__row span { flex: none; }
+      .say { grid-template-columns: 1fr; }
+      .strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scrollbar-width: none; }
+      .strip::-webkit-scrollbar { display: none; }
+      .strip img { flex: none; width: 62%; scroll-snap-align: center; }
+      .strip img:nth-child(even) { transform: none; }
+      .wy, .get, .faq, .cards, .bento { grid-template-columns: 1fr; }
+      .bento__dark { min-height: 470px; }
+      .soft { min-height: 190px; }
+      .bento__cherry { width: 128%; bottom: -30px; }
+      .foot p { margin-left: 0; }
     }
-    @media (max-width: 760px) {
-      .logo--lg { height: 46px; } .logo--md { height: 38px; } .logo--sm { height: 28px; }
-      .ptile { padding: 26px 20px 22px; border-radius: 28px; }
-      .ptile h3 { font-size: 23px; }
-      .week { min-height: 190px; }
-      .week__bar { height: 160px; border-radius: 9px; }
-      .week__bar i { border-radius: 9px; }
-      .hurts { grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
-      .hurts li { padding: 22px 20px; border-radius: 22px; }
-      .ways { grid-template-columns: 1fr; gap: 12px; }
-      .way { padding: 28px 22px; border-radius: 28px; }
-      .stats { gap: 12px; }
-      .stat { padding: 22px 18px; border-radius: 22px; min-width: 0; }
-      .stat b { font-size: 40px; }
-      .stat span { font-size: 14px; }
-      .rcase { border-radius: 28px; }
-      .rcase__photo, .rcase--flip .rcase__photo { padding: 12px 12px 0; }
-      .rcase__photo img { border-radius: 20px; }
-      .rcase__rating, .rcase--flip .rcase__rating { left: 24px; top: 24px; }
-      .rcase__body { padding: 24px 20px 28px; }
-      .result-row { grid-template-columns: 1fr; }
-      .wy { border-radius: 28px; }
-      .wy__portrait { height: 420px; }
-      .wy__tag--a { left: 16px; top: 22px; } .wy__tag--b { right: 12px; }
-      .wy__body { padding: 4px 22px 30px; }
-      .tl li { grid-template-columns: 1fr; gap: 2px; }
-      .wy__result { flex-direction: column; align-items: flex-start; }
-      .bento--r .tile, .bento--r .tile--wide, .bento--r .tile--photo { grid-column: auto; }
-      .faq details p { padding-right: 4px; }
+    @media (max-width: 480px) {
+      body { font-size: 16px; }
+      .hero__btns .pill { flex: 1; }
+      .logos__row img { height: 34px; }
+      .logos__row img.sm { height: 24px; }
+      .get li { padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .logos__row { animation: none; }
+      .logos__view { overflow-x: auto; }
+      html { scroll-behavior: auto; }
+      .bento__cherry { animation: none; }
+      .pill { transition: none; }
     }
   </style>
-  <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 
-  <!-- NAV -->
-  <header class="nav" id="nav">
-    <div class="nav__inner">
-      <a href="/website" class="nav__logo" aria-label="Social Wave home">
-        <img src="/site/media/sw-icon.png" alt="Social Wave">
-      </a>
-      <a href="/plan" class="btn btn--blue btn--sm nav__cta">Plan een gesprek</a>
-    </div>
-  </header>
 
-  <main id="top">
+  <div class="site">
 
-    <!-- HERO: the dream outcome -->
-    <section class="hero">
-      <div class="glow glow--hero" aria-hidden="true"></div>
-      <div class="wrap hero__inner">
-        <span class="eyebrow reveal"><span class="dot"></span>Social Wave voor restaurants</span>
-        <h1 class="hero__title reveal">Volle tafels.<br>Ook op dinsdag.</h1>
-        <p class="hero__sub reveal">Het weekend loopt vanzelf. Maandag tot en met woensdag niet. Wij vullen je rustige avonden met gasten die al eens bij je aten. Jij levert de gastenlijst, wij doen de rest.</p>
-        <div class="hero__ctas reveal">
-          <a href="/plan" class="btn btn--blue">Vul mijn rustige avonden</a>
-          <a href="#cases" class="link-arrow">Bekijk de resultaten</a>
-        </div>
-
-        <div class="stage reveal" aria-hidden="true">
-          <div class="stage__chat" id="chat"></div>
-          <div class="prompt" id="prompt">
-            <span class="prompt__plus">+</span>
-            <span class="prompt__text"><span id="typed"></span><span class="caret"></span></span>
-            <span class="prompt__send" id="send">
-              <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- LOGOS -->
-    <section class="logos">
-      <div class="wrap">
-        <p class="logos__label reveal">25+ restaurants gingen je voor</p>
-        <div class="logos__row logos__row--many reveal">
-          <img src="/site/media/restaurants/logo-labodega-w.png" alt="La Bodega Maastricht" class="logo logo--lg">
-          <img src="/site/media/restaurants/logo-akropolis-w.png" alt="Akropolis Geleen" class="logo logo--sm">
-          <img src="/site/media/restaurants/logo-wieetsjaf-w.png" alt="Dé Wieëtsjaf Kerkrade" class="logo logo--lg">
-          <img src="/site/media/restaurants/logo-brazza-w.png" alt="Brazza Valkenburg" class="logo logo--sm">
-          <img src="/site/media/restaurants/logo-elfuego-w.png" alt="El Fuego Valkenburg" class="logo logo--md">
-          <img src="/site/media/restaurants/logo-larossa-w.png" alt="La Rossa Valkenburg" class="logo logo--sm">
-          <img src="https://deleuf.nl/wp-content/uploads/2023/04/logo-zwart-website-1ster.svg" alt="De Leuf Ubachsberg" class="logo logo--lg" onerror="this.outerHTML='<span class=&quot;logo-text&quot;>DE LEUF<small>UBACHSBERG</small></span>'">
-        </div>
-        <p class="logos__more reveal">En nog 20 andere restaurants in Limburg en daarbuiten.</p>
-      </div>
-    </section>
-
-    <!-- PAIN: the quiet weekdays -->
-    <section class="section" id="rustig">
-      <div class="wrap">
-        <div class="section__head reveal">
-          <span class="kicker">Herkenbaar?</span>
-          <h2>Zaterdag zit je vol.<br><span class="muted">Dinsdag is het stil.</span></h2>
-          <p>De keuken draait, je personeel staat klaar en de huur loopt gewoon door. Alleen de gasten blijven weg.</p>
-        </div>
-
-        <div class="pain">
-          <article class="ptile reveal">
-            <h3>Je week, zoals de meeste restaurants hem kennen.</h3>
-            <p class="ptile__sub">Het weekend vult zichzelf. Op maandag tot en met woensdag laat je omzet liggen.</p>
-            <div class="week__toggle" role="group" aria-label="Weergave">
-              <button type="button" aria-pressed="true" data-week="now">Nu</button>
-              <button type="button" aria-pressed="false" data-week="full">Met Social Wave</button>
-            </div>
-            <div class="week" id="week" aria-hidden="true">
-              <div class="week__day week__day--quiet"><div class="week__bar"><i data-now="22" data-full="48"></i></div><b>ma</b></div>
-              <div class="week__day week__day--quiet"><div class="week__bar"><i data-now="28" data-full="52"></i></div><b>di</b></div>
-              <div class="week__day week__day--quiet"><div class="week__bar"><i data-now="34" data-full="56"></i></div><b>wo</b></div>
-              <div class="week__day"><div class="week__bar"><i data-now="56" data-full="56"></i></div><b>do</b></div>
-              <div class="week__day"><div class="week__bar"><i data-now="86" data-full="86"></i></div><b>vr</b></div>
-              <div class="week__day"><div class="week__bar"><i data-now="96" data-full="96"></i></div><b>za</b></div>
-              <div class="week__day"><div class="week__bar"><i data-now="74" data-full="74"></i></div><b>zo</b></div>
-            </div>
-            <div class="week__legend"><span><i class="lg-quiet"></i>Rustige avonden</span><span><i></i>Loopt vanzelf</span></div>
-            <p class="ptile__note">Illustratie. Elke zaak is anders.</p>
-          </article>
-
-          <article class="ptile reveal" id="calc">
-            <h3>Wat kosten je rustige avonden?</h3>
-            <p class="ptile__sub">Vul je eigen cijfers in.</p>
-            <div class="calc__rows">
-              <div class="calc__row">
-                <label for="c-tables">Lege tafels op een rustige avond <output id="o-tables">8</output></label>
-                <input type="range" id="c-tables" min="2" max="30" step="1" value="8">
-              </div>
-              <div class="calc__row">
-                <label for="c-spend">Gemiddelde besteding per tafel <output id="o-spend">€70</output></label>
-                <input type="range" id="c-spend" min="30" max="200" step="5" value="70">
-              </div>
-              <div class="calc__row">
-                <label for="c-days">Rustige avonden per week <output id="o-days">3</output></label>
-                <input type="range" id="c-days" min="1" max="5" step="1" value="3">
-              </div>
-            </div>
-            <div class="calc__out" aria-live="polite">
-              <small>Omzet die elk jaar leeg blijft</small>
-              <strong id="o-year">€87.360</strong>
-              <p>Ter vergelijking: <b>één mailing bij Akropolis Geleen leverde 14 reserveringen op</b>, zo’n €1.700 omzet.</p>
-            </div>
-          </article>
-        </div>
-
-        <ul class="hurts">
-          <li class="reveal"><b>Je vaste kosten stoppen niet.</b><span>Huur, energie en personeel betaal je ook op een lege maandag.</span></li>
-          <li class="reveal"><b>Een lege tafel haal je nooit meer in.</b><span>Een stoel die dinsdag leeg bleef, kun je zaterdag niet twee keer verkopen.</span></li>
-          <li class="reveal"><b>Korting is geen oplossing.</b><span>Wie alleen voor de deal komt, komt niet terug als de deal weg is.</span></li>
+    <header class="hero">
+      <img class="hero__photo" src="/site/media/restaurants/sfeer/hero.jpg" alt="">
+      <div class="nav">
+        <a href="/website" class="brand" aria-label="Social Wave home"><img src="/site/media/sw-icon.png" alt="">Social Wave</a>
+        <ul>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#wonyip">Won Yip</a></li>
+          <li><a href="#get">What you get</a></li>
+          <li><a href="#faq">Questions</a></li>
         </ul>
+        <a href="/plan" class="pill pill--white">Book a call</a>
       </div>
-    </section>
-
-    <!-- OLD WAY VS NEW WAY -->
-    <section class="section section--tint" id="anders">
-      <div class="glow glow--soft" aria-hidden="true"></div>
-      <div class="wrap">
-        <div class="section__head reveal">
-          <span class="kicker">De oplossing</span>
-          <h2>Je zoekt nieuwe gasten.<br><span class="muted">Je hebt ze al.</span></h2>
-          <p>In je reserveringssysteem staan duizenden mensen die al eens bij je aten. Ze kennen je, ze vonden het lekker en ze wonen in de buurt.</p>
-        </div>
-        <div class="ways">
-          <article class="way reveal">
-            <span class="way__label">De oude manier</span>
-            <h3>Hopen dat er iemand binnenloopt.</h3>
-            <ul>
-              <li>Korting geven via platforms die aan elke tafel meeverdienen.</li>
-              <li>Advertenties naar mensen die je zaak nog nooit zagen.</li>
-              <li>Flyers, een bord op de stoep en wachten.</li>
-            </ul>
-          </article>
-          <article class="way way--new reveal">
-            <span class="way__label">Onze manier</span>
-            <h3>Je eigen gasten een reden geven om terug te komen.</h3>
-            <ul>
-              <li>Een campagne naar je eigen gastenlijst, met een reden om juist doordeweeks te komen.</li>
-              <li>Meer Google-reviews, zodat nieuwe gasten jou kiezen als ze zoeken.</li>
-              <li>Jij keurt goed. Wij schrijven, ontwerpen en versturen.</li>
-            </ul>
-          </article>
+      <div class="hero__body">
+        <div>
+          <span class="tag">For restaurants</span>
+          <h1>Full tables.<br>Even on Tuesdays.</h1>
         </div>
       </div>
-    </section>
-
-    <!-- STATEMENT -->
-    <section class="statement">
-      <div class="wrap">
-        <p class="statement__text" id="statement">Je gastenlijst is het meest onderschatte bezit van je restaurant. Duizenden mensen die al eens bij je aten. Wij zorgen dat ze terugkomen, ook op een dinsdag.</p>
-      </div>
-    </section>
-
-    <!-- STATS -->
-    <section class="section" style="padding-top:0;padding-bottom:40px">
-      <div class="wrap">
-        <div class="stats">
-          <div class="stat reveal"><b data-count="25" data-suffix="+">25+</b><span>restaurants geholpen</span></div>
-          <div class="stat reveal"><b data-count="889" data-prefix="+">+889</b><span>Google-reviews uit 4 reviewcampagnes</span></div>
-          <div class="stat reveal"><b data-count="23">23</b><span>reserveringen uit 2 reserveringscampagnes</span></div>
-          <div class="stat reveal"><b data-count="99" data-suffix="%">99%</b><span>deliverability, ook bij 20.000+ gasten</span></div>
+      <div class="hero__foot">
+        <div class="hero__side">
+          <p>We turn empty chairs into regular guests.</p>
+          <div class="hero__btns">
+            <a href="/plan" class="pill pill--red">Book a call</a>
+            <a href="#results" class="pill pill--white">See results</a>
+          </div>
         </div>
       </div>
-    </section>
+    </header>
 
-    <!-- CASES -->
-    <section class="section" id="cases">
-      <div class="wrap">
-        <div class="section__head reveal">
-          <span class="kicker">Cases</span>
-          <h2>Geen beloftes.<br><span class="muted">Gewoon de cijfers.</span></h2>
-          <p>Drie restaurants uit Limburg. Hun eigen gastenlijst, onze campagnes.</p>
+    <main>
+      <section class="in">
+        <div class="logos">
+          <p>25+ restaurants already work with us.</p>
+          <div class="logos__view"><div class="logos__row">
+            <span><img src="/site/media/restaurants/logo-labodega-w.png" alt="La Bodega Maastricht"></span>
+            <span><img src="/site/media/restaurants/logo-akropolis-w.png" alt="Akropolis Geleen" class="sm"></span>
+            <span><img src="/site/media/restaurants/logo-wieetsjaf-w.png" alt="Dé Wieëtsjaf Kerkrade"></span>
+            <span><img src="/site/media/restaurants/logo-brazza-w.png" alt="Brazza Valkenburg" class="sm"></span>
+            <span><img src="/site/media/restaurants/logo-elfuego-w.png" alt="El Fuego Valkenburg"></span>
+            <span><img src="/site/media/restaurants/logo-larossa-w.png" alt="La Rossa Valkenburg" class="sm"></span>
+            <span class="dup" aria-hidden="true"><img src="/site/media/restaurants/logo-labodega-w.png" alt=""></span>
+            <span class="dup" aria-hidden="true"><img src="/site/media/restaurants/logo-akropolis-w.png" alt="" class="sm"></span>
+            <span class="dup" aria-hidden="true"><img src="/site/media/restaurants/logo-wieetsjaf-w.png" alt=""></span>
+            <span class="dup" aria-hidden="true"><img src="/site/media/restaurants/logo-brazza-w.png" alt="" class="sm"></span>
+            <span class="dup" aria-hidden="true"><img src="/site/media/restaurants/logo-elfuego-w.png" alt=""></span>
+            <span class="dup" aria-hidden="true"><img src="/site/media/restaurants/logo-larossa-w.png" alt="" class="sm"></span>
+          </div></div>
         </div>
+      </section>
 
-        <!-- Akropolis -->
-        <article class="rcase reveal">
-          <div class="rcase__photo">
-            <img src="/site/media/restaurants/akropolis.jpg" alt="Interieur van Akropolis Geleen" loading="lazy">
-            <span class="rcase__rating"><i>★</i>4,4 · 1.580 reviews</span>
+      <section class="in">
+        <div class="say">
+          <div>
+            <span class="tag">What we do</span>
+            <h2>Your weekends fill themselves. <span>We take care of Monday to Wednesday.</span></h2>
           </div>
-          <div class="rcase__body">
-            <div class="case__meta"><img src="/site/media/restaurants/logo-akropolis.png" alt="" class="case__logo case__logo--akro"><span>Akropolis · Geleen</span></div>
-            <h3>14 reserveringen uit één mailing. En 264 reviews erbij.</h3>
-            <div class="result">
-              <div class="result__label">Google-reviews na één campagne</div>
-              <div class="result__nums"><span class="result__from">812</span><span class="result__arrow">→</span><span class="result__to" data-count="1076">1.076</span><span class="result__delta">+264</span></div>
-              <div class="result__bar" data-max="1580"><i class="b-now" data-v="1580"></i><i class="b-after" data-v="1076"></i><i class="b-before" data-v="812"></i></div>
-              <div class="result__foot"><span>Voor en na de campagne</span><span>Nu: 1.580</span></div>
-            </div>
-            <div class="result-row">
-              <div class="result"><div class="result__label">Reserveringscampagne</div><div class="result__nums"><span class="result__to" data-count="14">14</span><span class="result__label">reserveringen</span></div></div>
-              <div class="result"><div class="result__label">Uit één mailing</div><div class="result__nums"><span class="result__to">€1.700</span></div><div class="result__label">omzet, geschat</div></div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Wieetsjaf -->
-        <article class="rcase rcase--flip reveal">
-          <div class="rcase__photo">
-            <img src="/site/media/restaurants/wieetsjaf.jpg" alt="De bar van Dé Wieëtsjaf in Kerkrade" loading="lazy">
-            <span class="rcase__rating"><i>★</i>4,6 · 1.267 reviews</span>
-          </div>
-          <div class="rcase__body">
-            <div class="case__meta"><img src="/site/media/restaurants/logo-wieetsjaf.png" alt="" class="case__logo" style="height:38px"><span>Dé Wieëtsjaf · Kerkrade</span></div>
-            <h3>174 nieuwe reviews uit één campagne.</h3>
-            <div class="result">
-              <div class="result__label">Google-reviews na één campagne</div>
-              <div class="result__nums"><span class="result__from">766</span><span class="result__arrow">→</span><span class="result__to" data-count="940">940</span><span class="result__delta">+174</span></div>
-              <div class="result__bar" data-max="1267"><i class="b-now" data-v="1267"></i><i class="b-after" data-v="940"></i><i class="b-before" data-v="766"></i></div>
-              <div class="result__foot"><span>Voor en na de campagne</span><span>Nu: 1.267</span></div>
-            </div>
-            <div class="result-row">
-              <div class="result"><div class="result__label">Groei in één keer</div><div class="result__nums"><span class="result__to">+23%</span></div></div>
-              <div class="result"><div class="result__label">Score op Google</div><div class="result__nums"><span class="result__to">4,6</span><span class="result__label">van 5</span></div></div>
-            </div>
-          </div>
-        </article>
-
-        <!-- La Bodega -->
-        <article class="rcase reveal">
-          <div class="rcase__photo">
-            <img src="/site/media/restaurants/labodega.jpg" alt="Het terras van La Bodega in Maastricht" loading="lazy">
-            <span class="rcase__rating"><i>★</i>4,5 · 1.898 reviews</span>
-          </div>
-          <div class="rcase__body">
-            <div class="case__meta"><img src="/site/media/logo-labodega.png" alt="" class="case__logo"><span>La Bodega · Maastricht</span></div>
-            <h3>Een sangria-actie die tafels vulde. En 300 reviews erbij.</h3>
-            <div class="result">
-              <div class="result__label">Google-reviews na de campagne</div>
-              <div class="result__nums"><span class="result__from">1.300</span><span class="result__arrow">→</span><span class="result__to" data-count="1600">1.600</span><span class="result__delta">+300</span></div>
-              <div class="result__bar" data-max="1898"><i class="b-now" data-v="1898"></i><i class="b-after" data-v="1600"></i><i class="b-before" data-v="1300"></i></div>
-              <div class="result__foot"><span>Voor en na de campagne</span><span>Nu: 1.898</span></div>
-            </div>
-            <div class="result-row">
-              <div class="result"><div class="result__label">Sangria-campagnes</div><div class="result__nums"><span class="result__to" data-count="9">9</span><span class="result__label">reserveringen</span></div></div>
-              <div class="result"><div class="result__label">Sinds de start</div><div class="result__nums"><span class="result__to">+598</span><span class="result__label">reviews</span></div></div>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- WON YIP -->
-    <section class="section" id="wonyip" style="padding-top:40px">
-      <div class="wrap">
-        <div class="section__head reveal">
-          <span class="kicker">Ook in Amsterdam</span>
-          <h2>De horecakoning<br><span class="muted">van de Dam.</span></h2>
-          <p>Won Yip bouwde in dertig jaar een van de grootste horecabedrijven van Amsterdam. Voor zijn nieuwste zaak werkt hij met ons.</p>
+          <a href="#results" class="dotlink">See the results</a>
         </div>
-        <article class="wy reveal">
-          <div class="wy__portrait">
-            <span class="wy__tag wy__tag--a"><span class="dot"></span>Mr. Damsquare</span>
-            <span class="wy__tag wy__tag--b">Amsterdamse horecakoning</span>
-            <img src="/site/media/restaurants/wonyip.png" alt="Won Yip, horecaondernemer in Amsterdam">
+        <div class="bento">
+          <div class="bento__dark">
+            <small>For restaurants</small>
+            <p>We turn empty chairs into <em>regular guests.</em></p>
+            <a href="/plan" class="pill pill--glass">Book a call</a>
+            <img class="bento__cherry" src="/site/media/restaurants/cherries.jpg" alt="" loading="lazy">
           </div>
-          <div class="wy__body">
-            <span class="wy__name">Won Yip</span>
-            <h3>Van één café in Goes tot de Dam.</h3>
-            <ul class="tl">
-              <li><b>19 jaar</b><span>Koopt zijn eerste café, aan de Grote Markt in Goes.</span></li>
-              <li><b>Een jaar later</b><span>Opent zijn eerste zaak op de Dam in Amsterdam.</span></li>
-              <li><b>Vandaag</b><span>Bijna alle horeca op en rond de Dam is van hem. Zijn bijnaam: Mr. Damsquare.</span></li>
-              <li><b>Ook</b><span>Investeerder in vastgoed en startups, en mede-initiatiefnemer van het Chinees Nieuwjaar in Amsterdam.</span></li>
-            </ul>
-            <div class="wy__result">
-              <p><b>Gastropub aan het Rokin.</b> Zijn nieuwste zaak kreeg een reviewcampagne van ons.</p>
-              <strong><em>60 →</em> 211</strong>
+          <div class="bento__side">
+            <div class="soft">
+              <p>Trusted by 25+ restaurants, from tapas bars to fine dining.</p>
+              <div class="stars" aria-label="4.5 out of 5 on Google"><i>★★★★★</i>4.5 on Google</div>
+              <b class="ghost" aria-hidden="true">25+</b>
             </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- CAMPAGNES -->
-    <section class="section" id="campagnes">
-      <div class="wrap">
-        <div class="section__head reveal">
-          <span class="kicker">Campagnes</span>
-          <h2>Drie campagnes.<br><span class="muted">Eén doel: volle avonden.</span></h2>
-        </div>
-        <div class="bento bento--r">
-          <article class="tile tile--photo reveal">
-            <img src="/site/media/restaurants/leuf-2.jpg" alt="Social Wave op locatie bij De Leuf">
-            <div class="tile__overlay">
-              <h3>We kennen de horeca.</h3>
-              <p>Van tapasbar tot sterrenzaak. Ook op locatie.</p>
-            </div>
-          </article>
-          <article class="tile reveal">
-            <div class="done" aria-hidden="true">
-              <span class="done__ring"></span><span class="done__word">Gereserveerd!</span>
-            </div>
-            <div class="tile__text">
-              <h3>Reserveringscampagne</h3>
-              <p>Een aanbod dat je rustige avonden vult. Een doordeweeks menu, een sangria-avond, een feestdag.</p>
-            </div>
-          </article>
-          <article class="tile reveal">
-            <div class="review" aria-hidden="true">
-              <div class="review__stars">★★★★★</div>
-              <div class="review__line">Gemiddeld +222 per campagne</div>
-            </div>
-            <div class="tile__text">
-              <h3>Reviewcampagne</h3>
-              <p>Wie op een dinsdag een restaurant zoekt, kiest op Google. Je gasten krijgen een reden om een review achter te laten, zoals een winactie van €100 tot €200.</p>
-            </div>
-          </article>
-          <article class="tile tile--wide reveal">
-            <div class="notif" aria-hidden="true">
-              <div class="notif__card notif__card--back"></div>
-              <div class="notif__card">
-                <img src="/site/media/sw-icon.png" alt="">
-                <div><b>Dinsdag nog niets gepland?</b><span>Reserveer je tafel voor deze week.</span></div>
+            <div class="soft soft--row">
+              <img src="/site/media/restaurants/akropolis.jpg" alt="" loading="lazy">
+              <div>
+                <p>14 extra reservations and 264 new reviews in 12 days.</p>
+                <small>Akropolis, Geleen</small>
               </div>
             </div>
-            <div class="tile__text">
-              <h3>Nieuwsbrief</h3>
-              <p>Elke maand een mail die eruitziet als je zaak, zodat je gasten ook doordeweeks aan je denken. 18 tot 20% open rate op lijsten van 5.000 tot 20.000+ gasten.</p>
+          </div>
+        </div>
+        <div class="strip">
+          <img src="/site/media/restaurants/sfeer/s1.jpg" alt="" loading="lazy">
+          <img src="/site/media/restaurants/sfeer/s2.jpg" alt="" loading="lazy">
+          <img src="/site/media/restaurants/sfeer/s3.jpg" alt="" loading="lazy">
+          <img src="/site/media/restaurants/sfeer/s4.jpg" alt="" loading="lazy">
+          <img src="/site/media/restaurants/sfeer/s5.jpg" alt="" loading="lazy">
+        </div>
+      </section>
+
+
+      <section class="dark" id="wonyip">
+        <div class="in wy">
+          <div>
+            <span class="tag">Trusted in Amsterdam</span>
+            <h2>The man behind Dam Square chose us.</h2>
+            <p>Won Yip bought his first café at nineteen. Today, almost every venue on and around Dam Square is his. For his newest place, he works with Social Wave.</p>
+            <div class="wy__num">
+              <b><i>60 to</i> 211</b>
+              <span>Google reviews for his gastropub on Rokin</span>
+            </div>
+          </div>
+          <div class="wy__photo">
+            <img src="/site/media/restaurants/wonyip-studio.jpg" alt="Won Yip, hospitality entrepreneur in Amsterdam" loading="lazy">
+            <span>Won Yip, Amsterdam</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="res" id="results">
+        <div class="res__head">
+          <div>
+            <span class="tag">Results</span>
+            <h2>No promises.<br>Just numbers.</h2>
+          </div>
+          <p>Three restaurants in Limburg, and what it did for them.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <div class="card__photo"><img src="/site/media/restaurants/akropolis.jpg" alt="Interior of Akropolis in Geleen" loading="lazy"><span><i>★</i>4.4 on Google</span></div>
+            <div class="card__body">
+              <h3>Akropolis, Geleen</h3>
+              <b>+264</b>
+              <p>Google reviews in 12 days</p>
+              <ul class="chips"><li>14 extra reservations</li><li>812 to 1,076 reviews</li></ul>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card__photo"><img src="/site/media/restaurants/labodega.jpg" alt="The terrace of La Bodega in Maastricht" loading="lazy"><span><i>★</i>4.5 on Google</span></div>
+            <div class="card__body">
+              <h3>La Bodega, Maastricht</h3>
+              <b>+300</b>
+              <p>Google reviews in 15 days</p>
+              <ul class="chips"><li>Sangria Nights booked</li><li>1,300 to 1,600 reviews</li></ul>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card__photo"><img src="/site/media/restaurants/wieetsjaf.jpg" alt="The bar of Dé Wieëtsjaf in Kerkrade" loading="lazy"><span><i>★</i>4.6 on Google</span></div>
+            <div class="card__body">
+              <h3>Dé Wieëtsjaf, Kerkrade</h3>
+              <b>+174</b>
+              <p>Google reviews in 10 days</p>
+              <ul class="chips"><li>+23% in one go</li><li>766 to 940 reviews</li></ul>
             </div>
           </article>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- AANPAK -->
-    <section class="section section--tint" id="aanpak">
-      <div class="glow glow--soft" aria-hidden="true"></div>
-      <div class="wrap">
-        <div class="section__head reveal">
-          <span class="kicker">Aanpak</span>
-          <h2>Zo werken we.</h2>
-          <p>Jij levert de gastenlijst. Wij doen de rest.</p>
+      <section class="in get" id="get">
+        <div>
+          <span class="tag">What you get</span>
+          <h2>You run the restaurant. <span>We fill the quiet nights.</span></h2>
         </div>
-        <div class="steps">
-          <div class="step reveal">
-            <div class="step__visual">
-              <span class="bub bub--in bub--sm">Hoeveel gasten heb je?</span>
-              <span class="bub bub--out bub--sm">Zo'n 12.000 in ons systeem.</span>
-            </div>
-            <span class="step__num">1</span>
-            <h3>Gastenlijst</h3>
-            <p>We koppelen je bestaande contacten uit je reserveringssysteem.</p>
-          </div>
-          <div class="step reveal">
-            <div class="step__visual">
-              <ul class="checklist">
-                <li><i></i>Dubbel</li>
-                <li><i></i>Ongeldig</li>
-                <li><i></i>Inactief</li>
-              </ul>
-            </div>
-            <span class="step__num">2</span>
-            <h3>Opschonen</h3>
-            <p>Een schone lijst landt in de inbox, niet in de spam.</p>
-          </div>
-          <div class="step reveal">
-            <div class="step__visual">
-              <span class="rec"><span class="rec__dot"></span>Verzonden in batches</span>
-            </div>
-            <span class="step__num">3</span>
-            <h3>Campagne</h3>
-            <p>Wij schrijven, ontwerpen en versturen. Jij keurt goed.</p>
-          </div>
-          <div class="step reveal">
-            <div class="step__visual">
-              <div class="bars"><i style="--h:30%"></i><i style="--h:42%"></i><i style="--h:50%"></i><i style="--h:70%"></i><i style="--h:88%"></i></div>
-            </div>
-            <span class="step__num">4</span>
-            <h3>Resultaat</h3>
-            <p>Je ziet precies wat het oplevert: reserveringen, reviews en kliks.</p>
-          </div>
-        </div>
-      </div>
-    </section>
+        <ul>
+          <li><div><h3>More guests midweek</h3><p>The tables that stay empty on Monday, Tuesday and Wednesday get taken.</p></div></li>
+          <li><div><h3>More Google reviews</h3><p>People pick the place with the most and the best reviews. That becomes you.</p></div></li>
+          <li><div><h3>No extra work</h3><p>We handle everything. You approve, and see exactly what it brings in.</p></div></li>
+        </ul>
+      </section>
 
-    <!-- FAQ: objections -->
-    <section class="section" id="vragen">
-      <div class="wrap">
-        <div class="section__head reveal">
-          <span class="kicker">Vragen</span>
-          <h2>Wat restaurants ons vragen.</h2>
+      <section class="in faq" id="faq">
+        <div>
+          <span class="tag">Questions</span>
+          <h2>What owners ask us.</h2>
         </div>
-        <div class="faq reveal">
+        <div>
           <details>
-            <summary>Ik heb geen tijd voor marketing.</summary>
-            <p>Hoeft ook niet. Jij levert één keer je gastenlijst. Wij schrijven, ontwerpen en versturen de campagne. Jij keurt alleen goed.</p>
+            <summary>How does it work?</summary>
+            <p>We show you on a 15-minute call, with examples from restaurants like yours.</p>
           </details>
           <details>
-            <summary>Worden mijn gasten niet gek van al die mails?</summary>
-            <p>Nee. We mailen alleen mensen die al eens bij je aten, we schonen je lijst eerst op en iedereen kan zich met één klik afmelden. Zo halen we 99% deliverability, ook bij 20.000+ gasten.</p>
+            <summary>I don't have time for marketing.</summary>
+            <p>You don't need any. We handle everything from start to finish. You only approve.</p>
           </details>
           <details>
-            <summary>Werkt dit ook voor mijn zaak?</summary>
-            <p>Van tapasbar tot sterrenzaak, van Kerkrade tot de Dam in Amsterdam. We werkten al voor 25+ restaurants. Heb je een gastenlijst, dan kunnen we ermee aan de slag.</p>
+            <summary>Will it work for my restaurant?</summary>
+            <p>From tapas bars to fine dining, from Kerkrade to Dam Square. It has worked for 25+ restaurants so far.</p>
           </details>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- CONTACT -->
-    <section class="section contact" id="contact">
-      <div class="glow glow--hero glow--contact" aria-hidden="true"></div>
-      <div class="wrap">
-        <div class="contact__cta reveal" style="display:flex;flex-direction:column;align-items:center">
-          <a href="/plan" class="btn btn--blue">Plan een gesprek</a>
-          <p class="contact__note">15 minuten. Vrijblijvend.</p>
-        </div>
-      </div>
-    </section>
-  </main>
+      <section class="end" id="contact">
+        <img src="/site/media/restaurants/sfeer/hero.jpg" alt="" loading="lazy">
+        <h2>Tuesday, fully booked.</h2>
+        <p>15 minutes. No strings attached.</p>
+        <a href="/plan" class="pill pill--red">Book a call</a>
+      </section>
+    </main>
 
-  <footer class="footer">
-    <div class="wrap footer__inner">
-      <img src="/site/media/sw-icon.png" alt="Social Wave" class="footer__logo">
-      <nav class="footer__links">
-        <a href="#cases">Cases</a><a href="#aanpak">Aanpak</a><a href="#vragen">Vragen</a><a href="/website">Social Wave</a><a href="/privacy">Privacy</a>
+    <footer class="in foot">
+      <img src="/site/media/sw-icon.png" alt="Social Wave">
+      <nav>
+        <a href="#results">Results</a><a href="#faq">Questions</a><a href="/website">Social Wave</a><a href="/privacy">Privacy</a>
       </nav>
-      <p class="footer__legal">© 2026 Social Wave Agency · Limburg · KVK 97985260</p>
-    </div>
-  </footer>
+      <p>© 2026 Social Wave Agency, Limburg. KVK 97985260</p>
+    </footer>
+  </div>
 
-  <script>
-  (function () {
-    'use strict';
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var nl = function (n) { return Math.round(n).toLocaleString('nl-NL'); };
-
-    /* Count-up + bars */
-    function count(el) {
-      var to = parseFloat(el.dataset.count), pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
-      if (reduce) { el.textContent = pre + nl(to) + suf; return; }
-      var t0 = null, d = 1300;
-      function f(t) { if (!t0) t0 = t; var p = Math.min((t - t0) / d, 1), e = 1 - Math.pow(1 - p, 3); el.textContent = pre + nl(to * e) + suf; if (p < 1) requestAnimationFrame(f); }
-      requestAnimationFrame(f);
-    }
-    function bars(b) { var m = parseFloat(b.dataset.max); b.querySelectorAll('i').forEach(function (i) { i.style.width = (parseFloat(i.dataset.v) / m * 100) + '%'; }); }
-
-    /* The week: quiet days now vs. with campaigns */
-    var week = document.getElementById('week');
-    var weekBtns = document.querySelectorAll('[data-week]');
-    var weekTouched = false;
-    function setWeek(mode) {
-      week.classList.toggle('is-full', mode === 'full');
-      week.querySelectorAll('.week__bar i').forEach(function (i) { i.style.height = i.dataset[mode] + '%'; });
-      weekBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.week === mode)); });
-    }
-    weekBtns.forEach(function (b) { b.addEventListener('click', function () { weekTouched = true; setWeek(b.dataset.week); }); });
-    function weekIn() {
-      setWeek('now');
-      if (!reduce) setTimeout(function () { if (!weekTouched) setWeek('full'); }, 2200);
-    }
-
-    /* Reveal */
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var t = e.target; t.classList.add('in');
-        t.querySelectorAll('[data-count]').forEach(count);
-        t.querySelectorAll('.result__bar').forEach(bars);
-        if (t.contains(week)) weekIn();
-        io.unobserve(t);
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    document.querySelectorAll('.reveal').forEach(function (el, i) {
-      el.style.transitionDelay = (el.closest('.hero') ? i * 0.08 : 0) + 's';
-      io.observe(el);
-    });
-    document.querySelectorAll('.stats .stat, .steps .step, .bento .tile, .hurts li').forEach(function (el, i) { el.style.transitionDelay = ((i % 4) * 0.08) + 's'; });
-
-    /* Calculator: what the quiet evenings cost */
-    var cT = document.getElementById('c-tables'), cS = document.getElementById('c-spend'), cD = document.getElementById('c-days');
-    function calc() {
-      var t = +cT.value, s = +cS.value, d = +cD.value;
-      document.getElementById('o-tables').textContent = t;
-      document.getElementById('o-spend').textContent = '€' + s;
-      document.getElementById('o-days').textContent = d;
-      document.getElementById('o-year').textContent = '€' + nl(t * s * d * 52);
-    }
-    [cT, cS, cD].forEach(function (r) { r.addEventListener('input', calc); });
-    calc();
-
-    /* Hero chat */
-    var script = [
-      { q: 'Maandag tot woensdag is het hier stil', a: 'Akropolis Geleen: één mailing naar eigen gasten, 14 reserveringen, zo’n €1.700 omzet.' },
-      { q: 'Nieuwe gasten kiezen een zaak met meer reviews', a: 'Dé Wieëtsjaf in Kerkrade: +174 reviews uit één campagne.' },
-      { q: 'Ik heb geen tijd voor marketing', a: 'Hoeft ook niet. Jij levert de gastenlijst, wij doen de rest.' },
-      { q: 'Ik wil geen korting weggeven', a: 'La Bodega: een sangria-campagne en 9 reserveringen erbij.' },
-      { q: 'Werken jullie ook buiten Limburg?', a: 'Zeker. Ook Won Yip, de horecakoning van de Dam, koos voor ons.' }
-    ];
-    var typed = document.getElementById('typed'), prompt = document.getElementById('prompt'), chat = document.getElementById('chat');
-    var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-    function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
-    function from(label) { return '<span class="msg__from"><img src="/site/media/sw-icon.png" alt="">' + label + '</span>'; }
-    async function typeText(t) { typed.textContent = ''; for (var i = 0; i < t.length; i++) { typed.textContent += t[i]; await wait(28 + Math.random() * 38); } }
-    async function loop() {
-      if (reduce) {
-        var o = el('<div class="msg msg--out"><span class="bub bub--out"></span></div>'); o.firstChild.textContent = script[0].q; chat.appendChild(o);
-        var r = el('<div class="msg msg--in">' + from('Social Wave') + '<span class="bub bub--in"></span></div>'); r.lastChild.textContent = script[0].a; chat.appendChild(r);
-        return;
-      }
-      var step = 0;
-      await wait(900);
-      while (true) {
-        var s = script[step % script.length];
-        await typeText(s.q);
-        prompt.classList.add('ready'); await wait(520);
-        prompt.classList.add('sending'); await wait(160);
-        prompt.classList.remove('sending', 'ready'); typed.textContent = '';
-        var out = el('<div class="msg msg--out"><span class="bub bub--out"></span></div>'); out.firstChild.textContent = s.q; chat.appendChild(out);
-        await wait(450);
-        var typing = el('<div class="msg msg--in">' + from('Social Wave zoekt een case…') + '<span class="bub bub--in typing"><i></i><i></i><i></i></span></div>');
-        chat.appendChild(typing); await wait(1400);
-        var reply = el('<div class="msg msg--in">' + from('Social Wave') + '<span class="bub bub--in"></span></div>');
-        reply.lastChild.textContent = s.a; reply.lastChild.appendChild(el('<span class="check">✓</span>'));
-        chat.replaceChild(reply, typing); await wait(3400);
-        [out, reply].forEach(function (m) { m.classList.add('leaving'); }); await wait(460);
-        chat.innerHTML = ''; step++; await wait(250);
-      }
-    }
-    loop();
-
-    /* Statement word fill */
-    var st = document.getElementById('statement');
-    if (st) {
-      var words = st.textContent.trim().split(/\s+/);
-      st.innerHTML = words.map(function (w) { return '<span class="w">' + w + '</span>'; }).join(' ');
-      var spans = st.querySelectorAll('.w');
-      var onScroll = function () {
-        var r = st.getBoundingClientRect(), vh = window.innerHeight;
-        var p = Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
-        var n = Math.round(p * spans.length);
-        spans.forEach(function (s, i) { s.classList.toggle('on', i < n); });
-      };
-      if (reduce) spans.forEach(function (s) { s.classList.add('on'); });
-      else { window.addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
-    }
-  })();
-  </script>
 </body>
 </html>
