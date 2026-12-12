@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Social Wave for restaurants — Full tables, even on Tuesdays</title>
-<meta name="description" content="Weekends fill themselves. Social Wave takes care of Monday to Wednesday. Trusted by 25+ restaurants, from Limburg to Dam Square in Amsterdam.">
+<title>Social Wave voor restaurants — Volle tafels, ook op dinsdag</title>
+<meta name="description" content="Je weekenden lopen vanzelf vol. Social Wave regelt maandag tot en met woensdag. 25+ restaurants werken al met ons, van Limburg tot de Dam in Amsterdam.">
 <meta name="theme-color" content="#F9E6DE">
-<meta property="og:title" content="Full tables. Even on Tuesdays.">
-<meta property="og:description" content="We turn empty chairs into regular guests. Trusted by 25+ restaurants.">
+<meta property="og:title" content="Volle tafels. Ook op dinsdag.">
+<meta property="og:description" content="Wij maken van lege stoelen vaste gasten. 25+ restaurants werken al met ons.">
+<meta property="og:locale" content="nl_NL">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.socialwave-agency.nl/restaurants">
 <meta property="og:image" content="https://www.socialwave-agency.nl/site/restaurants-poster/og.jpg">
@@ -34,6 +35,7 @@ img{display:block;max-width:100%}
 h1,h2,h3,p,ul,figure{margin:0}
 ul{padding:0;list-style:none}
 a{color:inherit}
+button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ring,var(--stem));outline-offset:3px;border-radius:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gut)}
@@ -45,7 +47,7 @@ a{color:inherit}
 
 /* the shout: giant rows, each justified to the same measure by the font's width axis */
 .fit{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%;font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:var(--lh-shout);color:var(--shout);letter-spacing:-.012em}
-.fit .row{display:block;width:max-content;max-width:none;white-space:nowrap;font-variation-settings:"wght" 900,"wdth" 80;font-size:clamp(40px,11vw,150px)}
+.fit .row{display:block;width:max-content;max-width:none;white-space:nowrap;font-variation-settings:"wght" 900,"wdth" 80;font-size:clamp(34px,9vw,150px)}
 .lead{font-size:clamp(20px,2.1vw,28px);line-height:1.28;font-weight:500;letter-spacing:-.01em;text-wrap:balance}
 
 /* buttons */
@@ -59,20 +61,29 @@ a{color:inherit}
 .link{font-weight:700;text-underline-offset:5px;text-decoration-thickness:2px}
 .link:hover{text-decoration-color:var(--lacquer)}
 
-/* nav */
-.nav{position:fixed;z-index:50;inset:0 0 auto 0;display:flex;align-items:center;gap:28px;padding:16px var(--gut);color:var(--ink);pointer-events:none;transition:color .25s ease}
+/* nav: floats over the poster, becomes a bar once you scroll */
+.nav{position:fixed;z-index:50;inset:0 0 auto 0;display:flex;align-items:center;gap:clamp(12px,2vw,28px);padding:16px var(--gut);color:var(--ink);pointer-events:none;transition:color .25s ease;--bar:rgba(249,230,222,.84);--bar-line:rgba(0,0,0,.08)}
+.nav::before{content:"";position:absolute;z-index:-1;inset:8px max(8px,calc(var(--gut) - 16px));border-radius:999px;background:var(--bar);box-shadow:0 0 0 1px var(--bar-line),0 10px 34px rgba(0,0,0,.14);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);opacity:0;transform:translateY(-10px);transition:opacity .28s ease,transform .28s ease,background-color .25s ease}
+.nav.is-bar::before{opacity:1;transform:none}
 .nav > *{pointer-events:auto}
 .nav__brand{display:inline-flex;align-items:center;gap:12px;margin-right:auto;font-weight:800;font-size:18px;letter-spacing:-.02em;text-decoration:none}
 .nav__brand img{width:44px;height:44px;border-radius:50%}
+.nav__brand span{display:none}
 .nav__links{display:none;gap:30px;font-weight:600;font-size:16px}
 .nav__links a{text-decoration:none}
 .nav__links a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
 .nav .btn{min-height:44px;padding:0 20px;font-size:15px}
-.nav[data-on="cherry"],.nav[data-on="ink"]{color:var(--milk)}
+.lang{display:inline-flex;align-items:center;gap:2px;font-weight:700;font-size:14px}
+.lang button{padding:8px 7px;border:0;background:none;cursor:pointer;opacity:.5;letter-spacing:.02em}
+.lang button[aria-pressed="true"]{opacity:1;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.lang button:hover{opacity:1}
+.nav[data-on="cherry"]{color:var(--milk);--bar:rgba(132,8,22,.84);--bar-line:rgba(249,230,222,.16)}
+.nav[data-on="ink"]{color:var(--milk);--bar:rgba(24,24,24,.84);--bar-line:rgba(249,230,222,.16)}
 .nav[data-on="cherry"] .btn,.nav[data-on="ink"] .btn{background:var(--milk);color:var(--ink)}
 .nav[data-on="cherry"] .btn:hover,.nav[data-on="ink"] .btn:hover{background:var(--white)}
-.nav[data-on="ink"] .nav__brand img{box-shadow:0 0 0 1.5px rgba(249,230,222,.55)}
-@media (min-width:820px){.nav__links{display:flex}}
+.nav[data-on="ink"] .nav__brand img,.nav[data-on="cherry"] .nav__brand img{box-shadow:0 0 0 1.5px rgba(249,230,222,.55)}
+@media (min-width:480px){.nav__brand span{display:inline}}
+@media (min-width:940px){.nav__links{display:flex}}
 
 /* ---------- hero: the poster ---------- */
 .hero{position:relative;height:100svh;min-height:540px;overflow-x:clip}
@@ -131,7 +142,7 @@ a{color:inherit}
 .case__ph{position:relative;aspect-ratio:3/2;overflow:hidden;background:#161616}
 .case__ph img{width:100%;height:100%;object-fit:cover}
 .case__ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 48%,rgba(0,0,0,.9) 100%)}
-.case__days{position:relative;z-index:1;margin-top:-.5em;margin-left:-.03em;font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 70;font-size:clamp(88px,27vw,150px);line-height:.8;letter-spacing:-.015em;text-transform:uppercase;white-space:nowrap;color:var(--milk);font-variant-numeric:lining-nums}
+.case__days{position:relative;z-index:1;margin-top:-.5em;margin-left:-.03em;font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 66;font-size:clamp(84px,25vw,150px);line-height:.8;letter-spacing:-.015em;text-transform:uppercase;white-space:nowrap;color:var(--milk);font-variant-numeric:lining-nums}
 .case__name{margin-top:18px;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .case__facts{margin-top:16px;border-top:1px solid var(--rule)}
 .case__facts li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:13px 0 12px;border-bottom:1px solid var(--rule)}
@@ -146,11 +157,12 @@ a{color:inherit}
 .voice blockquote p{font-size:clamp(26px,2.7vw,40px);font-weight:700;line-height:1.1;letter-spacing:-.024em;text-wrap:balance}
 .voice figcaption{margin-top:22px;font-size:17px}
 .voice figcaption small{display:block;margin-top:4px;font-size:14px;color:var(--soft)}
+html[lang="nl"] .voice figcaption small{display:none}
 @media (min-width:860px){
   .results__head{grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:48px}
   .cases{grid-template-columns:repeat(3,minmax(0,1fr))}
   .case__ph{aspect-ratio:4/5}
-  .case__days{font-size:clamp(70px,8.5vw,128px)}
+  .case__days{font-size:clamp(64px,7.9vw,122px)}
   .voice{grid-template-columns:minmax(0,62fr) minmax(0,38fr)}
 }
 
@@ -174,7 +186,7 @@ a{color:inherit}
 .split h2{font-family:var(--display);font-weight:800;font-variation-settings:"wght" 800,"wdth" 96;font-size:clamp(34px,4.5vw,62px);line-height:1;letter-spacing:-.028em;text-wrap:balance;max-width:12em}
 .menu > li{padding:26px 0 28px;border-top:1px solid var(--rule)}
 .menu > li:last-child{border-bottom:1px solid var(--rule)}
-.menu h3{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 74;font-size:clamp(34px,4.2vw,54px);line-height:.92;text-transform:uppercase;letter-spacing:-.008em;color:var(--cherry)}
+.menu h3{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 74;font-size:clamp(32px,4.2vw,54px);line-height:.92;text-transform:uppercase;letter-spacing:-.008em;color:var(--cherry)}
 .menu p{margin-top:10px;font-size:19px;max-width:30em}
 .get{padding-bottom:0}
 @media (min-width:900px){.split{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(48px,7vw,120px)}}
@@ -215,19 +227,23 @@ a{color:inherit}
 </head>
 <body>
 
-<nav class="nav" id="nav" data-on="milk" aria-label="Main">
-  <a class="nav__brand" href="#top"><img src="/site/restaurants-poster/img/sw-icon.png" width="44" height="44" alt=""><span>Social Wave</span></a>
+<nav class="nav" id="nav" data-on="milk" aria-label="Hoofdmenu">
+  <a class="nav__brand" href="#top"><img src="/site/restaurants-poster/img/sw-icon.png" width="44" height="44" alt="Social Wave"><span>Social Wave</span></a>
   <div class="nav__links">
-    <a href="#results">Results</a>
-    <a href="#get">What you get</a>
-    <a href="#faq">Questions</a>
+    <a href="#results" data-en="Results">Resultaten</a>
+    <a href="#get" data-en="What you get">Wat je krijgt</a>
+    <a href="#faq" data-en="Questions">Vragen</a>
   </div>
-  <a class="btn btn--ink" href="/plan" data-plan>Book a call</a>
+  <div class="lang" role="group" aria-label="Taal / Language">
+    <button type="button" data-setlang="nl" aria-pressed="true" aria-label="Nederlands">NL</button>
+    <button type="button" data-setlang="en" aria-pressed="false" aria-label="English">EN</button>
+  </div>
+  <a class="btn btn--ink" href="/plan" data-plan data-en="Book a call">Plan een call</a>
 </nav>
 
 <header class="hero g-milk" id="top" data-ground="milk">
   <div class="hero__pin" id="pin">
-    <div class="poster fit" id="poster" aria-hidden="true">
+    <div class="poster fit" id="poster" aria-hidden="true" lang="en">
       <span class="row" data-t="MON">MON</span>
       <span class="row" data-t="TUE">TUE</span>
       <span class="row" data-t="WED">WED</span>
@@ -235,14 +251,14 @@ a{color:inherit}
     </div>
     <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('poster').classList.add('is-empty')</script>
     <div class="hero__copy" id="copy">
-      <div class="hero__lede"><h1>Full tables.<br>Even on Tuesdays.</h1></div>
+      <div class="hero__lede"><h1 data-en="Full tables.&lt;br&gt;Even on Tuesdays.">Volle tafels.<br>Ook op dinsdag.</h1></div>
       <div class="hero__act">
-        <p>We turn empty chairs into regular guests.</p>
+        <p data-en="We turn empty chairs into regular guests.">Wij maken van lege stoelen vaste gasten.</p>
         <div class="hero__btns">
-          <a class="btn btn--ink" href="/plan" data-plan>Book a call</a>
-          <a class="link" href="#results">See results</a>
+          <a class="btn btn--ink" href="/plan" data-plan data-en="Book a call">Plan een call</a>
+          <a class="link" href="#results" data-en="See results">Bekijk resultaten</a>
         </div>
-        <p class="hero__fine">15 minutes. No strings attached.</p>
+        <p class="hero__fine" data-en="15 minutes. No strings attached.">15 minuten. Vrijblijvend.</p>
       </div>
     </div>
     <canvas class="hero__gl" id="gl" aria-hidden="true"></canvas>
@@ -253,13 +269,13 @@ a{color:inherit}
 <main>
 <section class="s midweek g-cherry" id="midweek" data-ground="cherry">
   <div class="wrap">
-    <h2 class="fit" data-fit data-base="74">
-      <span class="row">Your weekends</span>
-      <span class="row">fill themselves.</span>
+    <h2 class="fit" data-fit data-base="74" data-rows-nl="Je weekenden|lopen vanzelf vol." data-rows-en="Your weekends|fill themselves.">
+      <span class="row">Je weekenden</span>
+      <span class="row">lopen vanzelf vol.</span>
     </h2>
-    <p class="lead">We take care of Monday to Wednesday.</p>
+    <p class="lead" data-en="We take care of Monday to Wednesday.">Wij regelen maandag tot en met woensdag.</p>
     <div class="trust">
-      <p>25+ restaurants already work with us, from tapas bars to fine dining.</p>
+      <p data-en="25+ restaurants already work with us, from tapas bars to fine dining.">25+ restaurants werken al met ons, van tapasbar tot fine dining.</p>
       <ul class="logos">
         <li><img src="/site/restaurants-poster/img/logo-labodega.png" width="287" height="240" alt="La Bodega, Maastricht" loading="lazy"></li>
         <li><img src="/site/restaurants-poster/img/logo-akropolis.png" width="329" height="124" alt="Akropolis, Geleen" loading="lazy"></li>
@@ -276,51 +292,51 @@ a{color:inherit}
 <section class="s g-ink" id="results" data-ground="ink">
   <div class="wrap">
     <div class="results__head">
-      <h2 class="fit" data-fit data-base="88">
-        <span class="row">No promises.</span>
-        <span class="row">Just numbers.</span>
+      <h2 class="fit" data-fit data-base="88" data-rows-nl="Geen beloftes.|Gewoon cijfers." data-rows-en="No promises.|Just numbers.">
+        <span class="row">Geen beloftes.</span>
+        <span class="row">Gewoon cijfers.</span>
       </h2>
-      <p class="lead">Three restaurants in Limburg, and what ten to fifteen days did for them.</p>
+      <p class="lead" data-en="Three restaurants in Limburg, and what ten to fifteen days did for them.">Drie restaurants in Limburg, en wat tien tot vijftien dagen voor ze deden.</p>
     </div>
     <ul class="cases">
       <li class="case">
-        <figure class="case__ph"><img src="/site/restaurants-poster/img/akropolis.webp" width="1280" height="871" alt="Interior of Akropolis in Geleen" loading="lazy"></figure>
-        <p class="case__days">12 days</p>
+        <figure class="case__ph"><img src="/site/restaurants-poster/img/akropolis.webp" width="1280" height="871" alt="Het interieur van Akropolis in Geleen" data-en-alt="Interior of Akropolis in Geleen" loading="lazy"></figure>
+        <p class="case__days" data-en="12 days">12 dagen</p>
         <h3 class="case__name">Akropolis, Geleen</h3>
         <ul class="case__facts">
-          <li><b>14</b><span>extra reservations</span></li>
-          <li><b>± €1,700</b><span>extra revenue, estimated</span></li>
-          <li><b>+264</b><span>Google reviews, from 812 to 1,076</span></li>
+          <li><b>14</b><span data-en="extra reservations">extra reserveringen</span></li>
+          <li><b data-en="± €1,700">± €1.700</b><span data-en="extra revenue, estimated">extra omzet, geschat</span></li>
+          <li><b>+264</b><span data-en="Google reviews, from 812 to 1,076">Google-reviews, van 812 naar 1.076</span></li>
         </ul>
       </li>
       <li class="case">
-        <figure class="case__ph"><img src="/site/restaurants-poster/img/labodega.webp" width="1280" height="721" alt="The terrace of La Bodega in Maastricht" loading="lazy"></figure>
-        <p class="case__days">15 days</p>
+        <figure class="case__ph"><img src="/site/restaurants-poster/img/labodega.webp" width="1280" height="721" alt="Het terras van La Bodega in Maastricht" data-en-alt="The terrace of La Bodega in Maastricht" loading="lazy"></figure>
+        <p class="case__days" data-en="15 days">15 dagen</p>
         <h3 class="case__name">La Bodega, Maastricht</h3>
         <ul class="case__facts">
-          <li><b>9</b><span>reservations for Sangria Nights</span></li>
-          <li><b>+300</b><span>Google reviews, from 1,300 to 1,600</span></li>
-          <li><b>+598</b><span>Google reviews since we started</span></li>
+          <li><b>9</b><span data-en="reservations for Sangria Nights">reserveringen voor Sangria Nights</span></li>
+          <li><b>+300</b><span data-en="Google reviews, from 1,300 to 1,600">Google-reviews, van 1.300 naar 1.600</span></li>
+          <li><b>+598</b><span data-en="Google reviews since we started">Google-reviews sinds de start</span></li>
         </ul>
       </li>
       <li class="case">
-        <figure class="case__ph"><img src="/site/restaurants-poster/img/wieetsjaf.webp" width="1280" height="854" alt="The bar of Dé Wieëtsjaf in Kerkrade" loading="lazy"></figure>
-        <p class="case__days">10 days</p>
+        <figure class="case__ph"><img src="/site/restaurants-poster/img/wieetsjaf.webp" width="1280" height="854" alt="De bar van Dé Wieëtsjaf in Kerkrade" data-en-alt="The bar of Dé Wieëtsjaf in Kerkrade" loading="lazy"></figure>
+        <p class="case__days" data-en="10 days">10 dagen</p>
         <h3 class="case__name">Dé Wieëtsjaf, Kerkrade</h3>
         <ul class="case__facts">
-          <li><b>+174</b><span>Google reviews, from 766 to 940</span></li>
-          <li><b>+23%</b><span>more reviews in one go</span></li>
-          <li><b>4.6</b><span>stars on Google</span></li>
+          <li><b>+174</b><span data-en="Google reviews, from 766 to 940">Google-reviews, van 766 naar 940</span></li>
+          <li><b>+23%</b><span data-en="more reviews in one go">meer reviews in één keer</span></li>
+          <li><b data-en="4.6">4,6</b><span data-en="stars on Google">sterren op Google</span></li>
         </ul>
       </li>
     </ul>
     <div class="voice" id="michalis">
       <div class="voice__player">
         <video id="iv" preload="none" playsinline poster="/site/restaurants-poster/img/interview-akropolis-thumb.jpg" src="/site/restaurants-poster/video/interview-akropolis.mp4"></video>
-        <button class="voice__play" type="button" id="ivplay"><span class="sr">Play the interview with Michalis of Akropolis, 8 minutes</span></button>
+        <button class="voice__play" type="button" id="ivplay"><span class="sr" data-en="Play the interview with Michalis of Akropolis, 8 minutes">Speel het interview met Michalis van Akropolis af, 8 minuten</span></button>
       </div>
       <figure>
-        <blockquote><p>“I can recommend Social Wave to every business owner. It's just really good. You can only get better from it, not worse.”</p></blockquote>
+        <blockquote><p data-en="“I can recommend Social Wave to every business owner. It's just really good. You can only get better from it, not worse.”">“Ik kan het iedere ondernemer aanbevelen, want het is gewoon echt top. Je kan er alleen maar beter van worden.”</p></blockquote>
         <figcaption><strong>Michalis Tsiplakis</strong>, Akropolis Geleen<small>Translated from the Dutch interview.</small></figcaption>
       </figure>
     </div>
@@ -330,55 +346,54 @@ a{color:inherit}
 <section class="s g-milk" id="wonyip" data-ground="milk">
   <div class="wrap wy">
     <div class="wy__body">
-      <h2 class="fit" data-fit data-base="66">
-        <span class="row">The man behind</span>
-        <span class="row">Dam Square</span>
-        <span class="row">chose us.</span>
+      <h2 class="fit" data-fit data-base="66" data-rows-nl="De man achter de Dam|koos voor ons." data-rows-en="The man behind|Dam Square|chose us.">
+        <span class="row">De man achter de Dam</span>
+        <span class="row">koos voor ons.</span>
       </h2>
-      <p class="lead">Won Yip bought his first café at nineteen. Today, almost every venue on and around Dam Square is his. For his newest place, he works with Social Wave.</p>
+      <p class="lead" data-en="Won Yip bought his first café at nineteen. Today, almost every venue on and around Dam Square is his. For his newest place, he works with Social Wave.">Won Yip kocht zijn eerste café op zijn negentiende. Vandaag is bijna elke zaak op en rond de Dam van hem. Voor zijn nieuwste zaak werkt hij met Social Wave.</p>
       <div>
-        <p class="wy__stat"><span class="from">60</span><span class="to-word">to</span><span>211</span></p>
-        <p class="wy__cap">Google reviews for his gastropub on Rokin, Amsterdam.</p>
+        <p class="wy__stat"><span class="from">60</span><span class="to-word" data-en="to">naar</span><span>211</span></p>
+        <p class="wy__cap" data-en="Google reviews for his gastropub on Rokin, Amsterdam.">Google-reviews voor zijn gastropub aan het Rokin, Amsterdam.</p>
       </div>
     </div>
-    <figure class="wy__ph"><img src="/site/restaurants-poster/img/wonyip.webp" width="1200" height="800" alt="Won Yip in one of his restaurants" loading="lazy"></figure>
+    <figure class="wy__ph"><img src="/site/restaurants-poster/img/wonyip.webp" width="1200" height="800" alt="Won Yip in een van zijn zaken" data-en-alt="Won Yip in one of his restaurants" loading="lazy"></figure>
   </div>
 </section>
 
 <section class="s get g-milk" id="get" data-ground="milk">
   <div class="wrap split">
-    <h2>You run the restaurant. We fill the quiet nights.</h2>
+    <h2 data-en="You run the restaurant. We fill the quiet nights.">Jij runt het restaurant. Wij vullen de rustige avonden.</h2>
     <ul class="menu">
-      <li><h3>More guests midweek</h3><p>The tables that stay empty on Monday, Tuesday and Wednesday get taken.</p></li>
-      <li><h3>More Google reviews</h3><p>People pick the place with the most and the best reviews. That becomes you.</p></li>
-      <li><h3>No extra work</h3><p>We handle everything. You approve, and see exactly what it brings in.</p></li>
+      <li><h3 data-en="More guests midweek">Meer gasten doordeweeks</h3><p data-en="The tables that stay empty on Monday, Tuesday and Wednesday get taken.">De tafels die op maandag, dinsdag en woensdag leeg blijven, raken bezet.</p></li>
+      <li><h3 data-en="More Google reviews">Meer Google-reviews</h3><p data-en="People pick the place with the most and the best reviews. That becomes you.">Mensen kiezen de zaak met de meeste en de beste reviews. Dat word jij.</p></li>
+      <li><h3 data-en="No extra work">Geen extra werk</h3><p data-en="We handle everything. You approve, and see exactly what it brings in.">Wij regelen alles. Jij keurt goed en ziet precies wat het oplevert.</p></li>
     </ul>
   </div>
 </section>
 
 <section class="s g-milk" id="faq" data-ground="milk">
   <div class="wrap split">
-    <h2>What owners ask us.</h2>
+    <h2 data-en="What owners ask us.">Wat eigenaren ons vragen.</h2>
     <div class="faq">
-      <details open><summary>How does it work?</summary><p>We show you on a 15-minute call, with examples from restaurants like yours.</p></details>
-      <details><summary>I don't have time for marketing.</summary><p>You don't need any. We handle everything from start to finish. You only approve.</p></details>
-      <details><summary>Will it work for my restaurant?</summary><p>From tapas bars to fine dining, from Kerkrade to Dam Square. It has worked for 25+ restaurants so far.</p></details>
+      <details open><summary data-en="How does it work?">Hoe werkt het?</summary><p data-en="We show you on a 15-minute call, with examples from restaurants like yours.">Dat laten we je zien in een gesprek van 15 minuten, met voorbeelden van restaurants zoals het jouwe.</p></details>
+      <details><summary data-en="I don't have time for marketing.">Ik heb geen tijd voor marketing.</summary><p data-en="You don't need any. We handle everything from start to finish. You only approve.">Hoeft ook niet. Wij regelen alles van begin tot eind. Jij keurt alleen goed.</p></details>
+      <details><summary data-en="Will it work for my restaurant?">Werkt het voor mijn restaurant?</summary><p data-en="From tapas bars to fine dining, from Kerkrade to Dam Square. It has worked for 25+ restaurants so far.">Van tapasbar tot fine dining, van Kerkrade tot de Dam. Het werkte tot nu toe voor 25+ restaurants.</p></details>
     </div>
   </div>
 </section>
 
 <section class="close g-cherry" id="book" data-ground="cherry">
   <div class="wrap">
-    <h2 class="sr">Tuesday, fully booked.</h2>
-    <div class="close__poster fit" id="poster2" aria-hidden="true">
+    <h2 class="sr" data-en="Tuesday, fully booked.">Dinsdag, volgeboekt.</h2>
+    <div class="close__poster fit" id="poster2" aria-hidden="true" lang="en">
       <span class="row">Tuesday,</span>
       <span class="row">fully</span>
       <span class="row">booked.</span>
       <img class="close__still" id="still2" src="/site/restaurants-poster/img/still-cherries.webp" width="1000" height="1100" alt="" loading="lazy">
     </div>
     <div class="close__copy">
-      <p>15 minutes. No strings attached.</p>
-      <a class="btn btn--milk btn--big" href="/plan" data-plan>Book a call</a>
+      <p data-en="15 minutes. No strings attached.">15 minuten. Vrijblijvend.</p>
+      <a class="btn btn--milk btn--big" href="/plan" data-plan data-en="Book a call">Plan een call</a>
     </div>
   </div>
   <div class="close__gl" id="gl2" aria-hidden="true"></div>
@@ -389,8 +404,8 @@ a{color:inherit}
   <div class="wrap foot__in">
     <a class="foot__brand" href="#top"><img src="/site/restaurants-poster/img/sw-icon.png" width="40" height="40" alt=""><span>Social Wave</span></a>
     <nav aria-label="Footer">
-      <a href="#results">Results</a>
-      <a href="#faq">Questions</a>
+      <a href="#results" data-en="Results">Resultaten</a>
+      <a href="#faq" data-en="Questions">Vragen</a>
       <a href="https://www.instagram.com/socialwave.nl/">Instagram</a>
       <a href="/website">Social Wave</a>
       <a href="/privacy">Privacy</a>
@@ -410,7 +425,31 @@ a{color:inherit}
   const poster2 = $('#poster2'), still2 = $('#still2'), closeEl = $('#book');
   const LH = parseFloat(getComputedStyle(root).getPropertyValue('--lh-shout')) || 0.76;
   root.classList.add('js');
-  if (!RM) root.classList.add('dive');
+  // the dive into the cherry is a desktop and tablet moment; phones just scroll
+  let noGL = false;
+  const wantDive = () => !RM && !noGL && matchMedia('(min-width: 820px)').matches;
+  root.classList.toggle('dive', wantDive());
+
+  /* ---- language: Dutch at home, English for visitors from elsewhere, and a switch that remembers ---- */
+  const TITLE = { nl: document.title, en: document.title.replace('voor restaurants', 'for restaurants').replace('Volle tafels, ook op dinsdag', 'Full tables, even on Tuesdays') };
+  let saved = null; try { saved = localStorage.getItem('sw-lang'); } catch (e) {}
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  const dutchHere = /^Europe\/(Amsterdam|Brussels)$/.test(tz) || (navigator.languages || [navigator.language || '']).some(l => /^nl\b/i.test(l));
+  let lang = (saved === 'nl' || saved === 'en') ? saved : (dutchHere ? 'nl' : 'en');
+  function setLang(l, byUser) {
+    lang = l; root.lang = l; document.title = TITLE[l];
+    $$('[data-en]').forEach(el => { if (el.dataset.nl == null) el.dataset.nl = el.innerHTML; el.innerHTML = l === 'en' ? el.dataset.en : el.dataset.nl; });
+    $$('[data-en-alt]').forEach(el => { if (el.dataset.nlAlt == null) el.dataset.nlAlt = el.alt; el.alt = l === 'en' ? el.dataset.enAlt : el.dataset.nlAlt; });
+    $$('[data-rows-en]').forEach(b => {
+      const rows = (l === 'en' ? b.dataset.rowsEn : b.dataset.rowsNl).split('|');
+      $$(':scope > .row', b).forEach(r => r.remove());
+      rows.forEach((t, i) => { const s = document.createElement('span'); s.className = 'row'; s.textContent = t; b.insertBefore(s, b.children[i] || null); });
+    });
+    $$('[data-setlang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setlang === l)));
+    nav.setAttribute('aria-label', l === 'en' ? 'Main' : 'Hoofdmenu');
+    if (byUser) { try { localStorage.setItem('sw-lang', l); } catch (e) {} fitAll(); onScroll(); }
+  }
+  $$('[data-setlang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.setlang, true)));
 
   /* ---- fitted type: same size on every row, the width axis does the justifying ---- */
   const setW = (row, w) => { row.style.fontVariationSettings = `"wght" 900, "wdth" ${w}`; };
@@ -434,6 +473,7 @@ a{color:inherit}
     });
   }
   function fitAll() {
+    root.classList.toggle('dive', wantDive());
     $$('.fit .row').forEach(r => { r.style.fontSize = '10px'; });
     // hero poster: as tall as the screen allows, letters widen to use the room
     const cs = getComputedStyle(pin), iw = pin.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -445,28 +485,27 @@ a{color:inherit}
     window.dispatchEvent(new Event('sw:layout'));
   }
 
-  /* ---- scroll: the dive into the cherry, nav colours ---- */
-  const rows = $$('.row', poster), grounds = $$('[data-ground]'), wings = $$('.hero__lede, .hero__act');
+  /* ---- scroll: the dive into the cherry, nav colours, the bar ---- */
+  const grounds = $$('[data-ground]'), wings = $$('.hero__lede, .hero__act');
   let lastY = scrollY, ticking = false, stageApi = null;
   const state = { p: 0, flood: 0 };
   function onScroll() {
     ticking = false;
     const y = scrollY, track = hero.offsetHeight - innerHeight;
-    const p = (!RM && track > 40) ? clamp(y / track, 0, 1) : 0;
+    const p = (root.classList.contains('dive') && track > 40) ? clamp(y / track, 0, 1) : 0;
     state.p = p;
     const slide = smooth(0.02, 0.6, p), fl = smooth(0.7, 0.9, p);
     state.flood = fl;
-    rows[0].style.transform = `translate3d(${-slide * 78}vw,0,0)`;
-    rows[1].style.transform = `translate3d(${slide * 78}vw,0,0)`;
-    rows[2].style.transform = `translate3d(${-slide * 78}vw,0,0)`;
+    $$(':scope > .row', poster).forEach((r, i) => { r.style.transform = `translate3d(${(i % 2 ? 1 : -1) * slide * 82}vw,0,0)`; });
     const o = 1 - smooth(0, 0.16, p);
     wings.forEach(e => { e.style.opacity = o; e.style.pointerEvents = o < 0.3 ? 'none' : ''; });
     flood.style.opacity = fl;
-    // nav colour follows the ground under it
+    // nav colour follows the ground under it; the bar shows once the page has moved
     let on = 'milk';
     for (const g of grounds) { const r = g.getBoundingClientRect(); if (r.top <= 38 && r.bottom > 38) on = g.dataset.ground; }
     if (on === 'milk' && y < hero.offsetHeight && p > 0.52) on = 'cherry';
     if (nav.dataset.on !== on) nav.dataset.on = on;
+    nav.classList.toggle('is-bar', y > 24);
     if (stageApi) stageApi.scrolled(y - lastY, p);
     lastY = y;
   }
@@ -483,6 +522,7 @@ a{color:inherit}
   if (window.self !== window.top) $$('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
 
   /* ---- start ---- */
+  if (lang !== 'nl') setLang(lang);
   const fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
   Promise.race([fontsReady, new Promise(r => setTimeout(r, 1800))]).then(() => {
     fitAll(); onScroll();
@@ -497,18 +537,19 @@ a{color:inherit}
   }
   setTimeout(fill, 3200);
 
-  /* ---- 3D: lips and cherries ---- */
+  /* ---- 3D: the cherries ---- */
   function boot3D() {
     const probe = document.createElement('canvas');
-    if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) { root.classList.remove('dive'); return; }
-    const start = () => import('/site/restaurants-poster/scene.js').then(m => run(m)).catch(() => root.classList.remove('dive'));
+    const off = () => { noGL = true; root.classList.remove('dive'); };
+    if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) { off(); return; }
+    const start = () => import('/site/restaurants-poster/scene.js').then(m => run(m)).catch(off);
     ('requestIdleCallback' in window) ? requestIdleCallback(start, { timeout: 900 }) : setTimeout(start, 200);
   }
   function run(mod) {
     const canvas = $('#gl'), host2 = $('#gl2');
     const lite = matchMedia('(max-width: 820px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
     const stage = mod.createStage(canvas, { lite, lips: false });
-    let mode = 'hero', host = pin, active = false, raf = 0, last = 0, heroOn = true, closeOn = false, mx = 0, my = 0, mvx = 0, mvy = 0, mt = 0;
+    let mode = 'hero', active = false, raf = 0, last = 0, heroOn = true, closeOn = false, mx = 0, my = 0, mvx = 0, mvy = 0, mt = 0;
 
     function layout() {
       const box = canvas.getBoundingClientRect(), w = Math.max(2, Math.round(box.width)), h = Math.max(2, Math.round(box.height));
@@ -519,7 +560,7 @@ a{color:inherit}
     }
     function setMode(m) {
       if (m === mode) return;
-      mode = m; host = m === 'hero' ? pin : host2;
+      mode = m;
       if (m === 'hero') pin.insertBefore(canvas, flood); else host2.appendChild(canvas);
       stage.setMode(m); stage.setProgress(m === 'hero' ? smooth(0.03, 0.9, state.p) : 0);
       layout();
@@ -547,7 +588,7 @@ a{color:inherit}
     addEventListener('sw:layout', layout);
     if ('ResizeObserver' in window) new ResizeObserver(() => { layout(); if (!active) { stage.tick(0.001); stage.render(); } }).observe(canvas);
 
-    // the cursor turns the lips; passing over a cherry flicks it
+    // the cursor turns the pair; passing over a cherry flicks it
     addEventListener('pointermove', e => {
       if (!active) return;
       const now = performance.now(), dt = Math.max(8, now - mt);
