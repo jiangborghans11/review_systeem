@@ -1,426 +1,540 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Social Wave for restaurants — Full tables, even on Tuesdays</title>
-  <meta name="description" content="Weekends fill themselves. Social Wave takes care of Monday to Wednesday. Trusted by 25+ restaurants, from Limburg to Dam Square in Amsterdam.">
-  <meta name="theme-color" content="#c5162b">
-  <meta property="og:title" content="Full tables. Even on Tuesdays.">
-  <meta property="og:description" content="We turn empty chairs into regular guests. Trusted by 25+ restaurants.">
-  <meta property="og:image" content="/site/media/restaurants/akropolis.jpg">
-  <link rel="icon" type="image/png" href="/site/media/favicon.png">
-  <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --red: #DC2333;
-      --ink: #0C0C0D;
-      --soft: #77777C;
-      --line: #D9D9DD;
-      --mist: #EFEFF1;
-      --white: #FFFFFF;
-      --gap: clamp(10px, 3vw, 44px);
-      --pad: clamp(20px, 4.2vw, 56px);
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: #000; }
-    body { margin: 0; padding: var(--gap); font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.55; color: var(--ink); -webkit-font-smoothing: antialiased;
-      background: linear-gradient(180deg, #C5162B 0%, #A31224 14%, #4E0A13 46%, #150406 78%, #000 100%); }
-    img, svg { display: block; max-width: 100%; }
-    h1, h2, h3, p, ul { margin: 0; }
-    ul { padding: 0; list-style: none; }
-    a { color: inherit; text-decoration: none; }
-    :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 8px; }
-    h1, h2, h3 { font-weight: 500; letter-spacing: -0.035em; }
-    h2 { font-size: clamp(32px, 4.3vw, 58px); line-height: 1.06; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Wave for restaurants — Full tables, even on Tuesdays</title>
+<meta name="description" content="Weekends fill themselves. Social Wave takes care of Monday to Wednesday. Trusted by 25+ restaurants, from Limburg to Dam Square in Amsterdam.">
+<meta name="theme-color" content="#F9E6DE">
+<meta property="og:title" content="Full tables. Even on Tuesdays.">
+<meta property="og:description" content="We turn empty chairs into regular guests. Trusted by 25+ restaurants.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.socialwave-agency.nl/restaurants">
+<meta property="og:image" content="https://www.socialwave-agency.nl/site/restaurants-poster/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/site/media/favicon.png">
+<link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
+<link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo";src:url("/site/restaurants-poster/fonts/archivo-var.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:block}
+:root{
+  /* Layout idea: every section is a campaign poster. One justified block of giant type each, copy on a shared left margin. */
+  --milk:#F9E6DE; --cherry:#A30A1B; --lacquer:#D3122E; --ink:#000; --stem:#5E7A1E; --white:#fff;
+  --display:"Archivo","Arial Narrow","Helvetica Neue",Impact,sans-serif;
+  --body:"Archivo",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --gut:clamp(16px,4.2vw,60px); --maxw:1360px; --lh-shout:.76;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--milk)}
+body{margin:0;background:var(--milk);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;font-variation-settings:"wdth" 100;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}
+h1,h2,h3,p,ul,figure{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ring,var(--stem));outline-offset:3px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gut)}
 
-    /* The site inside the site */
-    .site { max-width: 1280px; margin: 0 auto; background: var(--white); border-radius: clamp(18px, 2.4vw, 30px); overflow: hidden; box-shadow: 0 40px 120px rgba(0, 0, 0, .45); }
-    .in { padding-inline: var(--pad); }
+/* grounds */
+.g-milk{background:var(--milk);color:var(--ink);--ring:var(--stem);--shout:var(--cherry);--soft:rgba(0,0,0,.68);--rule:rgba(0,0,0,.16)}
+.g-cherry{background:var(--cherry);color:var(--milk);--ring:var(--white);--shout:var(--milk);--soft:rgba(249,230,222,.82);--rule:rgba(249,230,222,.3)}
+.g-ink{background:var(--ink);color:var(--milk);--ring:var(--milk);--shout:var(--milk);--soft:rgba(249,230,222,.72);--rule:rgba(249,230,222,.22)}
 
-    .tag { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
-    .tag::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: var(--red); }
+/* the shout: giant rows, each justified to the same measure by the font's width axis */
+.fit{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%;font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:var(--lh-shout);color:var(--shout);letter-spacing:-.012em}
+.fit .row{display:block;width:max-content;max-width:none;white-space:nowrap;font-variation-settings:"wght" 900,"wdth" 80;font-size:clamp(40px,11vw,150px)}
+.lead{font-size:clamp(20px,2.1vw,28px);line-height:1.28;font-weight:500;letter-spacing:-.01em;text-wrap:balance}
 
-    .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; font-weight: 600; font-size: 15px; transition: transform .15s ease, background .15s ease; }
-    .pill:active { transform: translateY(1px); }
-    .pill--red { background: var(--red); color: #fff; }
-    .pill--red:hover { background: #BF1A29; }
-    .pill--white { background: #fff; color: var(--ink); }
-    .pill--white:hover { background: #EDEDED; }
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:999px;font:700 17px/1 var(--body);font-variation-settings:"wdth" 100;letter-spacing:-.005em;text-decoration:none;white-space:nowrap;transition:background-color .18s ease,color .18s ease,transform .12s ease}
+.btn:active{transform:translateY(1px)}
+.btn--ink{background:var(--ink);color:var(--milk)}
+.btn--ink:hover{background:var(--cherry)}
+.btn--milk{background:var(--milk);color:var(--ink)}
+.btn--milk:hover{background:var(--white)}
+.btn--big{min-height:66px;padding:0 40px;font-size:20px}
+.link{font-weight:700;text-underline-offset:5px;text-decoration-thickness:2px}
+.link:hover{text-decoration-color:var(--lacquer)}
 
-    /* Hero */
-    .hero { position: relative; margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); overflow: hidden; background: #000; color: #fff; min-height: min(760px, 92vh); display: flex; flex-direction: column; isolation: isolate; }
-    .hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-    .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .66) 0%, rgba(0, 0, 0, .38) 45%, rgba(0, 0, 0, .8) 100%); }
-    .nav { display: flex; align-items: center; gap: 24px; padding: 22px clamp(18px, 3.4vw, 46px); }
-    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
-    .brand img { width: 34px; height: 34px; border-radius: 9px; }
-    .nav ul { display: flex; gap: 30px; margin-inline: auto; font-size: 14px; font-weight: 500; }
-    .nav ul a { opacity: .82; }
-    .nav ul a:hover { opacity: 1; }
-    .nav .pill { min-height: 42px; padding: 0 20px; font-size: 14px; }
-    .hero__body { flex: 1; display: grid; align-items: center; padding: 30px clamp(18px, 3.4vw, 46px) 0; }
-    .hero h1 { margin-top: 22px; font-size: clamp(42px, 6vw, 86px); line-height: 1; letter-spacing: -0.045em; }
-    @keyframes float { 0%, 100% { transform: translate(-50%, 0) rotate(-2deg); } 50% { transform: translate(-50%, -12px) rotate(1.5deg); } }
-    .hero__foot { display: flex; align-items: flex-end; justify-content: flex-end; gap: 30px; padding: 30px clamp(18px, 3.4vw, 46px) clamp(24px, 3.4vw, 44px); }
-    .hero__side { max-width: 330px; }
-    .hero__side p { font-size: clamp(19px, 1.7vw, 23px); line-height: 1.3; letter-spacing: -0.02em; }
-    .hero__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+/* nav */
+.nav{position:fixed;z-index:50;inset:0 0 auto 0;display:flex;align-items:center;gap:28px;padding:16px var(--gut);color:var(--ink);pointer-events:none;transition:color .25s ease}
+.nav > *{pointer-events:auto}
+.nav__brand{display:inline-flex;align-items:center;gap:12px;margin-right:auto;font-weight:800;font-size:18px;letter-spacing:-.02em;text-decoration:none}
+.nav__brand img{width:44px;height:44px;border-radius:50%}
+.nav__links{display:none;gap:30px;font-weight:600;font-size:16px}
+.nav__links a{text-decoration:none}
+.nav__links a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.nav .btn{min-height:44px;padding:0 20px;font-size:15px}
+.nav[data-on="cherry"],.nav[data-on="ink"]{color:var(--milk)}
+.nav[data-on="cherry"] .btn,.nav[data-on="ink"] .btn{background:var(--milk);color:var(--ink)}
+.nav[data-on="cherry"] .btn:hover,.nav[data-on="ink"] .btn:hover{background:var(--white)}
+.nav[data-on="ink"] .nav__brand img{box-shadow:0 0 0 1.5px rgba(249,230,222,.55)}
+@media (min-width:820px){.nav__links{display:flex}}
 
-    /* Logos */
-    .logos { display: flex; align-items: center; gap: clamp(24px, 4vw, 60px); padding-block: 34px; border-bottom: 1px solid var(--mist); }
-    .logos p { flex: none; max-width: 170px; font-size: 13px; font-weight: 600; line-height: 1.35; }
-    .logos__row { display: flex; align-items: center; justify-content: space-between; gap: 30px; }
-    .logos__row span { display: grid; place-items: center; }
-    .logos__view { flex: 1; min-width: 0; }
-    .logos__row .dup { display: none; }
-    @keyframes slide { to { transform: translateX(calc(-50% - 22px)); } }
-    .logos__row img { height: 46px; width: auto; filter: brightness(0); opacity: .72; }
-    .logos__row img.sm { height: 30px; }
+/* ---------- hero: the poster ---------- */
+.hero{position:relative;height:100svh;min-height:540px;overflow-x:clip}
+.js.dive .hero{height:200svh}
+.hero__pin{position:sticky;top:0;height:100svh;min-height:540px;display:flex;flex-direction:column;gap:clamp(12px,2.4vh,28px);padding:84px var(--gut) clamp(20px,4vh,44px)}
+.poster{position:relative;flex:1 1 auto;min-height:0;max-width:none;align-self:center;align-items:center;justify-content:center;--shout:var(--cherry)}
+.poster .row{position:relative;font-size:min(17.5vh,29vw);font-variation-settings:"wght" 900,"wdth" 100;will-change:transform}
+.poster .row{-webkit-text-stroke:2px var(--cherry)}
+.poster .row::after{content:attr(data-t);position:absolute;inset:0;color:var(--cherry);clip-path:inset(-10% 0 -10% 0);transition:clip-path .8s cubic-bezier(.76,0,.18,1)}
+.poster .row:nth-child(2)::after{transition-delay:.17s}
+.poster .row:nth-child(3)::after{transition-delay:.34s}
+.poster.is-empty .row,.poster.is-filling .row{color:transparent}
+.poster.is-empty .row::after{clip-path:inset(-10% 100% -10% 0);transition:none}
+.hero__still{position:absolute;left:50%;top:50%;width:76%;max-width:none;aspect-ratio:10/11;height:auto;transform:translate(-50%,-49%);pointer-events:none;transition:opacity .5s ease;-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+.hero__gl{position:absolute;left:0;top:0;width:100%;height:100vh;height:100lvh;min-height:100%;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.close__gl .hero__gl{height:100%;min-height:0}
+.gl-on .hero__gl{opacity:1}
+.gl-on .hero__still,.gl-on .close__still{opacity:0}
+.hero__copy{position:relative;z-index:3;flex:none;display:grid;gap:14px 40px;align-items:end}
+.hero h1{font-family:var(--display);font-weight:800;font-variation-settings:"wght" 800,"wdth" 96;font-size:clamp(34px,8.6vw,58px);line-height:.98;letter-spacing:-.028em}
+.hero__act p{font-size:clamp(17px,1.5vw,21px);font-weight:500;line-height:1.3;letter-spacing:-.008em;max-width:22em}
+.hero__btns{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin-top:16px}
+.hero__fine{margin-top:12px;font-size:14px;color:var(--soft);font-weight:500}
+.hero__flood{position:absolute;left:0;top:0;width:100%;height:100vh;height:100lvh;min-height:100%;z-index:4;background:var(--cherry);opacity:0;pointer-events:none}
+@media (min-width:640px){.hero__copy{grid-template-columns:1fr auto}}
+@media (max-height:640px) and (max-width:639px){.hero__fine,.hero__act > p:first-child{display:none}.hero__btns{margin-top:4px}}
+/* wide screens: poster in the middle, copy in the wings */
+@media (min-width:1120px) and (min-aspect-ratio:13/10){
+  .hero__pin{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;column-gap:clamp(24px,3vw,56px)}
+  .poster{grid-column:2;grid-row:1;align-self:center}
+  .hero__copy{display:contents}
+  .hero__lede{grid-column:1;grid-row:1;position:relative;z-index:3;padding-bottom:8px}
+  .hero__act{grid-column:3;grid-row:1;position:relative;z-index:3;padding-bottom:8px}
+  .hero h1{font-size:clamp(34px,3.1vw,54px)}
+}
 
-    /* Statement */
-    .say { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 30px; padding-block: clamp(64px, 8vw, 110px) clamp(40px, 5vw, 64px); }
-    .say h2 { margin-top: 22px; max-width: 15.5em; }
-    .say h2 span { color: #A9A9AE; }
-    .dotlink { display: inline-flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px dashed #B4B4B9; font-size: 15px; font-weight: 600; white-space: nowrap; }
+/* ---------- midweek ---------- */
+.s{position:relative;padding-block:clamp(72px,11vw,150px)}
+.midweek{padding-top:clamp(56px,8vw,110px);z-index:5}
+.js.dive .midweek{margin-top:-26svh}
+.midweek .lead{margin-top:clamp(22px,3vw,40px);font-size:clamp(24px,3.4vw,46px);font-weight:600;line-height:1.1;letter-spacing:-.022em}
+.trust{margin-top:clamp(56px,8vw,112px);padding-top:26px;border-top:1px solid var(--rule);display:grid;gap:26px}
+.trust p{font-size:17px;font-weight:500;max-width:26em;color:var(--soft)}
+.logos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 24px;align-items:center;justify-items:center}
+.logos img{width:auto;height:auto;max-width:min(150px,100%);max-height:62px}
+@media (min-width:900px){.trust{grid-template-columns:minmax(0,20em) 1fr;align-items:center;gap:48px}.logos{grid-template-columns:repeat(6,minmax(0,1fr))}.logos img{max-height:70px}}
 
-    /* One dark card with the cherries, two soft cards */
-    .bento { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
-    .bento__dark { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; align-items: center; min-height: 580px; padding: 44px 28px; border-radius: 26px; text-align: center; color: #fff; background: radial-gradient(70% 55% at 50% 88%, #3B0A13 0%, #150608 48%, #0B0B0C 78%); box-shadow: 0 26px 50px -20px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .1); }
-    .bento__dark small { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #A5A5AA; }
-    .bento__dark small::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
-    .bento__dark p { margin-top: 12px; max-width: 15em; font-size: clamp(22px, 2.3vw, 31px); line-height: 1.2; letter-spacing: -0.03em; }
-    .bento__dark em { font-style: normal; color: #FF4D5E; }
-    .pill--glass { min-height: 42px; margin-top: 22px; padding: 0 22px; font-size: 14px; color: #fff; background: rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 20px rgba(0, 0, 0, .35); }
-    .pill--glass:hover { background: rgba(255, 255, 255, .18); }
-    .bento__cherry { position: absolute; z-index: -1; left: 50%; bottom: -46px; width: 86%; max-width: none; mix-blend-mode: screen; pointer-events: none; animation: float 8s ease-in-out infinite; }
-    .bento__side { display: flex; flex-direction: column; gap: 14px; }
-    .soft { position: relative; overflow: hidden; flex: 1; padding: 30px; border-radius: 26px; background: linear-gradient(180deg, #fff 0%, #F0F0F3 100%); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(20, 20, 30, .05), 0 34px 54px -22px rgba(20, 20, 30, .38), 0 6px 12px rgba(20, 20, 30, .06), 0 0 0 1px #EAEAEE; }
-    .soft p { position: relative; z-index: 1; max-width: 17em; font-size: 18px; font-weight: 500; line-height: 1.35; letter-spacing: -0.02em; }
-    .soft small { display: block; margin-top: 12px; font-size: 13px; color: var(--soft); }
-    .stars { position: absolute; left: 30px; bottom: 28px; z-index: 1; font-size: 13px; font-weight: 600; }
-    .stars i { font-style: normal; color: #E8A100; letter-spacing: 2px; margin-right: 8px; }
-    .ghost { position: absolute; right: 22px; bottom: 4px; font-size: clamp(76px, 9vw, 128px); font-weight: 600; letter-spacing: -0.06em; line-height: 1; color: #E4E4E8; }
-    .soft--row { display: grid; grid-template-columns: 116px 1fr; align-items: center; gap: 24px; }
-    .soft--row img { width: 116px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 16px; box-shadow: 0 16px 26px -10px rgba(0, 0, 0, .45); }
+/* ---------- results ---------- */
+.results__head{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end}
+.results__head .lead{max-width:17em;color:var(--soft)}
+.cases{margin-top:clamp(44px,6vw,84px);display:grid;gap:64px clamp(20px,2.6vw,40px)}
+.case__ph{position:relative;aspect-ratio:3/2;overflow:hidden;background:var(--lacquer)}
+.case__ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.06) brightness(1.42);mix-blend-mode:multiply;transition:filter .45s ease}
+.case:hover .case__ph img,.case:focus-within .case__ph img{filter:none}
+.case:hover .case__ph,.case:focus-within .case__ph{background:var(--white)}
+.case__num{position:relative;z-index:1;margin-top:-.4em;margin-left:-.04em;font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 70;font-size:clamp(112px,30vw,190px);line-height:.8;letter-spacing:-.02em;color:var(--milk);font-variant-numeric:lining-nums}
+.case__what{margin-top:14px;font-size:21px;font-weight:700;letter-spacing:-.012em}
+.case__name{margin-top:22px;padding-top:16px;border-top:1px solid var(--rule);font-size:17px;font-weight:700}
+.case__facts{margin-top:4px;color:var(--soft);font-size:16px}
+@media (min-width:860px){
+  .results__head{grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:48px}
+  .cases{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .case__ph{aspect-ratio:4/5}
+  .case__num{font-size:clamp(104px,12.4vw,186px)}
+}
 
-    /* Photo strip */
-    .strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; padding-bottom: clamp(64px, 8vw, 104px); }
-    .strip img { width: 100%; aspect-ratio: 3 / 4.2; object-fit: cover; border-radius: clamp(12px, 1.4vw, 20px); box-shadow: 0 30px 40px -20px rgba(20, 20, 30, .55), 0 0 0 1px rgba(0, 0, 0, .06); }
-    .strip img:nth-child(even) { transform: translateY(22px); }
+/* ---------- won yip ---------- */
+.wy{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(32px,5vw,64px)}
+.wy__body{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(26px,3.2vw,44px);align-content:start}
+.wy__body .lead{max-width:23em}
+.wy__stat{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .16em;font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 74;font-size:clamp(84px,15vw,176px);line-height:.8;letter-spacing:-.02em;color:var(--cherry)}
+.wy__stat .from{color:transparent;-webkit-text-stroke:2px var(--cherry)}
+.wy__stat .to-word{font-family:var(--body);font-variation-settings:"wght" 600,"wdth" 100;font-weight:600;font-size:.17em;letter-spacing:0;color:var(--ink);padding:0 .5em}
+.wy__cap{margin-top:14px;font-size:19px;font-weight:600;max-width:18em}
+.wy__ph{aspect-ratio:16/10;overflow:hidden;background:var(--lacquer)}
+.wy__ph img{width:100%;height:100%;object-fit:cover}
+@media (min-width:900px){
+  .wy{grid-template-columns:minmax(0,60fr) minmax(0,40fr);align-items:stretch;column-gap:clamp(40px,5vw,84px)}
+  .wy__ph{aspect-ratio:auto;min-height:100%}
+}
 
+/* ---------- what you get ---------- */
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,4vw,56px)}
+.split h2{font-family:var(--display);font-weight:800;font-variation-settings:"wght" 800,"wdth" 96;font-size:clamp(34px,4.5vw,62px);line-height:1;letter-spacing:-.028em;text-wrap:balance;max-width:12em}
+.menu > li{padding:26px 0 28px;border-top:1px solid var(--rule)}
+.menu > li:last-child{border-bottom:1px solid var(--rule)}
+.menu h3{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 74;font-size:clamp(34px,4.2vw,54px);line-height:.92;text-transform:uppercase;letter-spacing:-.008em;color:var(--cherry)}
+.menu p{margin-top:10px;font-size:19px;max-width:30em}
+.get{padding-bottom:0}
+@media (min-width:900px){.split{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(48px,7vw,120px)}}
 
-    /* Won Yip, dark */
-    .dark { background: #0B0B0C; color: #fff; padding-block: clamp(64px, 8vw, 110px); }
-    .wy { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-    .wy h2 { margin-top: 22px; }
-    .wy p { margin-top: 22px; color: #A5A5AA; max-width: 30em; }
-    .wy__num { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; margin-top: 38px; padding-top: 26px; border-top: 1px dashed #3C3C40; }
-    .wy__num b { font-size: clamp(40px, 4.6vw, 64px); font-weight: 500; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; }
-    .wy__num b i { font-style: normal; color: #6B6B70; }
-    .wy__num span { font-size: 14px; color: #A5A5AA; }
-    .wy__photo { position: relative; border-radius: clamp(14px, 1.8vw, 24px); overflow: hidden; box-shadow: 0 30px 70px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08); }
-    .wy__photo img { width: 100%; aspect-ratio: 16 / 11; object-fit: cover; object-position: 54% 30%; }
-    .wy__photo span { position: absolute; left: 16px; bottom: 16px; padding: 9px 16px; border-radius: 999px; background: rgba(12, 12, 13, .66); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 13px; font-weight: 600; }
+/* ---------- questions ---------- */
+.faq details{border-top:1px solid var(--rule)}
+.faq details:last-child{border-bottom:1px solid var(--rule)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 0;cursor:pointer;list-style:none;font-size:clamp(20px,2vw,26px);font-weight:700;letter-spacing:-.014em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:18px;height:18px;background:linear-gradient(currentColor,currentColor) center/100% 2.5px no-repeat,linear-gradient(currentColor,currentColor) center/2.5px 100% no-repeat;transition:transform .25s ease}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 44px 26px 0;font-size:19px;max-width:32em}
 
-    /* Results, soft 3D cards */
-    .res { margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); background: var(--mist); padding: clamp(56px, 7vw, 96px) calc(var(--pad) - 10px); }
-    .res__head { display: flex; align-items: end; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
-    .res__head h2 { margin-top: 22px; }
-    .res__head p { max-width: 20em; color: var(--soft); font-size: 15px; }
-    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); margin-top: clamp(36px, 4.4vw, 56px); }
-    .card { display: flex; flex-direction: column; padding: 10px 10px 26px; border-radius: 26px; background: linear-gradient(180deg, #fff 0%, #F8F8F9 100%); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(20, 20, 30, .05), 0 34px 54px -22px rgba(20, 20, 30, .38), 0 6px 12px rgba(20, 20, 30, .06), 0 0 0 1px #EAEAEE; }
-    .card__photo { position: relative; }
-    .card__photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; box-shadow: 0 14px 22px -12px rgba(0, 0, 0, .5); }
-    .card__photo span { position: absolute; left: 12px; top: 12px; padding: 7px 13px; border-radius: 999px; background: rgba(255, 255, 255, .92); font-size: 13px; font-weight: 600; }
-    .card__photo span i { font-style: normal; color: #E8A100; margin-right: 5px; }
-    .card__body { padding: 22px 16px 0; display: flex; flex-direction: column; flex: 1; }
-    .card h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--soft); }
-    .card b { margin-top: 8px; font-size: clamp(56px, 6.4vw, 88px); font-weight: 500; letter-spacing: -0.06em; line-height: 1; }
-    .card p { margin-top: 8px; font-size: 16px; font-weight: 500; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 22px; }
-    .chips li { padding: 8px 14px; border-radius: 999px; background: linear-gradient(180deg, #fff 0%, #ECECEF 100%); box-shadow: inset 0 1px 0 #fff, 0 6px 10px -5px rgba(20, 20, 30, .3), 0 0 0 1px #E4E4E8; font-size: 13px; font-weight: 600; color: #3D3D42; }
+/* ---------- close ---------- */
+.close{position:relative;overflow:hidden;padding-block:clamp(64px,9vw,120px) clamp(56px,8vw,100px);text-align:center}
+.close__poster{position:relative;align-items:center;width:max-content;max-width:100%;margin-inline:auto}
+.close__poster .row{font-size:min(15vh,17vw)}
+.close__still{position:absolute;left:50%;top:50%;width:62%;max-width:none;aspect-ratio:10/11;height:auto;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .5s ease;-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+.close__gl{position:absolute;inset:0;pointer-events:none}
+.close__copy{position:relative;z-index:3;margin-top:clamp(28px,4vw,52px);display:grid;justify-items:center;gap:22px}
+.close__copy p{font-size:clamp(20px,2.2vw,28px);font-weight:600;letter-spacing:-.012em}
 
-    /* What you get */
-    .get { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 6vw, 90px); align-items: start; padding-block: clamp(64px, 8vw, 110px); }
-    .get h2 { margin-top: 22px; }
-    .get h2 span { color: #A9A9AE; }
-    .get ul { display: grid; gap: 12px; }
-    .get li { padding: 26px 30px; border-radius: 24px; background: linear-gradient(180deg, #fff 0%, #F6F6F7 100%); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(20, 20, 30, .05), 0 30px 48px -20px rgba(20, 20, 30, .36), 0 6px 12px rgba(20, 20, 30, .06), 0 0 0 1px #EAEAEE; }
-    .get li:first-child { background: linear-gradient(180deg, #1D1D20 0%, #0B0B0C 100%); color: #fff; box-shadow: 0 24px 44px -16px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .12) inset; }
-    .get h3 { font-size: 23px; letter-spacing: -0.03em; }
-    .get li p { margin-top: 4px; font-size: 15px; color: var(--soft); }
-    .get li:first-child p { color: #A5A5AA; }
+/* ---------- footer ---------- */
+.foot{padding-block:40px 34px;font-size:15px}
+.foot__in{display:flex;flex-wrap:wrap;align-items:center;gap:18px 34px}
+.foot__brand{display:inline-flex;align-items:center;gap:12px;font-weight:800;font-size:17px;text-decoration:none;margin-right:auto}
+.foot__brand img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(249,230,222,.55)}
+.foot nav{display:flex;flex-wrap:wrap;gap:10px 28px;font-weight:600}
+.foot nav a{text-decoration:none}
+.foot nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.foot small{flex-basis:100%;font-size:14px;color:var(--soft)}
 
-    /* FAQ */
-    .faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 6vw, 90px); padding-block: 0 clamp(64px, 8vw, 110px); }
-    .faq h2 { margin-top: 22px; }
-    .faq details { border-bottom: 1px dashed #B4B4B9; }
-    .faq details:first-of-type { border-top: 1px dashed #B4B4B9; }
-    .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; cursor: pointer; list-style: none; }
-    .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: '+'; font-size: 24px; font-weight: 400; transition: transform .2s ease; }
-    .faq details[open] summary::after { transform: rotate(45deg); }
-    .faq details p { padding-bottom: 24px; color: var(--soft); max-width: 34em; }
-
-    /* Closing */
-    .end { position: relative; margin: 10px; border-radius: clamp(14px, 1.8vw, 22px); overflow: hidden; background: #000; color: #fff; padding: clamp(64px, 9vw, 130px) calc(var(--pad) - 10px); }
-    .end h2 { position: relative; z-index: 1; max-width: 9em; font-size: clamp(40px, 6.4vw, 92px); line-height: 1; letter-spacing: -0.045em; }
-    .end p { position: relative; z-index: 1; margin-top: 22px; font-size: 18px; color: #B9B9BE; }
-    .end .pill { position: relative; z-index: 1; margin-top: 32px; }
-    .end img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .42; }
-
-    .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-block: 26px 30px; font-size: 14px; color: var(--soft); }
-    .foot img { width: 32px; height: 32px; border-radius: 9px; }
-    .foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
-    .foot nav a:hover { color: var(--ink); }
-    .foot p { margin-left: auto; }
-
-    @media (max-width: 900px) {
-      .nav ul { display: none; }
-      .nav .pill { margin-left: auto; }
-      .hero { min-height: 0; }
-      .hero__body { padding-top: 44px; padding-bottom: 60px; }
-      .hero__foot { flex-direction: column; align-items: flex-start; }
-      .hero__side { max-width: none; }
-      .logos { flex-direction: column; align-items: flex-start; }
-      .logos { align-items: stretch; }
-      .logos { border-bottom: 0; padding-bottom: 0; }
-      .logos__view { overflow: hidden; margin-inline: calc(var(--pad) * -1); padding-block: 4px 30px; border-bottom: 1px solid var(--mist); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); }
-      .logos__row { justify-content: flex-start; width: max-content; gap: 44px; animation: slide 26s linear infinite; }
-      .logos__row .dup { display: grid; }
-      .logos__row span { flex: none; }
-      .say { grid-template-columns: 1fr; }
-      .strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scrollbar-width: none; }
-      .strip::-webkit-scrollbar { display: none; }
-      .strip img { flex: none; width: 62%; scroll-snap-align: center; }
-      .strip img:nth-child(even) { transform: none; }
-      .wy, .get, .faq, .cards, .bento { grid-template-columns: 1fr; }
-      .bento__dark { min-height: 470px; }
-      .soft { min-height: 190px; }
-      .bento__cherry { width: 128%; bottom: -30px; }
-      .foot p { margin-left: 0; }
-    }
-    @media (max-width: 480px) {
-      body { font-size: 16px; }
-      .hero__btns .pill { flex: 1; }
-      .logos__row img { height: 34px; }
-      .logos__row img.sm { height: 24px; }
-      .get li { padding: 22px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .logos__row { animation: none; }
-      .logos__view { overflow-x: auto; }
-      html { scroll-behavior: auto; }
-      .bento__cherry { animation: none; }
-      .pill { transition: none; }
-    }
-  </style>
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
 
-
-  <div class="site">
-
-    <header class="hero">
-      <img class="hero__photo" src="/site/media/restaurants/sfeer/hero.jpg" alt="">
-      <div class="nav">
-        <a href="/website" class="brand" aria-label="Social Wave home"><img src="/site/media/sw-icon.png" alt="">Social Wave</a>
-        <ul>
-          <li><a href="#results">Results</a></li>
-          <li><a href="#wonyip">Won Yip</a></li>
-          <li><a href="#get">What you get</a></li>
-          <li><a href="#faq">Questions</a></li>
-        </ul>
-        <a href="/plan" class="pill pill--white">Book a call</a>
-      </div>
-      <div class="hero__body">
-        <div>
-          <span class="tag">For restaurants</span>
-          <h1>Full tables.<br>Even on Tuesdays.</h1>
-        </div>
-      </div>
-      <div class="hero__foot">
-        <div class="hero__side">
-          <p>We turn empty chairs into regular guests.</p>
-          <div class="hero__btns">
-            <a href="/plan" class="pill pill--red">Book a call</a>
-            <a href="#results" class="pill pill--white">See results</a>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <main>
-      <section class="in">
-        <div class="logos">
-          <p>25+ restaurants already work with us.</p>
-          <div class="logos__view"><div class="logos__row">
-            <span><img src="/site/media/restaurants/logo-labodega-w.png" alt="La Bodega Maastricht"></span>
-            <span><img src="/site/media/restaurants/logo-akropolis-w.png" alt="Akropolis Geleen" class="sm"></span>
-            <span><img src="/site/media/restaurants/logo-wieetsjaf-w.png" alt="Dé Wieëtsjaf Kerkrade"></span>
-            <span><img src="/site/media/restaurants/logo-brazza-w.png" alt="Brazza Valkenburg" class="sm"></span>
-            <span><img src="/site/media/restaurants/logo-elfuego-w.png" alt="El Fuego Valkenburg"></span>
-            <span><img src="/site/media/restaurants/logo-larossa-w.png" alt="La Rossa Valkenburg" class="sm"></span>
-            <span class="dup" aria-hidden="true"><img src="/site/media/restaurants/logo-labodega-w.png" alt=""></span>
-            <span class="dup" aria-hidden="true"><img src="/site/media/restaurants/logo-akropolis-w.png" alt="" class="sm"></span>
-            <span class="dup" aria-hidden="true"><img src="/site/media/restaurants/logo-wieetsjaf-w.png" alt=""></span>
-            <span class="dup" aria-hidden="true"><img src="/site/media/restaurants/logo-brazza-w.png" alt="" class="sm"></span>
-            <span class="dup" aria-hidden="true"><img src="/site/media/restaurants/logo-elfuego-w.png" alt=""></span>
-            <span class="dup" aria-hidden="true"><img src="/site/media/restaurants/logo-larossa-w.png" alt="" class="sm"></span>
-          </div></div>
-        </div>
-      </section>
-
-      <section class="in">
-        <div class="say">
-          <div>
-            <span class="tag">What we do</span>
-            <h2>Your weekends fill themselves. <span>We take care of Monday to Wednesday.</span></h2>
-          </div>
-          <a href="#results" class="dotlink">See the results</a>
-        </div>
-        <div class="bento">
-          <div class="bento__dark">
-            <small>For restaurants</small>
-            <p>We turn empty chairs into <em>regular guests.</em></p>
-            <a href="/plan" class="pill pill--glass">Book a call</a>
-            <img class="bento__cherry" src="/site/media/restaurants/cherries.jpg" alt="" loading="lazy">
-          </div>
-          <div class="bento__side">
-            <div class="soft">
-              <p>Trusted by 25+ restaurants, from tapas bars to fine dining.</p>
-              <div class="stars" aria-label="4.5 out of 5 on Google"><i>★★★★★</i>4.5 on Google</div>
-              <b class="ghost" aria-hidden="true">25+</b>
-            </div>
-            <div class="soft soft--row">
-              <img src="/site/media/restaurants/akropolis.jpg" alt="" loading="lazy">
-              <div>
-                <p>14 extra reservations and 264 new reviews in 12 days.</p>
-                <small>Akropolis, Geleen</small>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="strip">
-          <img src="/site/media/restaurants/sfeer/s1.jpg" alt="" loading="lazy">
-          <img src="/site/media/restaurants/sfeer/s2.jpg" alt="" loading="lazy">
-          <img src="/site/media/restaurants/sfeer/s3.jpg" alt="" loading="lazy">
-          <img src="/site/media/restaurants/sfeer/s4.jpg" alt="" loading="lazy">
-          <img src="/site/media/restaurants/sfeer/s5.jpg" alt="" loading="lazy">
-        </div>
-      </section>
-
-
-      <section class="dark" id="wonyip">
-        <div class="in wy">
-          <div>
-            <span class="tag">Trusted in Amsterdam</span>
-            <h2>The man behind Dam Square chose us.</h2>
-            <p>Won Yip bought his first café at nineteen. Today, almost every venue on and around Dam Square is his. For his newest place, he works with Social Wave.</p>
-            <div class="wy__num">
-              <b><i>60 to</i> 211</b>
-              <span>Google reviews for his gastropub on Rokin</span>
-            </div>
-          </div>
-          <div class="wy__photo">
-            <img src="/site/media/restaurants/wonyip-studio.jpg" alt="Won Yip, hospitality entrepreneur in Amsterdam" loading="lazy">
-            <span>Won Yip, Amsterdam</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="res" id="results">
-        <div class="res__head">
-          <div>
-            <span class="tag">Results</span>
-            <h2>No promises.<br>Just numbers.</h2>
-          </div>
-          <p>Three restaurants in Limburg, and what it did for them.</p>
-        </div>
-        <div class="cards">
-          <article class="card">
-            <div class="card__photo"><img src="/site/media/restaurants/akropolis.jpg" alt="Interior of Akropolis in Geleen" loading="lazy"><span><i>★</i>4.4 on Google</span></div>
-            <div class="card__body">
-              <h3>Akropolis, Geleen</h3>
-              <b>+264</b>
-              <p>Google reviews in 12 days</p>
-              <ul class="chips"><li>14 extra reservations</li><li>812 to 1,076 reviews</li></ul>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card__photo"><img src="/site/media/restaurants/labodega.jpg" alt="The terrace of La Bodega in Maastricht" loading="lazy"><span><i>★</i>4.5 on Google</span></div>
-            <div class="card__body">
-              <h3>La Bodega, Maastricht</h3>
-              <b>+300</b>
-              <p>Google reviews in 15 days</p>
-              <ul class="chips"><li>Sangria Nights booked</li><li>1,300 to 1,600 reviews</li></ul>
-            </div>
-          </article>
-          <article class="card">
-            <div class="card__photo"><img src="/site/media/restaurants/wieetsjaf.jpg" alt="The bar of Dé Wieëtsjaf in Kerkrade" loading="lazy"><span><i>★</i>4.6 on Google</span></div>
-            <div class="card__body">
-              <h3>Dé Wieëtsjaf, Kerkrade</h3>
-              <b>+174</b>
-              <p>Google reviews in 10 days</p>
-              <ul class="chips"><li>+23% in one go</li><li>766 to 940 reviews</li></ul>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="in get" id="get">
-        <div>
-          <span class="tag">What you get</span>
-          <h2>You run the restaurant. <span>We fill the quiet nights.</span></h2>
-        </div>
-        <ul>
-          <li><div><h3>More guests midweek</h3><p>The tables that stay empty on Monday, Tuesday and Wednesday get taken.</p></div></li>
-          <li><div><h3>More Google reviews</h3><p>People pick the place with the most and the best reviews. That becomes you.</p></div></li>
-          <li><div><h3>No extra work</h3><p>We handle everything. You approve, and see exactly what it brings in.</p></div></li>
-        </ul>
-      </section>
-
-      <section class="in faq" id="faq">
-        <div>
-          <span class="tag">Questions</span>
-          <h2>What owners ask us.</h2>
-        </div>
-        <div>
-          <details>
-            <summary>How does it work?</summary>
-            <p>We show you on a 15-minute call, with examples from restaurants like yours.</p>
-          </details>
-          <details>
-            <summary>I don't have time for marketing.</summary>
-            <p>You don't need any. We handle everything from start to finish. You only approve.</p>
-          </details>
-          <details>
-            <summary>Will it work for my restaurant?</summary>
-            <p>From tapas bars to fine dining, from Kerkrade to Dam Square. It has worked for 25+ restaurants so far.</p>
-          </details>
-        </div>
-      </section>
-
-      <section class="end" id="contact">
-        <img src="/site/media/restaurants/sfeer/hero.jpg" alt="" loading="lazy">
-        <h2>Tuesday, fully booked.</h2>
-        <p>15 minutes. No strings attached.</p>
-        <a href="/plan" class="pill pill--red">Book a call</a>
-      </section>
-    </main>
-
-    <footer class="in foot">
-      <img src="/site/media/sw-icon.png" alt="Social Wave">
-      <nav>
-        <a href="#results">Results</a><a href="#faq">Questions</a><a href="/website">Social Wave</a><a href="/privacy">Privacy</a>
-      </nav>
-      <p>© 2026 Social Wave Agency, Limburg. KVK 97985260</p>
-    </footer>
+<nav class="nav" id="nav" data-on="milk" aria-label="Main">
+  <a class="nav__brand" href="#top"><img src="/site/restaurants-poster/img/sw-icon.png" width="44" height="44" alt=""><span>Social Wave</span></a>
+  <div class="nav__links">
+    <a href="#results">Results</a>
+    <a href="#get">What you get</a>
+    <a href="#faq">Questions</a>
   </div>
+  <a class="btn btn--ink" href="/plan" data-plan>Book a call</a>
+</nav>
 
+<header class="hero g-milk" id="top" data-ground="milk">
+  <div class="hero__pin" id="pin">
+    <div class="poster fit" id="poster" aria-hidden="true">
+      <span class="row" data-t="MON">MON</span>
+      <span class="row" data-t="TUE">TUE</span>
+      <span class="row" data-t="WED">WED</span>
+      <img class="hero__still" id="still" src="/site/restaurants-poster/img/still-hero.webp" width="1000" height="1100" alt="">
+    </div>
+    <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('poster').classList.add('is-empty')</script>
+    <div class="hero__copy" id="copy">
+      <div class="hero__lede"><h1>Full tables.<br>Even on Tuesdays.</h1></div>
+      <div class="hero__act">
+        <p>We turn empty chairs into regular guests.</p>
+        <div class="hero__btns">
+          <a class="btn btn--ink" href="/plan" data-plan>Book a call</a>
+          <a class="link" href="#results">See results</a>
+        </div>
+        <p class="hero__fine">15 minutes. No strings attached.</p>
+      </div>
+    </div>
+    <canvas class="hero__gl" id="gl" aria-hidden="true"></canvas>
+    <div class="hero__flood" id="flood" aria-hidden="true"></div>
+  </div>
+</header>
+
+<main>
+<section class="s midweek g-cherry" id="midweek" data-ground="cherry">
+  <div class="wrap">
+    <h2 class="fit" data-fit data-base="74">
+      <span class="row">Your weekends</span>
+      <span class="row">fill themselves.</span>
+    </h2>
+    <p class="lead">We take care of Monday to Wednesday.</p>
+    <div class="trust">
+      <p>25+ restaurants already work with us, from tapas bars to fine dining.</p>
+      <ul class="logos">
+        <li><img src="/site/restaurants-poster/img/logo-labodega.png" width="287" height="240" alt="La Bodega, Maastricht" loading="lazy"></li>
+        <li><img src="/site/restaurants-poster/img/logo-akropolis.png" width="329" height="124" alt="Akropolis, Geleen" loading="lazy"></li>
+        <li><img src="/site/restaurants-poster/img/logo-wieetsjaf.png" width="256" height="221" alt="Dé Wieëtsjaf, Kerkrade" loading="lazy"></li>
+        <li><img src="/site/restaurants-poster/img/logo-brazza.png" width="360" height="152" alt="Brazza, Valkenburg" loading="lazy"></li>
+        <li><img src="/site/restaurants-poster/img/logo-elfuego.png" width="360" height="231" alt="El Fuego, Valkenburg" loading="lazy"></li>
+        <li><img src="/site/restaurants-poster/img/logo-larossa.png" width="360" height="166" alt="La Rossa, Valkenburg" loading="lazy"></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="s g-ink" id="results" data-ground="ink">
+  <div class="wrap">
+    <div class="results__head">
+      <h2 class="fit" data-fit data-base="88">
+        <span class="row">No promises.</span>
+        <span class="row">Just numbers.</span>
+      </h2>
+      <p class="lead">Three restaurants in Limburg, and what it did for them.</p>
+    </div>
+    <ul class="cases">
+      <li class="case">
+        <figure class="case__ph"><img src="/site/restaurants-poster/img/akropolis.webp" width="1280" height="871" alt="Interior of Akropolis in Geleen" loading="lazy"></figure>
+        <p class="case__num">+264</p>
+        <p class="case__what">Google reviews in 12 days</p>
+        <h3 class="case__name">Akropolis, Geleen</h3>
+        <ul class="case__facts"><li>14 extra reservations</li><li>812 to 1,076 reviews</li><li>4.4 stars on Google</li></ul>
+      </li>
+      <li class="case">
+        <figure class="case__ph"><img src="/site/restaurants-poster/img/labodega.webp" width="1280" height="721" alt="The terrace of La Bodega in Maastricht" loading="lazy"></figure>
+        <p class="case__num">+300</p>
+        <p class="case__what">Google reviews in 15 days</p>
+        <h3 class="case__name">La Bodega, Maastricht</h3>
+        <ul class="case__facts"><li>Sangria Nights booked</li><li>1,300 to 1,600 reviews</li><li>4.5 stars on Google</li></ul>
+      </li>
+      <li class="case">
+        <figure class="case__ph"><img src="/site/restaurants-poster/img/wieetsjaf.webp" width="1280" height="854" alt="The bar of Dé Wieëtsjaf in Kerkrade" loading="lazy"></figure>
+        <p class="case__num">+174</p>
+        <p class="case__what">Google reviews in 10 days</p>
+        <h3 class="case__name">Dé Wieëtsjaf, Kerkrade</h3>
+        <ul class="case__facts"><li>+23% in one go</li><li>766 to 940 reviews</li><li>4.6 stars on Google</li></ul>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="s g-milk" id="wonyip" data-ground="milk">
+  <div class="wrap wy">
+    <div class="wy__body">
+      <h2 class="fit" data-fit data-base="66">
+        <span class="row">The man behind</span>
+        <span class="row">Dam Square</span>
+        <span class="row">chose us.</span>
+      </h2>
+      <p class="lead">Won Yip bought his first café at nineteen. Today, almost every venue on and around Dam Square is his. For his newest place, he works with Social Wave.</p>
+      <div>
+        <p class="wy__stat"><span class="from">60</span><span class="to-word">to</span><span>211</span></p>
+        <p class="wy__cap">Google reviews for his gastropub on Rokin, Amsterdam.</p>
+      </div>
+    </div>
+    <figure class="wy__ph"><img src="/site/restaurants-poster/img/rokin85.webp" width="1280" height="721" alt="The front of the gastropub on Rokin in Amsterdam" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="s get g-milk" id="get" data-ground="milk">
+  <div class="wrap split">
+    <h2>You run the restaurant. We fill the quiet nights.</h2>
+    <ul class="menu">
+      <li><h3>More guests midweek</h3><p>The tables that stay empty on Monday, Tuesday and Wednesday get taken.</p></li>
+      <li><h3>More Google reviews</h3><p>People pick the place with the most and the best reviews. That becomes you.</p></li>
+      <li><h3>No extra work</h3><p>We handle everything. You approve, and see exactly what it brings in.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="s g-milk" id="faq" data-ground="milk">
+  <div class="wrap split">
+    <h2>What owners ask us.</h2>
+    <div class="faq">
+      <details open><summary>How does it work?</summary><p>We show you on a 15-minute call, with examples from restaurants like yours.</p></details>
+      <details><summary>I don't have time for marketing.</summary><p>You don't need any. We handle everything from start to finish. You only approve.</p></details>
+      <details><summary>Will it work for my restaurant?</summary><p>From tapas bars to fine dining, from Kerkrade to Dam Square. It has worked for 25+ restaurants so far.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="close g-cherry" id="book" data-ground="cherry">
+  <div class="wrap">
+    <h2 class="sr">Tuesday, fully booked.</h2>
+    <div class="close__poster fit" id="poster2" aria-hidden="true">
+      <span class="row">Tuesday,</span>
+      <span class="row">fully</span>
+      <span class="row">booked.</span>
+      <img class="close__still" id="still2" src="/site/restaurants-poster/img/still-cherries.webp" width="1000" height="1100" alt="" loading="lazy">
+    </div>
+    <div class="close__copy">
+      <p>15 minutes. No strings attached.</p>
+      <a class="btn btn--milk btn--big" href="/plan" data-plan>Book a call</a>
+    </div>
+  </div>
+  <div class="close__gl" id="gl2" aria-hidden="true"></div>
+</section>
+</main>
+
+<footer class="foot g-ink" data-ground="ink">
+  <div class="wrap foot__in">
+    <a class="foot__brand" href="#top"><img src="/site/restaurants-poster/img/sw-icon.png" width="40" height="40" alt=""><span>Social Wave</span></a>
+    <nav aria-label="Footer">
+      <a href="#results">Results</a>
+      <a href="#faq">Questions</a>
+      <a href="https://www.instagram.com/socialwave.nl/">Instagram</a>
+      <a href="/website">Social Wave</a>
+      <a href="/privacy">Privacy</a>
+    </nav>
+    <small>© 2026 Social Wave Agency, Limburg. KVK 97985260</small>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement, nav = $('#nav');
+  const hero = $('#top'), pin = $('#pin'), poster = $('#poster'), copy = $('#copy'), flood = $('#flood'), still = $('#still');
+  const poster2 = $('#poster2'), still2 = $('#still2'), closeEl = $('#book');
+  const LH = parseFloat(getComputedStyle(root).getPropertyValue('--lh-shout')) || 0.76;
+  root.classList.add('js');
+  if (!RM) root.classList.add('dive');
+
+  /* ---- fitted type: same size on every row, the width axis does the justifying ---- */
+  const setW = (row, w) => { row.style.fontVariationSettings = `"wght" 900, "wdth" ${w}`; };
+  const em = (row, w) => { setW(row, w); return row.getBoundingClientRect().width / 100; };
+  function fitEven(block, W, Hmax, base, fill) {
+    const rows = $$(':scope > .row', block); if (!rows.length || W <= 0) return;
+    rows.forEach(r => { r.style.fontSize = '100px'; r.style.letterSpacing = ''; });
+    const lo = rows.map(r => em(r, 62)), hi = rows.map(r => em(r, 125));
+    const longest = lo.indexOf(Math.max(...lo));
+    let fs = W / em(rows[longest], base);
+    if (Hmax) fs = Math.min(fs, Hmax / (rows.length * LH));
+    const target = fill ? W : Math.max(Math.min(W, fs * Math.min(...hi)), fs * Math.max(...lo));
+    rows.forEach((r, i) => {
+      let a = 62, b = 125;
+      if (lo[i] * fs >= target) b = 62; else if (hi[i] * fs <= target) a = 125;
+      else for (let n = 0; n < 10; n++) { const m = (a + b) / 2; if (em(r, m) * fs > target) b = m; else a = m; }
+      const w = Math.round((a + b) / 2 * 10) / 10;
+      const got = em(r, w) * fs, n = r.textContent.length;
+      r.style.fontSize = fs.toFixed(2) + 'px';
+      if (target - got > 1 && n > 1) r.style.letterSpacing = ((target - got) / n / fs).toFixed(4) + 'em';
+    });
+  }
+  function fitAll() {
+    $$('.fit .row').forEach(r => { r.style.fontSize = '10px'; });
+    // hero poster: as tall as the screen allows, letters widen to use the room
+    const cs = getComputedStyle(pin), iw = pin.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const ih = pin.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const wide = getComputedStyle(copy).display === 'contents';
+    fitEven(poster, wide ? iw * 0.56 : iw, wide ? ih * 0.98 : ih - copy.offsetHeight - parseFloat(cs.rowGap || 0) - 4, 62);
+    $$('[data-fit]').forEach(b => fitEven(b, b.clientWidth, 0, b.clientWidth < 640 ? 62 : +(b.dataset.base || 70), true));
+    fitEven(poster2, Math.min(poster2.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(poster2.parentElement).paddingLeft), 1100), innerHeight * 0.62, 62);
+    window.dispatchEvent(new Event('sw:layout'));
+  }
+
+  /* ---- scroll: the dive into the cherry, nav colours ---- */
+  const rows = $$('.row', poster), grounds = $$('[data-ground]'), wings = $$('.hero__lede, .hero__act');
+  let lastY = scrollY, ticking = false, stageApi = null;
+  const state = { p: 0, flood: 0 };
+  function onScroll() {
+    ticking = false;
+    const y = scrollY, track = hero.offsetHeight - innerHeight;
+    const p = (!RM && track > 40) ? clamp(y / track, 0, 1) : 0;
+    state.p = p;
+    const slide = smooth(0.02, 0.6, p), fl = smooth(0.7, 0.9, p);
+    state.flood = fl;
+    rows[0].style.transform = `translate3d(${-slide * 78}vw,0,0)`;
+    rows[1].style.transform = `translate3d(${slide * 78}vw,0,0)`;
+    rows[2].style.transform = `translate3d(${-slide * 78}vw,0,0)`;
+    const o = 1 - smooth(0, 0.16, p);
+    wings.forEach(e => { e.style.opacity = o; e.style.pointerEvents = o < 0.3 ? 'none' : ''; });
+    flood.style.opacity = fl;
+    // nav colour follows the ground under it
+    let on = 'milk';
+    for (const g of grounds) { const r = g.getBoundingClientRect(); if (r.top <= 38 && r.bottom > 38) on = g.dataset.ground; }
+    if (on === 'milk' && y < hero.offsetHeight && p > 0.52) on = 'cherry';
+    if (nav.dataset.on !== on) nav.dataset.on = on;
+    if (stageApi) stageApi.scrolled(y - lastY, p);
+    lastY = y;
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+
+  let rw = innerWidth, rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - rw) > 2 || !('ontouchstart' in window)) { rw = innerWidth; fitAll(); onScroll(); } }, 120); });
+
+  /* ---- booking links: same tab on the site, new tab inside a preview frame ---- */
+  if (window.self !== window.top) $$('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+
+  /* ---- start ---- */
+  const fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  Promise.race([fontsReady, new Promise(r => setTimeout(r, 1800))]).then(() => {
+    fitAll(); onScroll();
+    requestAnimationFrame(() => requestAnimationFrame(fill));
+    window.swReady = true;
+    if (!RM) boot3D();
+  });
+  function fill() {
+    if (!poster.classList.contains('is-empty')) return;
+    poster.classList.replace('is-empty', 'is-filling');
+    setTimeout(() => poster.classList.remove('is-filling'), 1500);
+  }
+  setTimeout(fill, 3200);
+
+  /* ---- 3D: lips and cherries ---- */
+  function boot3D() {
+    const probe = document.createElement('canvas');
+    if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) { root.classList.remove('dive'); return; }
+    const start = () => import('/site/restaurants-poster/scene.js').then(m => run(m)).catch(() => root.classList.remove('dive'));
+    ('requestIdleCallback' in window) ? requestIdleCallback(start, { timeout: 900 }) : setTimeout(start, 200);
+  }
+  function run(mod) {
+    const canvas = $('#gl'), host2 = $('#gl2');
+    const lite = matchMedia('(max-width: 820px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+    const stage = mod.createStage(canvas, { lite });
+    let mode = 'hero', host = pin, active = false, raf = 0, last = 0, heroOn = true, closeOn = false, mx = 0, my = 0, mvx = 0, mvy = 0, mt = 0;
+
+    function layout() {
+      const box = canvas.getBoundingClientRect(), w = Math.max(2, Math.round(box.width)), h = Math.max(2, Math.round(box.height));
+      const budget = lite ? 2.2e6 : 3.4e6, dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget / (w * h)));
+      stage.resize(w, h, Math.max(dpr, 0.75));
+      const s = (mode === 'hero' ? still : still2).getBoundingClientRect();
+      stage.setAnchor(s.left + s.width / 2 - box.left, s.top + s.height / 2 - box.top, s.width / 2.5);
+    }
+    function setMode(m) {
+      if (m === mode) return;
+      mode = m; host = m === 'hero' ? pin : host2;
+      if (m === 'hero') pin.insertBefore(canvas, flood); else host2.appendChild(canvas);
+      stage.setMode(m); stage.setProgress(m === 'hero' ? smooth(0.03, 0.9, state.p) : 0);
+      layout();
+    }
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min((t - last) / 1000, 0.05); last = t;
+      stage.tick(dt); stage.render();
+    }
+    function sync() {
+      const want = !document.hidden && ((mode === 'hero' && heroOn && state.flood < 0.999) || (mode === 'outro' && closeOn));
+      if (want && !active) { active = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+      else if (!want && active) { active = false; cancelAnimationFrame(raf); }
+    }
+    stageApi = {
+      scrolled(dy, p) {
+        if (mode === 'hero') stage.setProgress(smooth(0.03, 0.9, p));
+        stage.flick(-1, clamp(dy * 0.004, -0.5, 0.5), clamp(dy * 0.006, -0.7, 0.7));
+        sync();
+      }
+    };
+    new IntersectionObserver(es => { heroOn = es[0].isIntersecting; if (heroOn) setMode('hero'); sync(); }, { rootMargin: '10% 0px' }).observe(hero);
+    new IntersectionObserver(es => { closeOn = es[0].isIntersecting; if (closeOn) setMode('outro'); sync(); }, { rootMargin: '25% 0px' }).observe(closeEl);
+    document.addEventListener('visibilitychange', sync);
+    addEventListener('sw:layout', layout);
+    if ('ResizeObserver' in window) new ResizeObserver(() => { layout(); if (!active) { stage.tick(0.001); stage.render(); } }).observe(canvas);
+
+    // the cursor turns the lips; passing over a cherry flicks it
+    addEventListener('pointermove', e => {
+      if (!active) return;
+      const now = performance.now(), dt = Math.max(8, now - mt);
+      mvx = (e.clientX - mx) / dt; mvy = (e.clientY - my) / dt; mx = e.clientX; my = e.clientY; mt = now;
+      const box = canvas.getBoundingClientRect();
+      if (e.pointerType !== 'touch') stage.setPointer((e.clientX - box.left) / box.width * 2 - 1, (e.clientY - box.top) / box.height * 2 - 1);
+      hit(e.clientX - box.left, e.clientY - box.top, clamp(mvx * 1.6, -2.6, 2.6), clamp(-mvy * 0.9, -1.6, 1.6));
+    }, { passive: true });
+    addEventListener('pointerdown', e => {
+      if (!active) return;
+      const box = canvas.getBoundingClientRect();
+      hit(e.clientX - box.left, e.clientY - box.top, (Math.random() > 0.5 ? 1 : -1) * 2.2, 1.2, 1.5);
+    }, { passive: true });
+    function hit(x, y, ix, iz, reach = 1.1) {
+      for (let i = 0; i < 2; i++) { const c = stage.cherryScreen(i); if (Math.hypot(x - c.x, y - c.y) < c.r * reach) stage.flick(i, ix, iz); }
+    }
+
+    layout();
+    stage.setProgress(smooth(0.03, 0.9, state.p));
+    stage.tick(1 / 60); stage.render();
+    stage.flick(0, 1.5, 0.5); stage.flick(1, -1.1, 0.8);
+    root.classList.add('gl-on');
+    sync();
+    window.swStage = stage;
+  }
+})();
+</script>
 </body>
 </html>
