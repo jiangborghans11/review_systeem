@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Plan een call met Social Wave</title>
-<meta name="description" content="Plan een call van 15 minuten met Social Wave. Kies zelf een moment dat jou uitkomt.">
+<title>Plan een intro met Social Wave</title>
+<meta name="description" content="Plan een intro van 15 minuten met Social Wave. Kies zelf een moment dat jou uitkomt.">
 <meta name="theme-color" content="#F9E6DE">
-<meta property="og:title" content="Plan een call met Social Wave">
+<meta property="og:title" content="Plan een intro met Social Wave">
 <meta property="og:description" content="15 minuten, vrijblijvend. Kies zelf een moment.">
 <meta property="og:image" content="https://www.socialwave-agency.nl/site/restaurants-poster/og.jpg">
 <meta property="og:url" content="https://www.socialwave-agency.nl/plan">
@@ -195,9 +195,9 @@ a{color:inherit}
 
 <main class="plan">
   <div class="plan__lede">
-    <h1 class="sr">Plan een call</h1>
+    <h1 class="sr">Plan een intro</h1>
     <div class="poster" id="poster" aria-hidden="true">
-      <span class="row">Plan een call.</span>
+      <span class="row">Plan een intro.</span>
       <img class="still" src="/site/restaurants-poster/img/still-cherries.webp" width="1000" height="1100" alt="">
     </div>
     <p class="plan__sub">15 minuten, vrijblijvend. Je ziet voorbeelden van restaurants zoals het jouwe.</p>
@@ -302,7 +302,7 @@ a{color:inherit}
   const LH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lh-shout')) || 0.76;
   const em = (row, w) => { row.style.fontVariationSettings = `"wght" 900, "wdth" ${w}`; return row.getBoundingClientRect().width / 100; };
   function fit() {
-    const words = wide.matches ? ['Plan', 'een', 'call.'] : ['Plan een call.'];
+    const words = wide.matches ? ['Plan', 'een', 'intro.'] : ['Plan een intro.'];
     let rows = [...poster.querySelectorAll('.row')];
     if (rows.map(r => r.textContent).join('|') !== words.join('|')) {
       rows.forEach(r => r.remove());
