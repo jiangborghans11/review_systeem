@@ -18,5 +18,12 @@
       "source": "/a/:slug([a-z0-9-]+)",
       "destination": "/a"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/restaurants",
+      "destination": "/",
+      "permanent": true
+    }
   ]
 }
