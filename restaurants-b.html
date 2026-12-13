@@ -136,9 +136,7 @@ button{font:inherit;color:inherit}
 .logos{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:30px 8%}
 .logos li{flex:0 0 26%;display:flex;justify-content:center}
 .logos img{width:auto;height:auto;max-width:min(132px,100%);max-height:60px}
-.logos__leuf img{filter:brightness(0) invert(1);max-height:66px}
-.logotext{font-family:"Didot","Bodoni 72","Bodoni MT",Georgia,serif;font-size:19px;letter-spacing:.3em;text-transform:uppercase;text-align:center;line-height:1;white-space:nowrap}
-.logotext small{display:block;margin-top:7px;font-size:8px;letter-spacing:.4em}
+.logos .logos__leuf img{filter:brightness(0) invert(1);height:66px;max-height:66px;aspect-ratio:414/513.1}
 @media (min-width:900px){.trust{grid-template-columns:minmax(0,17em) 1fr;align-items:center;gap:44px}.logos{flex-wrap:nowrap;justify-content:space-between;gap:22px}.logos li{flex:0 1 auto}.logos img{max-height:66px;max-width:min(124px,100%)}}
 /* phones: a tighter section, and the seven logos in two rows (four, then three) */
 @media (max-width:899px){
@@ -148,8 +146,6 @@ button{font:inherit;color:inherit}
   .logos{gap:20px 4%}
   .logos li{flex:0 0 22%}
   .logos img{max-height:46px}
-  .logos__leuf img{max-height:50px}
-  .logotext{font-size:13px;letter-spacing:.24em}
 }
 
 /* ---------- results ---------- */
@@ -303,7 +299,7 @@ html[lang="nl"] .voice figcaption small{display:none}
         <li><img src="/site/restaurants-poster/img/logo-brazza.png" width="360" height="152" alt="Brazza, Valkenburg" loading="lazy"></li>
         <li><img src="/site/restaurants-poster/img/logo-elfuego.png" width="360" height="231" alt="El Fuego, Valkenburg" loading="lazy"></li>
         <li><img src="/site/restaurants-poster/img/logo-larossa.png" width="360" height="166" alt="La Rossa, Valkenburg" loading="lazy"></li>
-        <li class="logos__leuf"><img src="https://deleuf.nl/wp-content/uploads/2023/04/logo-zwart-website-1ster.svg" alt="De Leuf" loading="lazy" onerror="this.outerHTML='<span class=&quot;logotext&quot;>De Leuf<small>van de Bunt</small></span>'"></li>
+        <li class="logos__leuf"><img src="https://deleuf.nl/wp-content/uploads/2023/04/logo-zwart-website-1ster.svg" alt="De Leuf" width="414" height="513" loading="lazy" onerror="this.closest('li').remove()"></li>
       </ul>
     </div>
   </div>
