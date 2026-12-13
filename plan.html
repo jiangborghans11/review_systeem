@@ -1,39 +1,237 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Plan een kennismaking · Social Wave</title>
-  <meta name="description" content="Plan een kennismaking van 15 minuten met Social Wave. Kies zelf een moment dat jou uitkomt.">
-  <meta name="theme-color" content="#fbfbfd">
-  <meta property="og:title" content="Plan een kennismaking met Social Wave">
-  <meta property="og:description" content="15 minuten, vrijblijvend. Kies zelf een moment.">
-  <meta property="og:image" content="https://socialwave-agency.nl/site/media/sw-icon.png">
-  <meta property="og:url" content="https://socialwave-agency.nl/plan">
-  <link rel="icon" type="image/png" href="/site/media/favicon.png">
-  <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/site/site.css?v=7">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plan een call met Social Wave</title>
+<meta name="description" content="Plan een call van 15 minuten met Social Wave. Kies zelf een moment dat jou uitkomt.">
+<meta name="theme-color" content="#F9E6DE">
+<meta property="og:title" content="Plan een call met Social Wave">
+<meta property="og:description" content="15 minuten, vrijblijvend. Kies zelf een moment.">
+<meta property="og:image" content="https://www.socialwave-agency.nl/site/restaurants-poster/og.jpg">
+<meta property="og:url" content="https://www.socialwave-agency.nl/plan">
+<link rel="icon" type="image/png" href="/site/media/favicon.png">
+<link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
+<link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* /plan in the look of /restaurants: milk ground, cherry poster type, one black card that holds the planner.
+   The planner itself is /site/booking.js, shared with the lead pages in /v/ and /a/. This page only restyles it:
+   every rule for .wgt lives here, and the rules booking.js adds for the restaurant questions are overridden
+   through the .pl prefix. site.css is not loaded. */
+@font-face{font-family:"Archivo";src:url("/site/restaurants-poster/fonts/archivo-var.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:block}
+:root{--milk:#F9E6DE;--cherry:#A30A1B;--lacquer:#D3122E;--black:#000;--stem:#5E7A1E;--gut:clamp(16px,4.2vw,60px);--lh-shout:.76}
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--milk)}
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:var(--milk);color:var(--black);font-family:"Archivo",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.45;font-variation-settings:"wdth" 100;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--stem);outline-offset:3px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.top{padding:calc(16px + env(safe-area-inset-top,0px)) var(--gut) 0}
+.brand{display:inline-flex;align-items:center;gap:12px;font-weight:800;font-size:18px;letter-spacing:-.02em;text-decoration:none}
+.brand img{width:44px;height:44px;border-radius:50%}
+
+.plan{flex:1;width:100%;max-width:1280px;margin-inline:auto;padding:22px var(--gut) 44px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-content:start;justify-items:center}
+.plan__lede{width:100%;min-width:0}
+.poster{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:max-content;max-width:100%;font-weight:900;text-transform:uppercase;line-height:var(--lh-shout);letter-spacing:-.012em;color:var(--cherry)}
+.poster .row{display:block;width:max-content;white-space:nowrap;font-variation-settings:"wght" 900,"wdth" 80;font-size:clamp(34px,11vw,120px)}
+.still{display:none;position:absolute;left:65%;top:50%;width:74%;max-width:none;aspect-ratio:10/11;height:auto;transform:translate(-50%,-47%);pointer-events:none}
+.plan__sub{margin-top:14px;font-size:clamp(17px,1.5vw,21px);font-weight:500;line-height:1.3;letter-spacing:-.008em;max-width:25em}
+.plan__trust{margin-top:8px;font-size:15px;font-weight:500;color:rgba(0,0,0,.62)}
+.plan__card{position:relative;width:min(430px,100%)}
+/* phones: the pair hangs over the corner of the card; the line next to it keeps clear of the stems */
+.pair{position:absolute;right:4px;top:-58px;width:84px;height:auto;aspect-ratio:10/11;max-width:none;pointer-events:none}
+@media (max-width:359px){.pair{display:none}}
+@media (min-width:360px) and (max-width:899px){.plan__trust{padding-right:92px}}
+.foot{padding:0 var(--gut) calc(26px + env(safe-area-inset-bottom,0px));font-size:14px;color:rgba(0,0,0,.62);text-align:center}
+.foot a{text-underline-offset:3px}
+
+@media (min-width:900px){
+  .plan{grid-template-columns:minmax(0,1fr) 430px;align-items:center;align-content:center;justify-items:start;gap:clamp(40px,6vw,104px);padding-block:20px 56px}
+  .still{display:block}
+  .pair{display:none}
+  .plan .wgt{min-height:570px}
+  .plan__sub{margin-top:clamp(20px,3vh,34px)}
+}
+
+/* ---------- the planner (markup comes from /site/booking.js) ---------- */
+.wgt{--paper:var(--milk);--ink:var(--milk);--ink-2:rgba(249,230,222,.78);--muted:rgba(249,230,222,.62);--rule:rgba(249,230,222,.18);--ring-soft:rgba(249,230,222,.42);--pick:var(--lacquer);--warn:#FF8C96;--blue-2:var(--lacquer);
+  display:flex;flex-direction:column;width:100%;min-height:500px;background:var(--black);color:var(--paper);padding:22px 20px 18px;text-align:left;font-size:16px;line-height:1.4}
+:where(.wgt) button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wgt :focus-visible{outline:3px solid var(--paper);outline-offset:2px;border-radius:999px}
+.wgt__group input:focus-visible,.wgt__group textarea:focus-visible{outline:0;border-radius:0}
+.wgt__head{display:flex;align-items:center;gap:12px;padding:0 0 16px;margin-bottom:18px;border-bottom:1px solid var(--rule)}
+.wgt__icon{width:44px;height:44px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px rgba(249,230,222,.55)}
+.wgt__titles{min-width:0;flex:1}
+.wgt__title{font-size:18px;font-weight:800;font-variation-settings:"wght" 800,"wdth" 96;letter-spacing:-.02em;line-height:1.15}
+.wgt__sub{font-size:14px;color:var(--muted);margin-top:2px}
+.wgt__badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--paper);color:var(--black)}
+.wgt__step{flex:none;animation:wgtIn .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes wgtIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.wgt__step{animation:none}}
+
+.wgt__h{font-size:clamp(23px,6vw,27px);font-weight:800;font-variation-settings:"wght" 800,"wdth" 96;letter-spacing:-.026em;line-height:1.06;padding:0 0 14px;text-wrap:balance}
+.wgt p.wgt__hsub{font-size:15px;color:var(--muted);margin:-6px 0 14px}
+.wgt__month{display:flex;align-items:center;justify-content:space-between;padding:0 0 10px}
+.wgt__mlabel{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.wgt__mlabel::first-letter{text-transform:uppercase}
+.wgt__nav{display:flex;gap:6px}
+.wgt__arrow{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--ring-soft);transition:background-color .18s ease,color .18s ease}
+.wgt__arrow svg,.wgt__back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.wgt__arrow:hover:not(:disabled){background:var(--paper);color:var(--black)}
+.wgt__arrow:disabled{opacity:.28;cursor:default}
+.wgt__wd,.wgt__grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.wgt__wd span{text-align:center;font-size:13px;font-weight:600;color:var(--muted);padding-bottom:6px}
+.wgt__grid{row-gap:4px}
+.wgt__cell{justify-self:center;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:500;color:rgba(249,230,222,.3);font-variant-numeric:tabular-nums;transition:background-color .18s ease,color .18s ease,transform .12s ease}
+.wgt__cell.is-open{background:var(--paper);color:var(--black);font-weight:800}
+.wgt__cell.is-open:hover{background:var(--pick);color:#fff}
+.wgt__cell.is-open:active{transform:scale(.92)}
+.wgt__cell.is-today{position:relative}
+.wgt__cell.is-today::after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.wgt__cell.is-sel,.wgt__cell.is-sel:hover{background:var(--pick);color:#fff;font-weight:800}
+.wgt__cell:disabled{cursor:default}
+.wgt__cell.is-skel{width:32px;height:32px;margin:5px auto;background:rgba(249,230,222,.12);animation:wgtPulse 1.2s ease-in-out infinite}
+@keyframes wgtPulse{50%{opacity:.45}}
+@media (max-width:360px){.wgt__cell{width:38px;height:38px}}
+
+.wgt__slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:320px;overflow-y:auto;padding:3px;margin:0 -3px;overscroll-behavior:contain;scrollbar-color:rgba(249,230,222,.4) transparent}
+.wgt__time{height:48px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--ring-soft);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;transition:background-color .18s ease,color .18s ease,box-shadow .18s ease,transform .12s ease}
+.wgt__time:hover{background:var(--paper);color:var(--black);box-shadow:none}
+.wgt__time:active{transform:scale(.96)}
+.wgt__time.is-picked{background:var(--pick);color:#fff;box-shadow:none}
+.wgt p.wgt__none,.wgt p.wgt__fail{grid-column:1/-1;font-size:15px;color:var(--ink-2);padding:8px 0;line-height:1.45}
+
+.wgt__back{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 8px 0 0;margin:-4px 0 8px;color:var(--muted);font-size:15px;font-weight:600;transition:color .18s ease}
+.wgt__back:hover{color:var(--paper)}
+.wgt__progress{display:flex;padding:0 0 16px}
+.wgt__progress i{flex:1;height:3px;background:var(--rule);overflow:hidden}
+.wgt__progress b{display:block;width:0;height:100%;background:var(--pick);transition:width .45s cubic-bezier(.22,1,.36,1)}
+
+.wgt__group{border-top:1px solid var(--rule)}
+.wgt__group input,.wgt__group textarea{display:block;width:100%;border:0;border-bottom:1px solid var(--rule);border-radius:0;outline:0;background:transparent;font:inherit;font-size:17px;color:var(--paper);padding:15px 2px;resize:none;-webkit-appearance:none;appearance:none}
+.wgt__group textarea{min-height:76px}
+.wgt__group input::placeholder,.wgt__group textarea::placeholder{color:rgba(249,230,222,.5)}
+.wgt__group input:focus,.wgt__group textarea:focus{border-bottom-color:var(--paper);box-shadow:0 1px 0 var(--paper)}
+.wgt__group .bad{border-bottom-color:var(--warn);box-shadow:0 1px 0 var(--warn)}
+.wgt__group .bad::placeholder{color:var(--warn)}
+.wgt__group input:-webkit-autofill{-webkit-text-fill-color:var(--milk);box-shadow:inset 0 0 0 60px #000;caret-color:var(--milk)}
+.wgt__cta{width:100%;min-height:56px;margin-top:18px;border-radius:999px;background:var(--paper);color:var(--black);font-size:17px;font-weight:700;letter-spacing:-.005em;transition:background-color .18s ease,transform .12s ease,opacity .18s ease}
+.wgt__cta:hover{background:#fff}
+.wgt__cta:active{transform:scale(.985)}
+.wgt__cta:disabled{opacity:.6}
+.wgt p.wgt__msg{min-height:20px;margin-top:10px;text-align:center;font-size:14px;color:var(--muted)}
+.wgt p.wgt__msg.err{color:var(--warn)}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+
+.wgt__when{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:16px;font-size:14px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.wgt__when svg,.wgt__tz svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.wgt__tz{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.wgt__when:not([hidden]) + .wgt__tz{margin-top:10px;padding-top:10px}
+.wgt__when[hidden] + .wgt__tz{margin-top:auto}
+.wgt__step:not([hidden]){margin-bottom:16px}
+
+.wgt__done{text-align:center;padding:26px 6px 16px}
+.wgt__ring{display:block;width:60px;height:60px;margin:0 auto 16px;border-radius:50%;background:var(--pick);position:relative}
+.wgt__ring::after{content:"";position:absolute;left:22px;top:13px;width:13px;height:26px;border:solid #fff;border-width:0 4px 4px 0;transform:rotate(45deg)}
+.wgt__dtitle{font-size:44px;font-weight:900;font-variation-settings:"wght" 900,"wdth" 74;text-transform:uppercase;line-height:.9;letter-spacing:-.01em}
+.wgt .wgt__done p{margin:12px auto 16px;font-size:16px;color:var(--ink-2);max-width:300px}
+.wgt__meet{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--paper);color:var(--black);font-size:16px;font-weight:700;text-decoration:none}
+
+/* the restaurant questions: booking.js brings its own rules for these, the .pl prefix outranks them */
+.pl .wgt__seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;margin-bottom:14px;background:none;border-radius:0;box-shadow:none}
+.pl .wgt__seg label{position:relative;cursor:pointer}
+.pl .wgt__seg input{position:absolute;opacity:0;pointer-events:none}
+.pl .wgt__seg span{display:grid;place-items:center;height:54px;border-radius:999px;background:none;box-shadow:inset 0 0 0 1.5px var(--ring-soft);color:var(--paper);font-size:17px;font-weight:700;transition:background-color .18s ease,box-shadow .18s ease}
+.pl .wgt__seg label:hover span{box-shadow:inset 0 0 0 1.5px var(--paper)}
+.pl .wgt__seg input:checked + span{background:var(--pick);color:#fff;box-shadow:none}
+.pl .wgt__seg input:focus-visible + span{outline:3px solid var(--paper);outline-offset:2px}
+.pl .wgt__seg.bad span{box-shadow:inset 0 0 0 1.5px var(--warn)}
+.pl .wgt [data-resname]{margin-top:0}
+.pl .wgt__days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.pl .wgt__days span{height:48px;border-radius:999px;background:none;box-shadow:inset 0 0 0 1.5px var(--ring-soft);color:var(--paper);font-size:15px;font-weight:700;transition:background-color .18s ease,box-shadow .18s ease,transform .12s ease}
+.pl .wgt__days label:hover span{box-shadow:inset 0 0 0 1.5px var(--paper)}
+.pl .wgt__days input:checked + span{background:var(--pick);color:#fff;box-shadow:none}
+.pl .wgt__days input:focus-visible + span{outline:3px solid var(--paper);outline-offset:2px}
+.pl .wgt__days.bad span{box-shadow:inset 0 0 0 1.5px var(--warn)}
+.pl .wgt__rate{background:none;border-radius:0;padding:4px 0 0}
+.pl .wgt__rateval{align-items:baseline;gap:12px;margin-bottom:14px}
+.pl .wgt__rateval b{font-size:64px;font-weight:900;font-variation-settings:"wght" 900,"wdth" 74;line-height:.8;letter-spacing:-.01em;color:var(--paper)}
+.pl .wgt__rateval span{font-size:17px;font-weight:600;color:var(--paper)}
+.pl .wgt__rate input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:transparent;cursor:pointer}
+.pl .wgt__rate input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--ring-soft)}
+.pl .wgt__rate input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--ring-soft)}
+.pl .wgt__rate input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--pick)}
+.pl .wgt__rate input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-13px;border-radius:50%;border:0;background:var(--paper);box-shadow:0 0 0 5px rgba(211,18,46,.55)}
+.pl .wgt__rate input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;border:0;background:var(--paper);box-shadow:0 0 0 5px rgba(211,18,46,.55)}
+.pl .wgt__ratescale{font-size:13px;color:var(--muted);margin-top:8px}
+</style>
 </head>
-<body class="plan-page">
-  <div class="glow--plan" aria-hidden="true"></div>
+<body class="pl">
+<header class="top">
+  <a class="brand" href="/restaurants" id="home"><img src="/site/restaurants-poster/img/sw-icon.png" width="44" height="44" alt=""><span>Social Wave</span></a>
+</header>
 
-  <a href="/website" class="plan__back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><img src="/site/media/sw-icon.png" alt="">Social Wave</a>
-
-  <main class="plan">
-    <div class="plan__intro">
-      <h1>Plan een kennismaking.</h1>
-      <p>15 minuten, vrijblijvend. Kies een moment dat jou uitkomt.</p>
+<main class="plan">
+  <div class="plan__lede">
+    <h1 class="sr">Plan een call</h1>
+    <div class="poster" id="poster" aria-hidden="true">
+      <span class="row">Plan een call.</span>
+      <img class="still" src="/site/restaurants-poster/img/still-cherries.webp" width="1000" height="1100" alt="">
     </div>
-    <div class="wgt" data-booking data-icon="/site/media/sw-icon.png"></div>
-  </main>
+    <p class="plan__sub">15 minuten, vrijblijvend. Je ziet voorbeelden van restaurants zoals het jouwe.</p>
+    <p class="plan__trust">25+ restaurants werken al met ons.</p>
+  </div>
+  <div class="plan__card">
+    <img class="pair" src="/site/restaurants-poster/img/still-cherries.webp" width="1000" height="1100" alt="">
+    <div class="wgt" data-booking data-icon="/site/restaurants-poster/img/sw-icon.png" data-title="Belmoment met Jiang" data-flow="restaurant"></div>
+  </div>
+</main>
 
-  <footer class="plan__foot">
-    <a href="/website">Social Wave Agency</a> · Limburg · <a href="/privacy">Privacy</a>
-  </footer>
+<footer class="foot"><a href="/restaurants">Social Wave Agency</a>, Limburg. <a href="/privacy">Privacy</a></footer>
 
-  <script src="/site/booking.js?v=6"></script>
+<script src="/site/booking.js?v=8"></script>
+<script>
+(() => {
+  // The logo goes back to where the visitor came from on this site (/restaurants, /website, a lead page).
+  try { const r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin && r.pathname !== location.pathname) document.getElementById('home').href = r.pathname + r.search; } catch (e) {}
+
+  /* fitted type, as on /restaurants: every row the same size and the same width, the width axis does the justifying */
+  const poster = document.getElementById('poster'), lede = poster.parentElement, wide = matchMedia('(min-width: 900px)');
+  const LH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lh-shout')) || 0.76;
+  const em = (row, w) => { row.style.fontVariationSettings = `"wght" 900, "wdth" ${w}`; return row.getBoundingClientRect().width / 100; };
+  function fit() {
+    const words = wide.matches ? ['Plan', 'een', 'call.'] : ['Plan een call.'];
+    let rows = [...poster.querySelectorAll('.row')];
+    if (rows.map(r => r.textContent).join('|') !== words.join('|')) {
+      rows.forEach(r => r.remove());
+      rows = words.map((t, i) => { const s = document.createElement('span'); s.className = 'row'; s.textContent = t; poster.insertBefore(s, poster.children[i] || null); return s; });
+    }
+    rows.forEach(r => { r.style.fontSize = '10px'; r.style.letterSpacing = ''; });
+    const W = lede.clientWidth, Hmax = wide.matches ? innerHeight * 0.6 : 0;
+    if (W <= 0) return;
+    rows.forEach(r => { r.style.fontSize = '100px'; });
+    const lo = rows.map(r => em(r, 62)), hi = rows.map(r => em(r, 125));
+    let fs = W / Math.max(...lo);
+    if (Hmax) fs = Math.min(fs, Hmax / (rows.length * LH));
+    if (!wide.matches) fs = Math.min(fs, 96);
+    const target = rows.length === 1 ? Math.min(W, fs * hi[0]) : Math.max(Math.min(W, fs * Math.min(...hi)), fs * Math.max(...lo));
+    rows.forEach((r, i) => {
+      let a = 62, b = 125;
+      if (lo[i] * fs >= target) b = 62; else if (hi[i] * fs <= target) a = 125;
+      else for (let n = 0; n < 10; n++) { const m = (a + b) / 2; if (em(r, m) * fs > target) b = m; else a = m; }
+      const w = Math.round((a + b) / 2 * 10) / 10, got = em(r, w) * fs, n = r.textContent.length;
+      r.style.fontSize = fs.toFixed(2) + 'px';
+      if (target - got > 1 && n > 1) r.style.letterSpacing = ((target - got) / n / fs).toFixed(4) + 'em';
+    });
+  }
+  let t; const refit = () => { clearTimeout(t); t = setTimeout(fit, 80); };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { fit(); window.planReady = true; });
+  addEventListener('resize', refit); wide.addEventListener('change', fit);
+})();
+</script>
 </body>
 </html>
