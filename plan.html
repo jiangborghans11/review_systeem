@@ -50,7 +50,8 @@ a{color:inherit}
 .foot a{text-underline-offset:3px}
 
 @media (min-width:900px){
-  .plan{grid-template-columns:minmax(0,1fr) 430px;align-items:center;align-content:center;justify-items:start;gap:clamp(40px,6vw,104px);padding-block:20px 56px}
+  /* both columns hang from the top, so nothing moves when the card grows with a question */
+  .plan{grid-template-columns:minmax(0,1fr) 430px;align-items:start;align-content:start;justify-items:start;gap:clamp(40px,6vw,104px);padding-block:clamp(20px,calc((100svh - 920px) / 2 + 20px),200px) 56px}
   .still{display:block}
   .pair{display:none}
   .plan .wgt{min-height:570px}
@@ -141,6 +142,23 @@ a{color:inherit}
 .wgt .wgt__done p{margin:12px auto 16px;font-size:16px;color:var(--ink-2);max-width:300px}
 .wgt__meet{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--paper);color:var(--black);font-size:16px;font-weight:700;text-decoration:none}
 
+/* suggestions from Google under the restaurant field (added by the script at the bottom of this page) */
+.sug{list-style:none}
+.sug [role=option]{display:grid;gap:3px;padding:12px 2px;border-bottom:1px solid var(--rule);cursor:pointer;transition:background-color .15s ease,padding .15s ease}
+.sug [role=option] b{font-size:16px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.sug [role=option] span{font-size:14px;line-height:1.25;color:var(--muted)}
+.sug [role=option]:hover,.sug [aria-selected=true]{background:rgba(249,230,222,.1);box-shadow:inset 3px 0 0 var(--pick);padding-left:12px}
+.sug__by{display:flex;justify-content:flex-end;align-items:center;min-height:34px;padding:0 2px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--muted)}
+.sug__by img{display:block;height:16px;width:auto}
+/* wide screens: the list floats over what follows, so the card and the poster next to it stay put */
+@media (min-width:900px){
+  .wgt__group{position:relative}
+  .sug{position:absolute;z-index:5;left:-8px;right:-8px;top:100%;padding:0 8px;background:#000;box-shadow:0 0 0 1px var(--rule),0 22px 44px rgba(0,0,0,.7)}
+  .sug > :last-child{border-bottom:0}
+}
+.wgt p.sug__picked{display:flex;align-items:baseline;gap:10px;padding:10px 2px 0;font-size:14px;line-height:1.3;color:var(--ink-2)}
+.sug__picked::before{content:"";flex:none;width:6px;height:11px;margin-left:3px;border:solid var(--pick);border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}
+
 /* the restaurant questions: booking.js brings its own rules for these, the .pl prefix outranks them */
 .pl .wgt__seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;margin-bottom:14px;background:none;border-radius:0;box-shadow:none}
 .pl .wgt__seg label{position:relative;cursor:pointer}
@@ -195,6 +213,86 @@ a{color:inherit}
 
 <script src="/site/booking.js?v=8"></script>
 <script>
+/* The restaurant field looks the place up on Google (through /api/places, so the key stays on the server).
+   Picking a suggestion fills in the name and sends the Google Maps link of that place along with the booking:
+   booking.js reads data-site when it books, and that value lands in the calendar invite.
+   A name typed without picking still books. If the lookup is not set up or fails, this stays a plain field. */
+(() => {
+  const mount = document.querySelector('[data-booking]'), input = document.getElementById('wCompany');
+  if (!mount || !input || input.hidden) return;
+  const list = document.createElement('ul'), note = document.createElement('p');
+  list.className = 'sug'; list.id = 'wCompanyList'; list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', 'Restaurants op Google'); list.hidden = true;
+  note.className = 'sug__picked'; note.hidden = true;
+  input.after(list, note);
+  let off = false, live = false, timer = 0, seq = 0, items = [], active = -1, quiet = false;
+  const cache = new Map();
+
+  function close() { list.hidden = true; active = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
+  function unpick() { if (mount.dataset.placeId) { delete mount.dataset.placeId; mount.removeAttribute('data-site'); } note.hidden = true; }
+  function mark(i) {
+    active = i;
+    [...list.querySelectorAll('[role=option]')].forEach((li, k) => li.setAttribute('aria-selected', String(k === i)));
+    if (i >= 0) input.setAttribute('aria-activedescendant', 'wCompanyOpt' + i); else input.removeAttribute('aria-activedescendant');
+  }
+  function pick(p) {
+    quiet = true; input.value = p.name; input.dispatchEvent(new Event('input', { bubbles: true })); quiet = false;
+    mount.dataset.placeId = p.id;
+    if (p.id.length <= 140) mount.setAttribute('data-site', 'https://www.google.com/maps/place/?q=place_id:' + p.id);
+    note.textContent = p.sub || 'Gevonden op Google'; note.hidden = false;
+    close();
+    if (matchMedia('(pointer: coarse)').matches) input.blur();
+  }
+  function render(found) {
+    items = found; list.textContent = '';
+    if (!items.length) return close();
+    items.forEach((p, i) => {
+      const li = document.createElement('li'), b = document.createElement('b');
+      li.id = 'wCompanyOpt' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
+      b.textContent = p.name; li.append(b);
+      if (p.sub) { const sp = document.createElement('span'); sp.textContent = p.sub; li.append(sp); }
+      li.addEventListener('pointerdown', e => e.preventDefault());           // keep the focus in the field
+      li.addEventListener('click', () => pick(p));
+      list.append(li);
+    });
+    const by = document.createElement('li'), logo = new Image();
+    by.className = 'sug__by'; by.setAttribute('role', 'presentation');
+    logo.alt = 'Powered by Google'; logo.width = 144; logo.height = 18;
+    logo.onerror = () => { by.textContent = 'powered by Google'; };
+    logo.src = 'https://maps.gstatic.com/mapfiles/api-3/images/powered-by-google-on-non-white3_hdpi.png';
+    by.append(logo); list.append(by);
+    list.hidden = false; active = -1; input.setAttribute('aria-expanded', 'true');
+    // phones: lift the field to the top so the list is not behind the keyboard
+    if (matchMedia('(pointer: coarse)').matches) { const y = input.getBoundingClientRect().top; if (y > 150) scrollBy({ top: y - 110, behavior: 'smooth' }); }
+  }
+  function look(q) {
+    if (cache.has(q)) return render(cache.get(q));
+    const mine = ++seq;
+    fetch('/api/places?q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' } })
+      .then(r => { if (r.status === 503 || r.status === 403) off = true; return r.ok ? r.json() : null; })
+      .then(j => {
+        if (!j || !j.ok) return mine === seq && close();
+        if (!live) { live = true; input.setAttribute('autocomplete', 'off'); input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-controls', list.id); }
+        cache.set(q, j.places || []);
+        if (mine === seq && document.activeElement === input && input.value.replace(/\s+/g, ' ').trim() === q) render(j.places || []);
+      })
+      .catch(() => { if (mine === seq) close(); });
+  }
+  input.addEventListener('input', () => {
+    if (quiet) return;
+    unpick(); clearTimeout(timer);
+    const q = input.value.replace(/\s+/g, ' ').trim();
+    if (off || q.length < 3) { seq++; return close(); }
+    timer = setTimeout(() => look(q), 230);
+  });
+  input.addEventListener('keydown', e => {
+    if (list.hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = items.length; mark(((active + (e.key === 'ArrowDown' ? 1 : -1)) % n + n) % n); }
+    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(items[active]); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(); }
+  });
+  input.addEventListener('blur', () => setTimeout(close, 120));
+})();
+
 (() => {
   // The logo goes back to where the visitor came from on this site (/restaurants, /website, a lead page).
   try { const r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin && r.pathname !== location.pathname) document.getElementById('home').href = r.pathname + r.search; } catch (e) {}
