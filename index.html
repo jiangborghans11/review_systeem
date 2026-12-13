@@ -5,18 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="WLpwmsWaJOoKcBDp0jbA-7vwSU7-26ZrDXS5cb-cN3k">
 <link rel="canonical" href="https://www.socialwave-agency.nl/">
-<title>Social Wave voor restaurants — Volle tafels, ook op dinsdag</title>
-<meta name="description" content="Nu extra reserveringen, straks hoger op Google. 25+ restaurants werken al met ons, van Limburg tot de Dam in Amsterdam.">
+<title>Marketing voor restaurants: volle tafels, ook op dinsdag | Social Wave</title>
+<meta name="description" content="Social Wave is het marketingbureau voor restaurants. Meer reserveringen op rustige dagen en meer Google-reviews. 25+ restaurants werken al met ons, van Limburg tot de Dam in Amsterdam.">
 <meta name="theme-color" content="#F9E6DE">
 <meta property="og:title" content="Volle tafels. Ook op dinsdag.">
 <meta property="og:description" content="Wij maken van lege stoelen vaste gasten. 25+ restaurants werken al met ons.">
 <meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="Social Wave">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.socialwave-agency.nl/">
 <meta property="og:image" content="https://www.socialwave-agency.nl/site/restaurants-poster/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.socialwave-agency.nl/#org", "name": "Social Wave", "alternateName": "Social Wave Agency", "url": "https://www.socialwave-agency.nl/", "logo": "https://www.socialwave-agency.nl/site/media/apple-touch-icon.png", "image": "https://www.socialwave-agency.nl/site/restaurants-poster/og.jpg", "description": "Marketingbureau voor restaurants: meer reserveringen op rustige dagen en meer Google-reviews.", "areaServed": {"@type": "Country", "name": "Nederland"}, "address": {"@type": "PostalAddress", "addressRegion": "Limburg", "addressCountry": "NL"}, "sameAs": ["https://www.instagram.com/socialwave.nl/"], "knowsAbout": ["Restaurant marketing", "Google-reviews", "Google-bedrijfsprofiel", "Social media voor horeca"]}, {"@type": "WebSite", "@id": "https://www.socialwave-agency.nl/#site", "url": "https://www.socialwave-agency.nl/", "name": "Social Wave", "inLanguage": "nl", "publisher": {"@id": "https://www.socialwave-agency.nl/#org"}}, {"@type": "Service", "name": "Marketing voor restaurants", "serviceType": "Restaurant marketing", "provider": {"@id": "https://www.socialwave-agency.nl/#org"}, "areaServed": {"@type": "Country", "name": "Nederland"}, "audience": {"@type": "BusinessAudience", "name": "Restaurants en horeca"}, "url": "https://www.socialwave-agency.nl/"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Hoe werkt het?", "acceptedAnswer": {"@type": "Answer", "text": "Dat laten we je zien in een gesprek van 15 minuten, met voorbeelden van restaurants zoals het jouwe."}}, {"@type": "Question", "name": "Ik heb geen tijd voor marketing.", "acceptedAnswer": {"@type": "Answer", "text": "Hoeft ook niet. Wij regelen alles van begin tot eind. Jij keurt alleen goed."}}, {"@type": "Question", "name": "Werkt het voor mijn restaurant?", "acceptedAnswer": {"@type": "Answer", "text": "Van tapasbar tot fine dining, van Kerkrade tot de Dam. Het werkte tot nu toe voor 25+ restaurants."}}]}]}</script>
 <link rel="icon" type="image/png" href="/site/media/favicon.png">
 <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
 <link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -414,6 +416,7 @@ html[lang="nl"] .voice figcaption small{display:none}
     <nav aria-label="Footer">
       <a href="#results" data-en="Results">Resultaten</a>
       <a href="#faq" data-en="Questions">Vragen</a>
+      <a href="/restaurant-marketing" data-en="Tips for restaurants">Tips voor restaurants</a>
       <a href="https://www.instagram.com/socialwave.nl/">Instagram</a>
       <a href="/website">Social Wave</a>
       <a href="/privacy">Privacy</a>
@@ -439,7 +442,7 @@ html[lang="nl"] .voice figcaption small{display:none}
   root.classList.toggle('dive', wantDive());
 
   /* ---- language: Dutch at home, English for visitors from elsewhere, and a switch that remembers ---- */
-  const TITLE = { nl: document.title, en: document.title.replace('voor restaurants', 'for restaurants').replace('Volle tafels, ook op dinsdag', 'Full tables, even on Tuesdays') };
+  const TITLE = { nl: document.title, en: document.title.replace('voor restaurants', 'for restaurants').replace('volle tafels, ook op dinsdag', 'full tables, even on Tuesdays') };
   let saved = null; try { saved = localStorage.getItem('sw-lang'); } catch (e) {}
   let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
   const dutchHere = /^Europe\/(Amsterdam|Brussels)$/.test(tz) || (navigator.languages || [navigator.language || '']).some(l => /^nl\b/i.test(l));
