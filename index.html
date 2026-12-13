@@ -140,6 +140,17 @@ button{font:inherit;color:inherit}
 .logotext{font-family:"Didot","Bodoni 72","Bodoni MT",Georgia,serif;font-size:19px;letter-spacing:.3em;text-transform:uppercase;text-align:center;line-height:1;white-space:nowrap}
 .logotext small{display:block;margin-top:7px;font-size:8px;letter-spacing:.4em}
 @media (min-width:900px){.trust{grid-template-columns:minmax(0,17em) 1fr;align-items:center;gap:44px}.logos{flex-wrap:nowrap;justify-content:space-between;gap:22px}.logos li{flex:0 1 auto}.logos img{max-height:66px;max-width:min(124px,100%)}}
+/* phones: a tighter section, and the seven logos in two rows (four, then three) */
+@media (max-width:899px){
+  .midweek{padding-block:clamp(36px,9vw,56px) clamp(40px,10vw,60px)}
+  .midweek .lead{margin-top:16px}
+  .trust{margin-top:30px;padding-top:20px;gap:18px}
+  .logos{gap:20px 4%}
+  .logos li{flex:0 0 22%}
+  .logos img{max-height:46px}
+  .logos__leuf img{max-height:50px}
+  .logotext{font-size:13px;letter-spacing:.24em}
+}
 
 /* ---------- results ---------- */
 .results__head{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end}
