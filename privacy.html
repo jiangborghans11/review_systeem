@@ -6,33 +6,20 @@
   <title>Privacyverklaring · Social Wave</title>
   <meta name="description" content="Hoe Social Wave Agency omgaat met je gegevens.">
   <link rel="canonical" href="https://www.socialwave-agency.nl/privacy">
-  <meta name="theme-color" content="#fbfbfd">
+  <meta name="theme-color" content="#F9E6DE">
   <link rel="icon" type="image/png" href="/site/media/favicon.png">
   <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/site/site.css?v=7">
-  <style>
-    .legal { position: relative; z-index: 1; width: min(720px, 100% - 32px); margin: 0 auto; padding: 96px 0 72px; }
-    .legal h1 { font-size: clamp(34px, 6vw, 48px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; }
-    .legal .updated { margin-top: 10px; font-size: 14px; color: var(--faint); }
-    .legal .card { margin-top: 32px; background: #fff; border-radius: 28px; padding: 32px; box-shadow: 0 0 0 .5px rgba(0,0,0,.06), 0 18px 50px rgba(30,60,120,.08); }
-    .legal h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-top: 28px; }
-    .legal h2:first-child { margin-top: 0; }
-    .legal p, .legal li { font-size: 16px; line-height: 1.6; color: var(--ink-2); margin-top: 8px; }
-    .legal ul { padding-left: 20px; }
-    .legal a { color: var(--blue); }
-    @media (max-width: 600px) { .legal .card { padding: 22px; border-radius: 24px; } }
-  </style>
+  <link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/sw-restaurants/sw.css?v=3">
 </head>
-<body class="plan-page">
-  <div class="glow--plan" aria-hidden="true"></div>
-  <a href="/website" class="plan__back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><img src="/site/media/sw-icon.png" alt="">Social Wave</a>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><img src="/site/media/sw-icon.png" alt=""><span>Social Wave</span></a>
+  </header>
 
   <main class="legal">
-    <h1>Privacyverklaring</h1>
-    <p class="updated">Laatst bijgewerkt: 20 november 2026</p>
+    <h1 class="shout">Privacy</h1>
+    <p class="updated">Laatst bijgewerkt: 14 december 2026</p>
 
     <div class="card">
       <h2>Wie we zijn</h2>
@@ -67,6 +54,14 @@
       </ul>
       <p>Het gebruik en de overdracht van gegevens die Social Wave via Google-API’s ontvangt, voldoet aan de <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, inclusief de Limited Use-vereisten.</p>
 
+      <h2 id="logins">Gedeelde logins (SW Restaurants)</h2>
+      <p>Restaurants die met Social Wave werken, kunnen via hun persoonlijke aanmeldlink (socialwave-agency.nl/sw-restaurants/aanmelden) hun bedrijfsgegevens invullen en logins met ons delen, bijvoorbeeld van hun reserveringssysteem of sociale media.</p>
+      <ul>
+        <li><b>Waarvoor:</b> alleen om die systemen in opdracht van het restaurant te beheren.</li>
+        <li><b>Hoe het is opgeslagen:</b> in onze eigen database bij Supabase in de EU (Frankfurt). Wachtwoorden worden versleuteld opgeslagen (AES-256) en komen nooit terug op de pagina van het restaurant. Alleen beheerders van Social Wave kunnen ze inzien, en elke keer dat dat gebeurt wordt gelogd.</li>
+        <li><b>Wijzigen en verwijderen:</b> het restaurant kan een login altijd zelf wijzigen of verwijderen via dezelfde link. Stopt de samenwerking, dan verwijderen we de logins.</li>
+      </ul>
+
       <h2>Hoe lang we ze bewaren</h2>
       <p>Zolang dat nodig is voor ons contact. Word je geen klant, dan verwijderen we je gegevens uiterlijk twee jaar na ons laatste contact.</p>
 
@@ -88,8 +83,8 @@
     </div>
   </main>
 
-  <footer class="plan__foot">
-    <a href="/website">Social Wave Agency</a> · Limburg
+  <footer class="foot">
+    <a href="/">Social Wave</a> · Limburg
   </footer>
 </body>
 </html>
