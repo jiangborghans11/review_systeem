@@ -7,58 +7,64 @@
   <meta name="description" content="Koppel je Google-bedrijfsprofiel aan Social Wave. Eén keer inloggen, daarna hoef je niets meer te doen.">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#fbfbfd">
+  <meta name="theme-color" content="#F9E6DE">
   <meta property="og:title" content="Koppel je Google-profiel">
   <meta property="og:description" content="Eén keer inloggen met Google, daarna regelt Social Wave de rest.">
-  <meta property="og:image" content="https://www.socialwave-agency.nl/site/media/apple-touch-icon.png">
+  <meta property="og:image" content="https://www.socialwave-agency.nl/site/restaurants-poster/og.jpg">
   <link rel="icon" type="image/png" href="/site/media/favicon.png">
   <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
-  <link rel="stylesheet" href="/site/site.css?v=7">
+  <link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/sw-restaurants/sw.css?v=2">
   <!--
     Public page of Google-profielen (Social Wave OS). Link: /koppel?c=<one-time code> (made in the OS).
     Google sends the client back here (?code=…&state=… or ?error=…&state=…); this page hands both to the edge
     function gbp-connect, which swaps the code for tokens on the server. No token ever reaches this page.
   -->
   <style>
-    .koppel { width: min(520px, 100%); background: #fff; border-radius: var(--r-xl); padding: 34px 28px 30px; box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 30px 80px rgba(30,60,120,.12); text-align: center; }
-    .koppel .g { width: 56px; height: 56px; margin: 0 auto 18px; border-radius: 16px; display: grid; place-items: center; background: var(--tile); }
-    .koppel .g svg { width: 30px; height: 30px; }
-    .koppel h1 { font-size: clamp(26px, 6.4vw, 34px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.1; }
-    .koppel .lead { margin-top: 10px; color: var(--muted); font-size: 17px; }
-    .koppel .lead b { color: var(--ink); font-weight: 600; }
-    .stappen { list-style: none; text-align: left; margin: 22px 0 24px; display: grid; gap: 10px; }
-    .stappen li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; font-size: 16px; color: var(--ink-2); }
-    .stappen li span { width: 26px; height: 26px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font-weight: 700; font-size: 14px; display: grid; place-items: center; }
-    .koppel .btn { width: 100%; height: 54px; font-weight: 600; }
-    .koppel .btn:disabled { opacity: .6; cursor: default; }
-    .klein { margin-top: 14px; font-size: 14px; color: var(--faint); line-height: 1.45; }
-    .klein a { color: var(--blue); }
-    .keuze { display: grid; gap: 10px; margin: 20px 0 22px; text-align: left; }
-    .keuze label { display: flex; gap: 12px; align-items: flex-start; padding: 15px 16px; border-radius: var(--r-sm); background: var(--tile); cursor: pointer; transition: background .2s, box-shadow .2s; }
-    .keuze label:has(input:checked) { background: var(--blue-soft); box-shadow: 0 0 0 2px var(--blue-2); }
-    .keuze input { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--blue-2); }
-    .keuze b { display: block; font-weight: 600; font-size: 16px; }
-    .keuze small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
-    .spinner { width: 34px; height: 34px; margin: 6px auto 16px; border-radius: 50%; border: 3.5px solid var(--blue-soft); border-top-color: var(--blue-2); animation: draai .8s linear infinite; }
-    @keyframes draai { to { transform: rotate(360deg); } }
-    .fout h1 { font-size: clamp(24px, 6vw, 30px); }
-    .hidden { display: none !important; }
-    @media (max-width: 520px) { .koppel { padding: 28px 20px 24px; border-radius: var(--r-lg); } .plan { padding-top: 76px; } }
+    /* Poster style of the homepage (shared tokens and buttons in /sw-restaurants/sw.css). */
+    .koppel-page{max-width:640px;margin-inline:auto;padding:clamp(26px,6vw,60px) var(--gut) 60px;display:grid;gap:clamp(18px,3vw,26px)}
+    .koppel-page .shout{font-size:clamp(54px,15vw,112px)}
+    .koppel{display:grid;gap:18px}
+    .koppel h1{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 84;text-transform:uppercase;font-size:clamp(30px,7vw,44px);line-height:.92;letter-spacing:-.01em}
+    .koppel .lead{font-size:clamp(18px,2.4vw,21px);text-wrap:pretty}
+    .koppel .g{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--milk)}
+    .koppel .g svg{width:28px;height:28px}
+    .stappen{display:grid;gap:12px}
+    .stappen li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;font-size:16.5px;font-weight:500}
+    .stappen li span{width:32px;height:32px;border-radius:50%;background:var(--cherry);color:var(--milk);font-family:var(--display);font-weight:900;font-size:16px;display:grid;place-items:center}
+    .koppel .btn{width:100%;min-height:58px;font-size:17.5px}
+    .klein{font-size:14.5px;color:var(--soft);line-height:1.45}
+    .klein a{font-weight:700;text-underline-offset:3px}
+    .tip{padding:14px 16px;border-radius:var(--r-sm);background:var(--milk);font-size:15.5px}
+    .keuze{display:grid;gap:10px}
+    .keuze label{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;border-radius:var(--r-sm);background:var(--milk);cursor:pointer;transition:background-color .15s ease,box-shadow .15s ease}
+    .keuze label:has(input:checked){background:var(--white);box-shadow:inset 0 0 0 2px var(--ink)}
+    .keuze input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--cherry)}
+    .keuze b{display:block;font-weight:800;font-size:16.5px}
+    .keuze small{display:block;color:var(--soft);font-size:14.5px;margin-top:2px}
+    .koppel .spinner{margin:8px auto}
+    .koppel--busy{justify-items:center;text-align:center}
+    .ok{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--stem);color:var(--white);font-size:30px;font-weight:900}
+    .foot{padding:0 var(--gut) 40px;text-align:center;font-size:14px;color:var(--faint)}
+    .foot a{text-underline-offset:3px}
+    .hidden{display:none !important}
   </style>
 </head>
-<body class="plan-page">
-  <div class="glow--plan" aria-hidden="true"></div>
-  <a href="/website" class="plan__back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><img src="/site/media/sw-icon.png" alt="">Social Wave</a>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><img src="/site/media/sw-icon.png" alt=""><span>Social Wave</span></a>
+  </header>
 
-  <main class="plan">
-    <section class="koppel" id="box" aria-live="polite">
+  <main class="koppel-page">
+    <h1 class="shout" aria-hidden="true">Google</h1>
+    <section class="koppel koppel--busy card" id="box" aria-live="polite">
       <div class="spinner"></div>
       <p class="lead">Even laden…</p>
     </section>
   </main>
 
-  <footer class="plan__foot">
-    <a href="/website">Social Wave Agency</a> · Limburg · <a href="/privacy">Privacy</a>
+  <footer class="foot">
+    <a href="/">Social Wave</a> · Limburg · <a href="/privacy">Privacy</a>
   </footer>
 
   <script>
@@ -87,12 +93,12 @@
     const clearCode = () => { try { sessionStorage.removeItem(STORE); localStorage.removeItem(STORE); } catch {} };
 
     function busy(text) {
-      box.className = 'koppel';
+      box.className = 'koppel koppel--busy card';
       box.innerHTML = `<div class="spinner"></div><p class="lead">${esc(text)}</p>`;
     }
 
     function intro(company) {
-      box.className = 'koppel';
+      box.className = 'koppel card';
       box.innerHTML = `
         <div class="g">${G}</div>
         <h1>Koppel je Google-profiel</h1>
@@ -102,8 +108,8 @@
           <li><span>2</span>Geef Social Wave toestemming om je bedrijfsprofiel te beheren.</li>
           <li><span>3</span>Klaar. Je hoeft daarna niets meer te doen.</li>
         </ol>
-        ${IN_APP ? `<p class="klein" style="margin:0 0 14px;color:var(--ink-2)"><b>Tip:</b> Google laat je niet inloggen in deze app. Tik rechtsboven op ••• en kies <b>Openen in browser</b> (Safari of Chrome).</p>` : ''}
-        <button class="btn btn--blue" id="go" type="button">Koppel je Google-profiel</button>
+        ${IN_APP ? `<p class="tip"><b>Tip:</b> Google laat je niet inloggen in deze app. Tik rechtsboven op ••• en kies <b>Openen in browser</b> (Safari of Chrome).</p>` : ''}
+        <button class="btn" id="go" type="button">Koppel je Google-profiel</button>
         <p class="klein">Je deelt geen wachtwoord met ons. Je kunt de toegang altijd intrekken in je Google-account. <a href="/privacy#google-profielen">Zo gaan we om met je gegevens</a>.</p>`;
       document.getElementById('go').onclick = start;
     }
@@ -120,13 +126,13 @@
     }
 
     function kies(list, state, company) {
-      box.className = 'koppel';
+      box.className = 'koppel card';
       box.innerHTML = `
         <h1>Welk bedrijf is het?</h1>
         <p class="lead">Je Google-account beheert meer dan één profiel. Kies ${company ? `het profiel van <b>${esc(company)}</b>` : 'het juiste profiel'}.</p>
         <form id="kies"><div class="keuze">
           ${list.map((l, n) => `<label><input type="radio" name="loc" value="${l.i}" ${n === 0 ? 'checked' : ''}><span><b>${esc(l.title || 'Zonder naam')}</b>${l.address ? `<small>${esc(l.address)}</small>` : ''}</span></label>`).join('')}
-        </div><button class="btn btn--blue" type="submit" id="ok">Dit is mijn bedrijf</button></form>`;
+        </div><button class="btn" type="submit" id="ok">Dit is mijn bedrijf</button></form>`;
       document.getElementById('kies').onsubmit = async (e) => {
         e.preventDefault();
         const v = new FormData(e.target).get('loc');
@@ -139,14 +145,14 @@
 
     function klaar(title) {
       clearCode();
-      box.className = 'koppel sent';
-      box.innerHTML = `<span class="done__ring done__ring--lg"></span>
+      box.className = 'koppel card';
+      box.innerHTML = `<span class="ok" aria-hidden="true">✓</span>
         <h1>Gelukt, je hoeft niets meer te doen.</h1>
         <p class="lead">${title ? `<b>${esc(title)}</b> is gekoppeld. ` : ''}Social Wave neemt het vanaf hier over. Je kunt dit venster sluiten.</p>`;
       // Came from the restaurant's own page (/sw-restaurants/aanmelden): offer the way back.
       let back = ''; try { back = localStorage.getItem('sw-koppel-back') || ''; localStorage.removeItem('sw-koppel-back'); } catch {}
       if (/^\/sw-restaurants\/aanmelden\?c=[A-Za-z0-9_-]{40,64}$/.test(back)) {
-        box.insertAdjacentHTML('beforeend', `<a class="btn btn--blue" style="margin-top:22px" href="${esc(back)}">Terug naar je pagina</a>`);
+        box.insertAdjacentHTML('beforeend', `<a class="btn" href="${esc(back)}">Terug naar je pagina</a>`);
       }
     }
 
@@ -167,9 +173,9 @@
       if (reason === 'gebruikt' || reason === 'klaar') clearCode();
       const [title, text, retry] = MSG[reason] || MSG.fout;
       const canRetry = retry && getCode();
-      box.className = 'koppel fout';
+      box.className = 'koppel card';
       box.innerHTML = `<div class="g">${G}</div><h1>${esc(title)}</h1><p class="lead">${esc(reason === 'fout' && message ? message : text)}</p>
-        ${canRetry ? '<p style="margin-top:22px"><button class="btn btn--blue" id="go" type="button">Probeer opnieuw</button></p>' : ''}`;
+        ${canRetry ? '<button class="btn" id="go" type="button">Probeer opnieuw</button>' : ''}`;
       if (canRetry) document.getElementById('go').onclick = start;
     }
 
