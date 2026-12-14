@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aanmelden bij Social Wave</title>
+<meta name="description" content="Zet in een paar minuten alles klaar voor Social Wave: je gegevens, je Google-profiel en je logins.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F9E6DE">
+<meta property="og:title" content="Aanmelden bij Social Wave">
+<meta property="og:description" content="Zet in een paar minuten alles klaar: je gegevens, je Google-profiel en je logins.">
+<meta property="og:image" content="https://www.socialwave-agency.nl/site/restaurants-poster/og.jpg">
+<link rel="icon" type="image/png" href="/site/media/favicon.png">
+<link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
+<link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/sw-restaurants/sw.css?v=1">
+<!--
+  The restaurant's own page of SW Restaurants. Link: /sw-restaurants/aanmelden?c=<code> (made on /sw-restaurants).
+  First visit: sign up (business details). After that the same link is their page: connect the Google profile
+  (the existing /koppel flow) and add or change logins. Passwords go to the edge function `sw-restaurants`, are
+  stored encrypted and never come back to this page.
+  Local preview with made-up data: http://localhost:<port>/sw-restaurants/aanmelden?mock (add &stap=2 for the overview).
+-->
+<style>
+.page{max-width:760px;margin-inline:auto;padding:clamp(26px,6vw,64px) var(--gut) 80px;display:grid;gap:clamp(20px,3.4vw,32px)}
+.page .shout{font-size:clamp(58px,17vw,150px)}
+.hello{display:grid;gap:14px}
+.steps{display:grid;gap:clamp(14px,2.4vw,20px)}
+.step{display:grid;gap:16px}
+.step__head{display:flex;align-items:flex-start;gap:14px}
+.step__n{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--cherry);color:var(--milk);font-family:var(--display);font-weight:900;font-size:20px}
+.step.is-done .step__n{background:var(--stem)}
+.step__head h2{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 86;text-transform:uppercase;font-size:clamp(26px,4.6vw,36px);line-height:.95;letter-spacing:-.01em}
+.step__head p{margin-top:5px;color:var(--soft);font-size:16px}
+.step__head .pill{margin-left:auto;margin-top:8px}
+.glink{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r-sm);background:var(--milk)}
+.glink svg{flex:none;width:30px;height:30px}
+.glink b{display:block;font-weight:800}
+.glink span{display:block;color:var(--soft);font-size:15px}
+.logins li{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--rule)}
+.logins li:first-child{border-top:0;padding-top:0}
+.logins b{display:block;font-weight:800}
+.logins span{display:block;color:var(--soft);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logins div{min-width:0;margin-right:auto}
+.safe{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--soft)}
+.safe svg{flex:none;width:18px;height:18px;margin-top:2px;stroke:var(--stem);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pw{position:relative}
+.pw .input{padding-right:74px}
+.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:8px 10px;border:0;background:none;font-weight:700;font-size:14px;color:var(--soft)}
+.foot{padding:0 var(--gut) 40px;text-align:center;font-size:14px;color:var(--faint)}
+.foot a{text-underline-offset:3px}
+.bad{max-width:520px;display:grid;gap:14px;justify-items:center}
+.bad h1{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 84;text-transform:uppercase;font-size:clamp(38px,9vw,60px);line-height:.9;color:var(--cherry)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/site/media/sw-icon.png" alt=""><span>Social Wave</span></a>
+</header>
+
+<div id="app"><div class="center"><div class="spinner"></div></div></div>
+<footer class="foot"><a href="/">Social Wave</a> · <a href="/privacy">Privacy</a></footer>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+(() => {
+const ENDPOINT = 'https://urlpudzyeumiunaireeh.supabase.co/functions/v1/sw-restaurants';
+const qs = new URLSearchParams(location.search);
+const MOCK = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && qs.has('mock');
+const CODE = (qs.get('c') || '').trim();
+const $ = (s, el = document) => el.querySelector(s);
+const app = $('#app'), dlg = $('#dlg');
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1c4.2-3.8 6.6-9.5 6.6-16.2z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.7-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2.2 20.4 2.2 24s.8 7 2.3 10l7.3-5.7z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+let toastTimer;
+function toast(text) {
+  const t = $('#toast');
+  t.textContent = text; t.classList.add('is-on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('is-on'), 2400);
+}
+
+async function call(action, extra = {}) {
+  if (MOCK) return mock(action, extra);
+  try {
+    const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ side: 'portal', action, code: CODE, ...extra }) });
+    if (r.status === 503) return { ok: false, reason: 'niet_klaar' };
+    return await r.json();
+  } catch {
+    return { ok: false, reason: 'netwerk', message: 'Geen verbinding. Probeer het zo opnieuw.' };
+  }
+}
+
+let S = null; // { step, name, details, google, logins }
+
+function bad(reason) {
+  const [h, p] = reason === 'netwerk' ? ['Geen verbinding', 'Controleer je internet en probeer het opnieuw.']
+    : reason === 'niet_klaar' ? ['Nog even geduld', 'Deze pagina wordt nog klaargezet. Probeer het later opnieuw.']
+    : ['Deze link werkt niet', 'Controleer of je de hele link hebt geopend, of vraag Social Wave om een nieuwe.'];
+  app.innerHTML = `<div class="center"><div class="bad"><h1>${h}</h1><p class="lead">${p}</p>${reason === 'netwerk' ? '<button class="btn" onclick="location.reload()">Opnieuw</button>' : ''}</div></div>`;
+}
+
+const RES = ['Zenchef', 'Formitable', 'Resengo', 'TheFork', 'Guestplan', 'Tebi', 'OpenTable', 'Eet.nu', 'Couverts', 'Geen reserveringssysteem'];
+function detailsForm(d, button) {
+  return `<form class="form" id="df" novalidate>
+    <label class="field"><span>Naam van je restaurant</span><input class="input" name="company" maxlength="120" required value="${esc(d.company)}" autocomplete="organization"></label>
+    <div class="form__two">
+      <label class="field"><span>Jouw naam</span><input class="input" name="contact_name" maxlength="120" required value="${esc(d.contact_name)}" autocomplete="name"></label>
+      <label class="field"><span>Plaats</span><input class="input" name="city" maxlength="80" value="${esc(d.city)}" autocomplete="address-level2"></label>
+    </div>
+    <div class="form__two">
+      <label class="field"><span>E-mailadres</span><input class="input" name="email" type="email" maxlength="200" required value="${esc(d.email)}" autocomplete="email"></label>
+      <label class="field"><span>Telefoon</span><input class="input" name="phone" type="tel" maxlength="40" value="${esc(d.phone)}" autocomplete="tel"></label>
+    </div>
+    <div class="form__two">
+      <label class="field"><span>Website <i>(mag leeg)</i></span><input class="input" name="website" maxlength="300" value="${esc(d.website)}" autocapitalize="off" placeholder="jouwrestaurant.nl"></label>
+      <label class="field"><span>Reserveringssysteem</span><input class="input" name="reservation_system" maxlength="80" value="${esc(d.reservation_system)}" list="res" placeholder="Bijv. Zenchef">
+        <datalist id="res">${RES.map((x) => `<option>${x}</option>`).join('')}</datalist></label>
+    </div>
+    <p class="err" id="dfErr" hidden></p>
+    <button class="btn btn--wide" type="submit">${button}</button>
+  </form>`;
+}
+function wireDetails(after) {
+  const f = $('#df'), err = $('#dfErr'), btn = $('button[type=submit]', f), label = btn.textContent;
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    err.hidden = true; btn.disabled = true; btn.textContent = 'Even geduld…';
+    const r = await call('signup', Object.fromEntries(new FormData(f)));
+    btn.disabled = false; btn.textContent = label;
+    if (!r.ok) {
+      err.textContent = r.message || 'Dat lukte niet. Probeer het zo opnieuw.'; err.hidden = false;
+      if (f.elements[r.reason]) f.elements[r.reason].focus();
+      return;
+    }
+    S = r; after();
+  };
+}
+
+function signup() {
+  app.innerHTML = `<main class="page">
+    <div class="hello"><h1 class="shout">Welkom</h1>
+      <p class="lead">Fijn dat je er bent${S.name ? `, <b>${esc(S.name)}</b>` : ''}. Vul je gegevens in, daarna koppel je je Google-profiel en deel je je logins. Klaar in een paar minuten.</p></div>
+    <section class="card">${detailsForm(S.details, 'Meld je aan')}</section>
+  </main>`;
+  wireDetails(() => { overview(); scrollTo(0, 0); });
+}
+
+function overview() {
+  const g = S.google, linked = g.status === 'gekoppeld';
+  app.innerHTML = `<main class="page">
+    <div class="hello"><p class="eyebrow">Social Wave × ${esc(S.name)}</p><h1 class="shout">Jouw pagina</h1>
+      <p class="lead">Hier regel je alles wat wij van je nodig hebben. Bewaar deze link: je kunt altijd terugkomen om iets toe te voegen of te wijzigen.</p></div>
+    <div class="steps">
+      <section class="card step${linked ? ' is-done' : ''}">
+        <div class="step__head"><span class="step__n">${linked ? '✓' : '1'}</span><div><h2>Google-profiel</h2><p>${linked ? 'Gekoppeld. Wij houden je reviews en je profiel bij.' : 'Zo zien wij je reviews en kunnen we je profiel bijhouden. Je deelt geen wachtwoord.'}</p></div></div>
+        ${linked ? `<div class="glink">${G}<div><b>${esc(g.title || S.name)}</b><span>${g.rating != null ? `${Number(g.rating).toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ★ · ${g.review_count ?? 0} reviews` : 'Gekoppeld'}</span></div></div>`
+          : `${g.status === 'verlopen' ? '<p class="err">De koppeling is verlopen. Koppel je profiel opnieuw.</p>' : ''}<button class="btn btn--wide" id="google" type="button">Koppel je Google-profiel</button>`}
+      </section>
+
+      <section class="card step${S.logins.length ? ' is-done' : ''}">
+        <div class="step__head"><span class="step__n">${S.logins.length ? '✓' : '2'}</span><div><h2>Logins</h2><p>Van je reserveringssysteem, Instagram, Facebook en wat we verder voor je beheren.</p></div></div>
+        ${S.logins.length ? `<ul class="logins">${S.logins.map((l) => `<li><div><b>${esc(l.label)}</b><span>${esc(l.username || '')}${l.username && l.has_secret ? ' · ' : ''}${l.has_secret ? 'wachtwoord bewaard' : ''}</span></div><button class="linkbtn" data-edit="${esc(l.id)}">Wijzig</button></li>`).join('')}</ul>` : ''}
+        <button class="btn ${S.logins.length ? 'btn--line' : ''} btn--wide" id="add" type="button">+ Login toevoegen</button>
+        <p class="safe">${LOCK}<span>Wachtwoorden worden versleuteld bewaard. Alleen Social Wave kan ze inzien, en ze komen nooit terug op deze pagina.</span></p>
+      </section>
+
+      <section class="card step is-done">
+        <div class="step__head"><span class="step__n">✓</span><div><h2>Je gegevens</h2><p>${esc([S.details.contact_name, S.details.email, S.details.phone].filter(Boolean).join(' · '))}</p></div></div>
+        <button class="linkbtn" id="edit" type="button" style="justify-self:start">Gegevens wijzigen</button>
+      </section>
+    </div>
+  </main>`;
+  const go = $('#google');
+  if (go) go.onclick = async () => {
+    go.disabled = true; go.textContent = 'Even geduld…';
+    const r = await call('google');
+    if (r.ok && r.url) {
+      try { localStorage.setItem('sw-koppel-back', location.pathname + location.search); } catch {}
+      location.href = r.url; return;
+    }
+    go.disabled = false; go.textContent = 'Koppel je Google-profiel';
+    toast(r.message || 'Dat lukte niet. Probeer het zo opnieuw.');
+  };
+  $('#add').onclick = () => loginDialog(null);
+  app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => loginDialog(S.logins.find((l) => l.id === b.dataset.edit))));
+  $('#edit').onclick = () => {
+    showDialog(`<div class="dlg"><h2>Je gegevens</h2>${detailsForm(S.details, 'Bewaar')}<div class="dlg__row"><button class="linkbtn" type="button" data-close>Annuleer</button></div></div>`);
+    wireDetails(() => { dlg.close(); toast('Bewaard'); overview(); });
+  };
+}
+
+function showDialog(html) {
+  dlg.innerHTML = html;
+  if (!dlg.open) dlg.showModal();
+  dlg.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => dlg.close()));
+}
+dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+function loginDialog(l) {
+  showDialog(`<form class="dlg" id="lf"><h2>${l ? 'Login wijzigen' : 'Login toevoegen'}</h2>
+    <label class="field"><span>Waarvoor is deze login?</span><input class="input" name="label" maxlength="80" required list="labels" value="${esc(l?.label || '')}" placeholder="Bijv. Reserveringssysteem" autocomplete="off">
+      <datalist id="labels"><option>Reserveringssysteem</option><option>Instagram</option><option>Facebook</option><option>Website</option><option>Kassasysteem</option><option>Thuisbezorgd</option><option>TripAdvisor</option></datalist></label>
+    <label class="field"><span>Website om in te loggen <i>(mag leeg)</i></span><input class="input" name="url" maxlength="300" value="${esc(l?.url || '')}" placeholder="Bijv. app.zenchef.com" autocomplete="off" autocapitalize="off"></label>
+    <label class="field"><span>Gebruikersnaam of e-mailadres</span><input class="input" name="username" maxlength="200" value="${esc(l?.username || '')}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label class="field"><span>Wachtwoord${l?.has_secret ? ' <i>(leeg laten = blijft zoals het is)</i>' : ''}</span>
+      <span class="pw"><input class="input" name="secret" type="password" maxlength="500" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="${l?.has_secret ? '••••••••' : ''}"><button type="button" id="eye">Toon</button></span></label>
+    <label class="field"><span>Iets wat we moeten weten? <i>(mag leeg)</i></span><textarea class="input" name="note" maxlength="500" rows="2" placeholder="Bijv. er komt een code per sms naar mijn telefoon">${esc(l?.note || '')}</textarea></label>
+    <p class="err" id="lfErr" hidden></p>
+    <div class="dlg__row">${l ? '<button class="linkbtn linkbtn--danger" type="button" id="del">Verwijder</button>' : '<button class="linkbtn" type="button" data-close>Annuleer</button>'}<button class="btn" type="submit">Bewaar</button></div></form>`);
+  const f = $('#lf');
+  $('#eye').onclick = () => { const on = f.secret.type === 'password'; f.secret.type = on ? 'text' : 'password'; $('#eye').textContent = on ? 'Verberg' : 'Toon'; };
+  const done = (r, said) => { S.logins = r.logins; dlg.close(); toast(said); overview(); };
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $('button[type=submit]', f); btn.disabled = true;
+    const r = await call('login_save', { login: { ...(l ? { id: l.id } : {}), label: f.label.value, url: f.url.value, username: f.username.value, secret: f.secret.value, note: f.note.value } });
+    if (!r.ok) { btn.disabled = false; const er = $('#lfErr'); er.textContent = r.message || 'Bewaren lukte niet. Probeer het zo opnieuw.'; er.hidden = false; return; }
+    done(r, 'Bewaard');
+  };
+  if (l) $('#del').onclick = async () => {
+    if (!confirm(`De login "${l.label}" verwijderen?`)) return;
+    const r = await call('login_delete', { id: l.id });
+    if (r.ok) done(r, 'Verwijderd'); else toast(r.message || 'Dat lukte niet.');
+  };
+}
+
+// ───────────── Made-up data for the local preview ─────────────
+const M = MOCK && { step: qs.get('stap') === '2' ? 'overzicht' : 'aanmelden', name: 'De Proeverij',
+  details: { company: 'De Proeverij', contact_name: qs.get('stap') === '2' ? 'Sanne Jansen' : '', email: qs.get('stap') === '2' ? 'sanne@proeverij.example' : '', phone: '', city: '', website: '', reservation_system: '' },
+  google: { status: qs.get('g') ? 'gekoppeld' : 'niet_gekoppeld', title: 'De Proeverij', rating: 4.7, review_count: 88 }, logins: [] };
+function mock(action, b) {
+  if (action === 'open') return { ok: true, ...M };
+  if (action === 'signup') { if (!/@/.test(b.email || '')) return { ok: false, reason: 'email', message: 'Dat e-mailadres klopt niet helemaal.' }; Object.assign(M.details, b); M.name = b.company; M.step = 'overzicht'; return { ok: true, ...M }; }
+  if (action === 'google') return { ok: false, message: 'In het voorbeeld kun je niet koppelen.' };
+  if (action === 'login_save') { const l = b.login.id ? M.logins.find((x) => x.id === b.login.id) : (M.logins.push({ id: 'l' + Date.now() }), M.logins.at(-1)); Object.assign(l, { label: b.login.label, url: b.login.url, username: b.login.username, note: b.login.note, has_secret: !!b.login.secret || !!l.has_secret }); return { ok: true, logins: M.logins }; }
+  if (action === 'login_delete') { M.logins = M.logins.filter((x) => x.id !== b.id); return { ok: true, logins: M.logins }; }
+  return { ok: false };
+}
+
+(async () => {
+  if (!MOCK && !/^[A-Za-z0-9_-]{40,64}$/.test(CODE)) return bad('ongeldig');
+  const r = await call('open');
+  if (!r.ok) return bad(r.reason);
+  S = r;
+  S.step === 'aanmelden' ? signup() : overview();
+})();
+})();
+</script>
+</body>
+</html>
