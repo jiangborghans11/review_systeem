@@ -143,6 +143,11 @@
       box.innerHTML = `<span class="done__ring done__ring--lg"></span>
         <h1>Gelukt, je hoeft niets meer te doen.</h1>
         <p class="lead">${title ? `<b>${esc(title)}</b> is gekoppeld. ` : ''}Social Wave neemt het vanaf hier over. Je kunt dit venster sluiten.</p>`;
+      // Came from the restaurant's own page (/sw-restaurants/aanmelden): offer the way back.
+      let back = ''; try { back = localStorage.getItem('sw-koppel-back') || ''; localStorage.removeItem('sw-koppel-back'); } catch {}
+      if (/^\/sw-restaurants\/aanmelden\?c=[A-Za-z0-9_-]{40,64}$/.test(back)) {
+        box.insertAdjacentHTML('beforeend', `<a class="btn btn--blue" style="margin-top:22px" href="${esc(back)}">Terug naar je pagina</a>`);
+      }
     }
 
     const MSG = {

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SW Restaurants</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F9E6DE">
+<link rel="icon" type="image/png" href="/site/media/favicon.png">
+<link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
+<link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/sw-restaurants/sw.css?v=1">
+<!--
+  SW Restaurants: Jiang's overview of the restaurants Social Wave works for. Per restaurant: how the Google reviews
+  are doing (Google-profielen module, edge function `gbp`) and the logins the restaurant shared (edge function
+  `sw-restaurants`, admins only). New restaurants come in through an aanmeldlink made here (/sw-restaurants/aanmelden).
+  Sign-in: the session of Social Wave OS or Notities on this device, the personal link (#k=), or a mail code.
+  Local preview with made-up data: http://localhost:<port>/sw-restaurants/?mock
+-->
+<style>
+.intro{padding:clamp(28px,6vw,70px) 0 clamp(18px,3vw,34px);display:grid;gap:clamp(14px,2vw,22px)}
+.intro .lead{max-width:30em}
+
+/* the rail: every restaurant one tap away */
+.rail{position:sticky;top:66px;z-index:30;background:rgba(249,230,222,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--rule)}
+.rail__in{display:flex;gap:8px;overflow-x:auto;padding:10px var(--gut);scrollbar-width:none;max-width:calc(var(--maxw) + 2 * var(--gut));margin-inline:auto}
+.rail__in::-webkit-scrollbar{display:none}
+.rail a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;background:var(--white);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap;transition:background-color .15s ease,color .15s ease}
+.rail a small{font-weight:700;font-size:13px;color:var(--cherry)}
+.rail a .dot{width:8px;height:8px;border-radius:50%;background:var(--lacquer)}
+.rail a:hover{background:var(--milk-2)}
+.rail a.is-on{background:var(--ink);color:var(--milk)}
+.rail a.is-on small{color:var(--milk)}
+
+.list{display:grid;gap:clamp(18px,3vw,30px);padding:clamp(20px,3vw,34px) 0 90px}
+.resto{scroll-margin-top:136px}
+.resto__head{display:grid;gap:14px 30px;align-items:end;padding-bottom:clamp(16px,2.4vw,24px);border-bottom:2px solid var(--ink)}
+.resto h2{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 82;text-transform:uppercase;line-height:.86;letter-spacing:-.012em;color:var(--cherry);font-size:clamp(38px,6.4vw,84px);overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-weight:500;color:var(--soft);font-size:15.5px}
+.meta a{text-underline-offset:3px}
+.score{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+.score b{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 84;font-size:clamp(54px,7vw,92px);line-height:.8;letter-spacing:-.02em}
+.score .stars{font-size:19px}
+.score small{display:block;font-weight:600;font-size:14.5px;color:var(--soft);margin-top:4px}
+@media (min-width:760px){.resto__head{grid-template-columns:1fr auto}}
+
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:clamp(16px,2.4vw,24px)}
+.tile{padding:14px 16px;border-radius:var(--r-sm);background:var(--milk)}
+.tile b{display:block;font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 88;font-size:clamp(26px,3.4vw,38px);line-height:1}
+.tile span{display:block;margin-top:5px;font-weight:600;font-size:13.5px;line-height:1.25;color:var(--soft)}
+.tile--alert{background:var(--cherry);color:var(--milk)}
+.tile--alert span{color:rgba(249,230,222,.85)}
+
+.cols{display:grid;gap:clamp(22px,3vw,40px);margin-top:clamp(20px,3vw,30px)}
+@media (min-width:900px){.cols{grid-template-columns:1.25fr 1fr}}
+.block h3{display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--cherry);margin-bottom:10px}
+.block h3 .linkbtn{margin-left:auto;font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink)}
+
+.review{padding:14px 0;border-top:1px solid var(--rule)}
+.review:first-of-type{border-top:0;padding-top:4px}
+.review__top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.review__top b{font-weight:700}
+.review p{margin-top:6px;font-size:16px;line-height:1.42;white-space:pre-line;overflow-wrap:anywhere}
+.review p.is-cut{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.review__reply{margin-top:10px;padding:10px 14px;border-radius:var(--r-sm);background:var(--milk);font-size:15px;white-space:pre-line}
+.review__reply b{display:block;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-bottom:3px}
+.review__act{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px}
+.review textarea{margin-top:10px}
+
+.login{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--rule)}
+.login:first-of-type{border-top:0;padding-top:4px}
+.login__top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.login__top b{font-weight:800;font-size:17px}
+.login__top .linkbtn{font-size:14px}
+.login__top i{flex:1}
+.kv{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;font-size:15.5px}
+.kv dt{color:var(--soft);font-weight:600;font-size:13.5px}
+.kv dd{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv dd.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px}
+.login__note{font-size:14.5px;color:var(--soft);white-space:pre-line}
+
+.empty{padding:18px;border-radius:var(--r-sm);background:var(--milk);font-weight:500;color:var(--soft);font-size:15.5px}
+.empty b{color:var(--ink)}
+.empty .btn{margin-top:12px}
+.resto__foot{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:clamp(20px,3vw,28px);padding-top:16px;border-top:1px solid var(--rule);font-size:15px}
+.resto__foot .linkbtn--danger{margin-left:auto}
+
+.resto--wait{display:grid;gap:14px 24px;align-items:center}
+.resto--wait h2{font-size:clamp(30px,4.4vw,52px)}
+@media (min-width:760px){.resto--wait{grid-template-columns:1fr auto}}
+.resto--wait .acts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+
+.linkbox{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 16px;border-radius:var(--r-sm);background:var(--milk)}
+.linkbox code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
+.or{display:flex;align-items:center;gap:12px;color:var(--faint);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--rule)}
+
+.gate{width:min(440px,100%);display:grid;gap:18px;text-align:left}
+.gate h1{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 82;text-transform:uppercase;font-size:clamp(46px,12vw,74px);line-height:.82;color:var(--cherry)}
+@media (max-width:560px){.top .btn span.wide,.top #refresh{display:none}.tiles{grid-template-columns:1fr 1fr 1fr}.tile{padding:12px}.rail{top:66px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/sw-restaurants"><img src="/site/media/sw-icon.png" alt=""><span>SW Restaurants</span></a>
+  <button class="btn btn--line btn--sm" id="refresh" type="button" hidden>Ververs</button>
+  <button class="btn btn--sm" id="new" type="button" hidden>+ <span class="wide">Nieuwe&nbsp;</span>aanmeldlink</button>
+</header>
+
+<div id="app"><div class="center"><div class="spinner"></div></div></div>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+'use strict';
+(() => {
+const SUPABASE_URL = 'https://urlpudzyeumiunaireeh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_1J_6ec5TzuQxRR5xhEEe5g_5uNAYooq';
+const FN = SUPABASE_URL + '/functions/v1/';
+const KEY_STORE = 'swn:key'; // the personal link of Notities: the same key opens this page on Jiang's own devices
+const MOCK = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('mock');
+
+const $ = (s, el = document) => el.querySelector(s);
+const app = $('#app'), dlg = $('#dlg');
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nl = (n, d = 1) => Number(n).toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
+const stars = (n) => `<span class="stars" aria-label="${n} van 5 sterren">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
+function ago(v) {
+  if (!v) return '';
+  const days = Math.floor((Date.now() - new Date(v).getTime()) / 864e5);
+  if (days < 1) return 'vandaag';
+  if (days === 1) return 'gisteren';
+  if (days < 14) return `${days} dagen geleden`;
+  if (days < 60) return `${Math.round(days / 7)} weken geleden`;
+  if (days < 365) return `${Math.round(days / 30)} maanden geleden`;
+  return new Date(v).toLocaleDateString('nl-NL', { month: 'short', year: 'numeric' });
+}
+let toastTimer;
+function toast(text) {
+  const t = $('#toast');
+  t.textContent = text; t.classList.add('is-on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('is-on'), 2400);
+}
+async function copy(text, said = 'Gekopieerd') {
+  try { await navigator.clipboard.writeText(text); toast(said); }
+  catch { prompt('Kopieer:', text); }
+}
+
+// ───────────── Sign-in ─────────────
+const clients = MOCK ? [] : ['sw-os-auth', 'sw-notion-auth'].map((storageKey) =>
+  window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey } }));
+let sb = clients[0];
+
+function takeKeyFromUrl() {
+  const m = location.hash.match(/^#k=([A-Za-z0-9_-]{32,200})$/);
+  if (!m) return;
+  try { localStorage.setItem(KEY_STORE, m[1]); } catch {}
+  history.replaceState(null, '', location.pathname + location.search);
+}
+async function enterWithKey() {
+  let k = ''; try { k = localStorage.getItem(KEY_STORE) || ''; } catch {}
+  if (!k) return false;
+  try {
+    const r = await fetch(FN + 'os-pages', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'enter', key: k }) });
+    const j = await r.json();
+    if (!j.token_hash) return false;
+    const { error } = await sb.auth.verifyOtp({ token_hash: j.token_hash, type: 'magiclink' });
+    return !error;
+  } catch { return false; }
+}
+async function findSession() {
+  for (const c of clients) {
+    const { data } = await c.auth.getSession();
+    if (data.session) { sb = c; return true; }
+  }
+  return false;
+}
+async function token() {
+  const { data } = await sb.auth.getSession();
+  return data.session?.access_token || '';
+}
+
+async function call(fn, body) {
+  if (MOCK) return mock(fn, body);
+  try {
+    const r = await fetch(FN + fn, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + await token() }, body: JSON.stringify(body) });
+    if (r.status === 401) return { ok: false, reason: 'unauthorized' };
+    if (r.status === 503) return { ok: false, reason: 'niet_klaar', message: 'Het systeem is nog niet helemaal ingesteld.' };
+    return await r.json();
+  } catch {
+    return { ok: false, reason: 'netwerk', message: 'Geen verbinding. Probeer het zo opnieuw.' };
+  }
+}
+const api = (body) => call('sw-restaurants', body);
+const gbp = (body) => call('gbp', body);
+
+function gate(msg = '') {
+  $('#new').hidden = $('#refresh').hidden = true;
+  app.innerHTML = `<div class="center"><form class="gate card" id="gate">
+    <h1>Inloggen</h1>
+    <p class="soft">Vul je e-mailadres in. Je krijgt een code in je mail.</p>
+    <label class="field"><span>E-mailadres</span><input class="input" name="email" type="email" autocomplete="email" required></label>
+    <label class="field" id="codeField" hidden><span>Code uit de mail</span><input class="input" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
+    <p class="err" id="gateErr" ${msg ? '' : 'hidden'}>${esc(msg)}</p>
+    <button class="btn btn--wide" type="submit">Stuur code</button>
+  </form></div>`;
+  const f = $('#gate'), err = $('#gateErr'), btn = $('button', f);
+  let sent = false;
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    err.hidden = true; btn.disabled = true;
+    const email = f.email.value.trim().toLowerCase();
+    if (!sent) {
+      const { data, error } = await sb.functions.invoke('os-login', { body: { email } });
+      btn.disabled = false;
+      if (error || !data?.ok) { err.textContent = 'Dit adres heeft geen toegang, of de mail kon niet weg.'; err.hidden = false; return; }
+      sent = true; $('#codeField').hidden = false; f.code.required = true; f.code.focus(); btn.textContent = 'Log in';
+      return;
+    }
+    const { error } = await sb.auth.verifyOtp({ email, token: f.code.value.trim(), type: 'email' });
+    btn.disabled = false;
+    if (error) { err.textContent = 'Die code klopt niet (meer). Probeer het opnieuw.'; err.hidden = false; return; }
+    await sb.rpc('os_claim_membership');
+    load();
+  };
+}
+
+// ───────────── The overview ─────────────
+let items = [];
+const openReply = new Set(); // review names with the reply box open
+const moreReviews = new Set(); // restaurant ids showing all cached reviews
+
+function summary() {
+  const live = items.filter((r) => r.google.status === 'gekoppeld' && r.google.rating != null);
+  const avg = live.length ? live.reduce((s, r) => s + r.google.rating, 0) / live.length : null;
+  const open = items.reduce((s, r) => s + (r.google.unanswered || 0), 0);
+  const n = items.filter((r) => r.state === 'aangemeld').length;
+  const parts = [`<b>${n}</b> ${n === 1 ? 'restaurant' : 'restaurants'}`];
+  if (avg != null) parts.push(`gemiddeld <b>${nl(avg)}</b> op Google`);
+  parts.push(open ? `<b>${open}</b> ${open === 1 ? 'review wacht' : 'reviews wachten'} op antwoord` : 'alle reviews beantwoord');
+  return parts.join(' · ');
+}
+
+function reviewHtml(r, v) {
+  const who = v.anonymous ? 'Anoniem' : v.reviewer || 'Google-gebruiker';
+  const open = openReply.has(v.name);
+  return `<li class="review" data-review="${esc(v.name)}">
+    <div class="review__top">${v.stars ? stars(v.stars) : ''}<b>${esc(who)}</b><span class="faint small">${esc(ago(v.created_at))}</span>${v.reply ? '' : '<span class="pill">Wacht op antwoord</span>'}</div>
+    ${v.comment ? `<p class="is-cut" data-act="uncut">${esc(v.comment)}</p>` : '<p class="faint">Alleen sterren, geen tekst.</p>'}
+    ${v.reply ? `<div class="review__reply"><b>Jullie antwoord</b>${esc(v.reply)}</div>` : ''}
+    ${open ? `<textarea class="input" rows="4" placeholder="Schrijf een antwoord…">${esc(v.draft || v.reply || '')}</textarea>
+      <div class="review__act"><button class="btn btn--sm" data-act="send">Plaats op Google</button><button class="linkbtn" data-act="draft">Schrijf concept</button><button class="linkbtn" data-act="close">Annuleer</button></div>`
+      : `<div class="review__act"><button class="linkbtn" data-act="reply">${v.reply ? 'Wijzig antwoord' : 'Beantwoord'}</button></div>`}
+  </li>`;
+}
+
+function loginHtml(l) {
+  return `<li class="login" data-login="${esc(l.id)}">
+    <div class="login__top"><b>${esc(l.label)}</b>${l.added_by === 'sw' ? '<span class="pill pill--ink">Door ons toegevoegd</span>' : ''}<i></i>
+      ${l.url ? `<a class="linkbtn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Open</a>` : ''}<button class="linkbtn" data-act="edit-login">Wijzig</button></div>
+    <dl class="kv">
+      ${l.username ? `<dt>Gebruiker</dt><dd>${esc(l.username)}</dd><button class="linkbtn small" data-act="copy-user">Kopieer</button>` : ''}
+      ${l.has_secret ? `<dt>Wachtwoord</dt><dd class="mono" data-secret>••••••••••</dd><span><button class="linkbtn small" data-act="show">Toon</button> · <button class="linkbtn small" data-act="copy-secret">Kopieer</button></span>` : ''}
+    </dl>
+    ${l.note ? `<p class="login__note">${esc(l.note)}</p>` : ''}
+  </li>`;
+}
+
+function restoHtml(r) {
+  if (r.state !== 'aangemeld') {
+    return `<article class="resto resto--wait card" id="r-${esc(r.id)}" data-id="${esc(r.id)}">
+      <div><span class="pill${r.state === 'geopend' ? ' pill--ink' : ''}">${r.state === 'geopend' ? 'Link geopend, nog niet aangemeld' : 'Uitgenodigd'}</span>
+        <h2 style="margin-top:10px">${esc(r.name)}</h2><p class="meta">Link gemaakt ${esc(ago(r.created_at))}</p></div>
+      <div class="acts"><button class="btn btn--sm" data-act="copy-link">Kopieer aanmeldlink</button><button class="linkbtn linkbtn--danger" data-act="remove">Verwijder</button></div>
+    </article>`;
+  }
+  const g = r.google, c = r.contact || {};
+  const linked = g.status === 'gekoppeld';
+  const shown = moreReviews.has(r.id) ? r.reviews : r.reviews.slice(0, 4);
+  const meta = [c.city, r.reservation_system, c.name,
+    c.phone ? `<a href="tel:${esc(c.phone.replace(/[^+\d]/g, ''))}">${esc(c.phone)}</a>` : '',
+    c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''].filter(Boolean).map((x) => (x.startsWith('<a') ? x : esc(x)));
+  return `<article class="resto card" id="r-${esc(r.id)}" data-id="${esc(r.id)}">
+    <header class="resto__head">
+      <div><h2>${esc(r.name)}</h2>${meta.length ? `<p class="meta">${meta.map((m) => `<span>${m}</span>`).join('')}</p>` : ''}</div>
+      ${linked && g.rating != null ? `<div class="score"><b>${nl(g.rating)}</b><div>${stars(Math.round(g.rating))}<small>${g.review_count ?? 0} reviews op Google</small></div></div>` : ''}
+    </header>
+    ${linked ? `<div class="tiles">
+      <div class="tile"><b>${r.stats.last30}</b><span>nieuwe reviews in 30 dagen${r.stats.last30_avg != null ? ` · gem. ${nl(r.stats.last30_avg)}` : ''}</span></div>
+      <div class="tile${g.unanswered ? ' tile--alert' : ''}"><b>${g.unanswered ?? 0}</b><span>wacht op antwoord${r.stats.low_open ? ` · ${r.stats.low_open} met 3 sterren of minder` : ''}</span></div>
+      <div class="tile"><b>${r.logins.length}</b><span>${r.logins.length === 1 ? 'login' : 'logins'} gedeeld</span></div>
+    </div>` : ''}
+    <div class="cols">
+      <section class="block">
+        <h3>Google-reviews${linked && g.maps_uri ? `<a class="linkbtn" href="${esc(g.maps_uri)}" target="_blank" rel="noopener noreferrer">Open op Google</a>` : ''}</h3>
+        ${linked ? (r.reviews.length ? `<ul>${shown.map((v) => reviewHtml(r, v)).join('')}</ul>${r.reviews.length > 4 && !moreReviews.has(r.id) ? `<button class="linkbtn" data-act="more" style="margin-top:8px">Toon meer reviews</button>` : ''}`
+          : `<p class="empty">${g.sync_error ? esc(g.sync_error) : g.synced_at ? 'Nog geen reviews op Google.' : 'Reviews worden opgehaald…'}</p>`)
+        : `<div class="empty"><b>${g.status === 'verlopen' ? 'De Google-koppeling is verlopen.' : 'Google-profiel nog niet gekoppeld.'}</b><br>Het restaurant koppelt het zelf via de aanmeldlink, of stuur direct een koppel-link.<br><button class="btn btn--sm" data-act="google-link">Kopieer koppel-link</button></div>`}
+      </section>
+      <section class="block">
+        <h3>Logins<button class="linkbtn" data-act="add-login">+ Login</button></h3>
+        ${r.logins.length ? `<ul>${r.logins.map(loginHtml).join('')}</ul>` : '<p class="empty">Nog geen logins gedeeld. Het restaurant kan ze zelf toevoegen via de aanmeldlink.</p>'}
+      </section>
+    </div>
+    <footer class="resto__foot"><button class="linkbtn" data-act="copy-link">Kopieer aanmeldlink</button>${c.website ? `<a class="linkbtn" href="${esc(c.website)}" target="_blank" rel="noopener noreferrer">Website</a>` : ''}<button class="linkbtn linkbtn--danger" data-act="remove">Verwijder uit overzicht</button></footer>
+  </article>`;
+}
+
+function render() {
+  $('#new').hidden = $('#refresh').hidden = false;
+  if (!items.length) {
+    app.innerHTML = `<section class="wrap intro"><h1 class="shout">Restaurants</h1>
+      <p class="lead">Nog geen restaurants. Maak een aanmeldlink en stuur hem naar het restaurant: zij vullen hun gegevens in, koppelen hun Google-profiel en delen hun logins.</p>
+      <div><button class="btn" id="first" type="button">+ Nieuwe aanmeldlink</button></div></section>`;
+    $('#first').onclick = newLink;
+    return;
+  }
+  const y = scrollY;
+  app.innerHTML = `<section class="wrap intro"><h1 class="shout">Restaurants</h1><p class="lead">${summary()}</p></section>
+    <nav class="rail" aria-label="Restaurants"><div class="rail__in">${items.map((r) => `<a href="#r-${esc(r.id)}">${esc(r.name)}${
+      r.state !== 'aangemeld' ? '<small>uitgenodigd</small>' : r.google.rating != null ? `<small>${nl(r.google.rating)} ★</small>` : ''}${r.google.unanswered ? '<span class="dot" title="Reviews wachten op antwoord"></span>' : ''}</a>`).join('')}</div></nav>
+    <main class="wrap list">${items.map(restoHtml).join('')}</main>`;
+  scrollTo(0, y);
+  watchRail();
+}
+
+let io;
+function watchRail() {
+  io?.disconnect();
+  const links = new Map([...document.querySelectorAll('.rail a')].map((a) => [a.getAttribute('href').slice(1), a]));
+  io = new IntersectionObserver((es) => {
+    for (const e of es) {
+      if (!e.isIntersecting) continue;
+      for (const a of links.values()) a.classList.remove('is-on');
+      const a = links.get(e.target.id);
+      if (a) { a.classList.add('is-on'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    }
+  }, { rootMargin: '-140px 0px -70% 0px' });
+  document.querySelectorAll('.resto').forEach((el) => io.observe(el));
+}
+
+async function load(sync = true) {
+  const r = await api({ action: 'list' });
+  if (!r.ok) {
+    if (r.reason === 'unauthorized') return gate(await token() ? 'Dit account heeft geen toegang tot SW Restaurants.' : '');
+    app.innerHTML = `<div class="center"><div><p class="lead">${esc(r.message || 'Laden lukte niet.')}</p><p style="margin-top:16px"><button class="btn" onclick="location.reload()">Opnieuw</button></p></div></div>`;
+    return;
+  }
+  items = r.items;
+  render();
+  if (sync && items.some((x) => x.google.status === 'gekoppeld')) {
+    const s = await gbp({ action: 'sync' }); // refreshes profiles older than an hour
+    if (s.ok && s.synced) load(false);
+  }
+}
+
+// ───────────── Actions ─────────────
+const find = (id) => items.find((r) => r.id === id);
+
+app.addEventListener('click', async (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const card = el.closest('.resto'), r = card && find(card.dataset.id);
+  const act = el.dataset.act;
+  if (act === 'uncut') return el.classList.remove('is-cut');
+  if (!r) return;
+  const loginEl = el.closest('[data-login]'), login = loginEl && r.logins.find((l) => l.id === loginEl.dataset.login);
+  const revEl = el.closest('[data-review]'), rev = revEl && r.reviews.find((v) => v.name === revEl.dataset.review);
+
+  if (act === 'copy-link') {
+    const x = await api({ action: 'link', id: r.id });
+    return x.ok ? copy(x.url, 'Aanmeldlink gekopieerd') : toast(x.message || 'Dat lukte niet.');
+  }
+  if (act === 'google-link') {
+    const x = await api({ action: 'google_link', id: r.id });
+    return x.ok ? copy(x.url, 'Koppel-link gekopieerd (14 dagen geldig)') : toast(x.message || 'Dat lukte niet.');
+  }
+  if (act === 'remove') {
+    if (!confirm(`${r.name} uit het overzicht halen?\n\nDe aanmeldlink werkt dan niet meer en de gedeelde logins worden verwijderd. De klant in Social Wave OS en de Google-koppeling blijven staan.`)) return;
+    const x = await api({ action: 'remove', id: r.id });
+    if (!x.ok) return toast(x.message || 'Dat lukte niet.');
+    toast('Verwijderd'); return load(false);
+  }
+  if (act === 'more') { moreReviews.add(r.id); return render(); }
+  if (act === 'add-login') return loginDialog(r, null);
+  if (act === 'edit-login' && login) return loginDialog(r, login);
+  if (act === 'copy-user' && login) return copy(login.username, 'Gebruikersnaam gekopieerd');
+  if ((act === 'show' || act === 'copy-secret') && login) {
+    const x = await api({ action: 'reveal', login_id: login.id });
+    if (!x.ok) return toast(x.message || 'Dat lukte niet.');
+    if (act === 'copy-secret') return copy(x.secret, 'Wachtwoord gekopieerd');
+    const dd = $('[data-secret]', loginEl);
+    dd.textContent = x.secret; el.hidden = true;
+    setTimeout(() => { if (dd.isConnected) { dd.textContent = '••••••••••'; el.hidden = false; } }, 30000);
+    return;
+  }
+  if (rev) {
+    if (act === 'reply') { openReply.add(rev.name); render(); return $(`[data-review="${CSS.escape(rev.name)}"] textarea`)?.focus(); }
+    if (act === 'close') { openReply.delete(rev.name); return render(); }
+    const ta = $('textarea', revEl);
+    if (act === 'draft') {
+      el.disabled = true; el.textContent = 'Schrijven…';
+      const x = await gbp({ action: 'draft', review: rev.name, again: !!rev.draft });
+      el.disabled = false; el.textContent = 'Schrijf concept';
+      if (!x.ok) return toast(x.message || 'Een concept schrijven lukte niet.');
+      rev.draft = x.draft; ta.value = x.draft; return ta.focus();
+    }
+    if (act === 'send') {
+      const text = ta.value.trim();
+      if (!text) return ta.focus();
+      el.disabled = true; el.textContent = 'Plaatsen…';
+      const x = await gbp({ action: 'reply', review: rev.name, text });
+      if (!x.ok) { el.disabled = false; el.textContent = 'Plaats op Google'; return toast(x.message || 'Plaatsen lukte niet.'); }
+      const was = !!rev.reply;
+      rev.reply = x.reply; rev.draft = null; openReply.delete(rev.name);
+      if (!was && r.google.unanswered) r.google.unanswered -= 1;
+      toast('Antwoord staat op Google'); return render();
+    }
+  }
+});
+
+function showDialog(html) {
+  dlg.innerHTML = html;
+  if (!dlg.open) dlg.showModal();
+  dlg.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => dlg.close()));
+}
+dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+async function newLink() {
+  showDialog(`<form class="dlg" id="nf"><h2>Nieuwe aanmeldlink</h2>
+    <p class="soft">Stuur de link naar het restaurant. Zij vullen hun gegevens in, koppelen hun Google-profiel en delen hun logins.</p>
+    <label class="field"><span>Naam van het restaurant <i>(mag leeg)</i></span><input class="input" name="rname" maxlength="120" placeholder="Bijv. De Proeverij" autocomplete="off"></label>
+    <div id="have" hidden><p class="or">of</p><label class="field" style="margin-top:14px"><span>Bestaande klant uit Social Wave OS</span><select class="input" name="client"><option value="">Kies een klant…</option></select></label></div>
+    <p class="err" id="nfErr" hidden></p>
+    <div class="dlg__row"><button class="linkbtn" type="button" data-close>Annuleer</button><button class="btn" type="submit">Maak link</button></div></form>`);
+  const f = $('#nf');
+  f.rname.focus();
+  api({ action: 'clients' }).then((x) => {
+    if (!x.ok || !x.clients.length || !f.isConnected) return;
+    f.client.insertAdjacentHTML('beforeend', x.clients.map((c) => `<option value="${esc(c.id)}">${esc(c.company)}${c.city ? ` · ${esc(c.city)}` : ''}</option>`).join(''));
+    $('#have').hidden = false;
+  });
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $('button[type=submit]', f); btn.disabled = true;
+    const x = await api({ action: 'invite', name: f.rname.value, ...(f.client.value ? { client_id: f.client.value } : {}) });
+    if (!x.ok) { btn.disabled = false; const er = $('#nfErr'); er.textContent = x.message || 'Dat lukte niet.'; er.hidden = false; return; }
+    const who = f.client.value ? f.client.selectedOptions[0].textContent.split(' · ')[0] : f.rname.value.trim();
+    const msg = `Hoi! Via deze link zet je in een paar minuten alles klaar voor Social Wave${who ? ` (${who})` : ''}: ${x.url}`;
+    showDialog(`<div class="dlg"><h2>Link klaar</h2>
+      <p class="soft">Deze link is alleen voor ${who ? `<b>${esc(who)}</b>` : 'dit restaurant'}. Het restaurant kan er later mee terugkomen om logins toe te voegen.</p>
+      <div class="linkbox"><code>${esc(x.url)}</code><button class="btn btn--sm" id="cp" type="button">Kopieer</button></div>
+      <div class="dlg__row"><button class="linkbtn" type="button" data-close>Sluit</button><a class="btn btn--line" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(msg)}">Deel via WhatsApp</a></div></div>`);
+    $('#cp').onclick = () => copy(x.url, 'Aanmeldlink gekopieerd');
+    load(false);
+  };
+}
+
+function loginDialog(r, l) {
+  showDialog(`<form class="dlg" id="lf"><h2>${l ? 'Login wijzigen' : 'Login toevoegen'}</h2>
+    <p class="soft">${esc(r.name)}</p>
+    <label class="field"><span>Waarvoor</span><input class="input" name="label" maxlength="80" required list="labels" value="${esc(l?.label || '')}" placeholder="Bijv. Reserveringssysteem" autocomplete="off">
+      <datalist id="labels"><option>Reserveringssysteem</option><option>Instagram</option><option>Facebook</option><option>Google-account</option><option>Website</option><option>Kassasysteem</option><option>Thuisbezorgd</option><option>TripAdvisor</option></datalist></label>
+    <label class="field"><span>Website om in te loggen <i>(mag leeg)</i></span><input class="input" name="url" maxlength="300" value="${esc(l?.url || '')}" placeholder="app.zenchef.com" autocomplete="off" autocapitalize="off"></label>
+    <div class="form__two"><label class="field"><span>Gebruikersnaam</span><input class="input" name="username" maxlength="200" value="${esc(l?.username || '')}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label class="field"><span>Wachtwoord${l?.has_secret ? ' <i>(leeg = blijft zo)</i>' : ''}</span><input class="input" name="secret" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${l?.has_secret ? '••••••••' : ''}"></label></div>
+    <label class="field"><span>Notitie <i>(mag leeg)</i></span><textarea class="input" name="note" maxlength="500" rows="2">${esc(l?.note || '')}</textarea></label>
+    <p class="err" id="lfErr" hidden></p>
+    <div class="dlg__row">${l ? '<button class="linkbtn linkbtn--danger" type="button" id="del">Verwijder login</button>' : '<button class="linkbtn" type="button" data-close>Annuleer</button>'}<button class="btn" type="submit">Bewaar</button></div></form>`);
+  const f = $('#lf');
+  const done = (x) => { if (x.logins) { r.logins = x.logins; render(); } dlg.close(); };
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $('button[type=submit]', f); btn.disabled = true;
+    const x = await api({ action: 'login_save', id: r.id, login: { ...(l ? { id: l.id } : {}), label: f.label.value, url: f.url.value, username: f.username.value, secret: f.secret.value, note: f.note.value } });
+    if (!x.ok) { btn.disabled = false; const er = $('#lfErr'); er.textContent = x.message || 'Bewaren lukte niet.'; er.hidden = false; return; }
+    toast('Bewaard'); done(x);
+  };
+  if (l) $('#del').onclick = async () => {
+    if (!confirm(`De login "${l.label}" verwijderen? Dit kan niet ongedaan worden.`)) return;
+    const x = await api({ action: 'login_delete', id: r.id, login_id: l.id });
+    if (!x.ok) return toast(x.message || 'Dat lukte niet.');
+    toast('Login verwijderd'); done(x);
+  };
+}
+
+$('#new').onclick = newLink;
+$('#refresh').onclick = async () => { const b = $('#refresh'); b.disabled = true; await load(true); b.disabled = false; toast('Bijgewerkt'); };
+
+// ───────────── Made-up data for the local preview ─────────────
+const day = (n) => new Date(Date.now() - n * 864e5).toISOString();
+const M = MOCK && { items: [
+  { id: 'a1', client_id: 'c1', name: 'La Bodega', state: 'aangemeld', created_at: day(40), reservation_system: 'Zenchef',
+    contact: { name: 'Marco', email: 'info@labodega.example', phone: '045 123 45 67', city: 'Heerlen', website: 'https://labodega.example' },
+    google: { status: 'gekoppeld', title: 'La Bodega', rating: 4.6, review_count: 212, unanswered: 2, maps_uri: 'https://maps.google.com', synced_at: day(0), sync_error: null },
+    stats: { last30: 9, last30_avg: 4.7, low_open: 1 },
+    reviews: [
+      { name: 'r1', reviewer: 'Sanne de Vries', stars: 5, comment: 'Heerlijk gegeten! De tapas waren vers en de bediening was supervriendelijk. We komen zeker terug met de hele familie.', created_at: day(1), reply: null },
+      { name: 'r2', reviewer: 'Tom', stars: 2, comment: 'Lang moeten wachten op het hoofdgerecht en het was lauw toen het kwam. Jammer, want de sfeer is goed.', created_at: day(3), reply: null },
+      { name: 'r3', reviewer: 'Ilse Janssen', stars: 5, comment: 'Topavond gehad.', created_at: day(6), reply: 'Dank je wel Ilse, tot snel!' },
+      { name: 'r4', reviewer: 'Peter', stars: 4, comment: null, created_at: day(9), reply: 'Bedankt Peter!' },
+      { name: 'r5', reviewer: 'Noor', stars: 5, comment: 'Beste paella van Limburg.', created_at: day(15), reply: 'Dat horen we graag!' },
+    ],
+    logins: [
+      { id: 'l1', label: 'Reserveringssysteem', url: 'https://app.zenchef.com', username: 'info@labodega.example', note: null, has_secret: true, added_by: 'klant' },
+      { id: 'l2', label: 'Instagram', url: 'https://instagram.com', username: 'labodega.heerlen', note: 'Tweestaps via de telefoon van Marco', has_secret: true, added_by: 'klant' },
+    ] },
+  { id: 'a2', client_id: 'c2', name: 'Brasserie Brazza', state: 'aangemeld', created_at: day(20), reservation_system: 'Formitable',
+    contact: { name: 'Lisa', email: 'lisa@brazza.example', phone: null, city: 'Sittard', website: null },
+    google: { status: 'niet_gekoppeld', rating: null, review_count: null, unanswered: null }, stats: { last30: 0, last30_avg: null, low_open: 0 }, reviews: [], logins: [] },
+  { id: 'a3', client_id: null, name: 'De Proeverij', state: 'uitgenodigd', created_at: day(2), google: { status: 'niet_gekoppeld' }, stats: {}, reviews: [], logins: [] },
+] };
+function mock(fn, b) {
+  if (fn === 'gbp') return b.action === 'draft' ? { ok: true, draft: 'Dank je wel voor je bericht! Wat vervelend dat het wachten lang duurde. We pakken dit op met de keuken en hopen je snel weer te zien.' } : b.action === 'reply' ? { ok: true, reply: b.text } : { ok: true, synced: 0 };
+  if (b.action === 'list') return { ok: true, items: M.items };
+  if (b.action === 'clients') return { ok: true, clients: [{ id: 'x1', company: 'Akropolis', city: 'Geleen' }, { id: 'x2', company: 'La Rossa', city: 'Heerlen' }] };
+  if (b.action === 'invite') { M.items.push({ id: 'n' + Date.now(), client_id: null, name: b.name || 'Nog geen naam', state: 'uitgenodigd', created_at: day(0), google: { status: 'niet_gekoppeld' }, stats: {}, reviews: [], logins: [] }); return { ok: true, url: 'https://www.socialwave-agency.nl/sw-restaurants/aanmelden?c=VOORBEELDvoorbeeldVOORBEELDvoorbeeld1234567' }; }
+  if (b.action === 'link' || b.action === 'google_link') return { ok: true, url: 'https://www.socialwave-agency.nl/sw-restaurants/aanmelden?c=VOORBEELD' };
+  if (b.action === 'reveal') return { ok: true, secret: 'Tapas-2026!' };
+  if (b.action === 'remove') { M.items = M.items.filter((r) => r.id !== b.id); return { ok: true }; }
+  const r = M.items.find((x) => x.id === b.id);
+  if (b.action === 'login_save') { const l = b.login.id ? r.logins.find((x) => x.id === b.login.id) : (r.logins.push({ id: 'l' + Date.now(), added_by: 'sw' }), r.logins.at(-1)); Object.assign(l, { label: b.login.label, url: b.login.url ? 'https://' + b.login.url.replace(/^https?:\/\//, '') : null, username: b.login.username, note: b.login.note, has_secret: !!b.login.secret || !!l.has_secret }); return { ok: true, logins: r.logins }; }
+  if (b.action === 'login_delete') { r.logins = r.logins.filter((x) => x.id !== b.login_id); return { ok: true, logins: r.logins }; }
+  return { ok: false };
+}
+
+// ───────────── Start ─────────────
+(async () => {
+  if (MOCK) return load(false);
+  takeKeyFromUrl();
+  if (await findSession() || await enterWithKey()) return load();
+  gate();
+})();
+})();
+</script>
+</body>
+</html>
