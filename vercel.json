@@ -24,6 +24,11 @@
       "source": "/restaurants",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/website",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }
