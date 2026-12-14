@@ -6,91 +6,88 @@
   <title>Welkomsformulier · Social Wave</title>
   <meta name="description" content="Vertel Social Wave hoe je merk moet overkomen.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#fbfbfd">
+  <meta name="theme-color" content="#F9E6DE">
   <link rel="icon" type="image/png" href="/site/media/favicon.png">
   <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/site/site.css?v=7">
+  <link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/sw-restaurants/sw.css?v=3">
   <style>
-    .plan { justify-content: flex-start; padding-top: 96px; }
-    .welkom, .sent { width: min(620px, 100%); }
-    .welkom { display: grid; gap: 20px; }
-    .deel h2 { margin-bottom: 26px; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
-    .vraag { border: 0; padding-bottom: 26px; margin-bottom: 26px; border-bottom: 1px solid var(--line); min-width: 0; }
+    /* Poster style of the homepage (shared tokens and buttons in /sw-restaurants/sw.css). */
+    .plan { max-width: 700px; margin-inline: auto; padding: clamp(26px, 6vw, 60px) var(--gut) 60px; display: grid; gap: clamp(18px, 3vw, 26px); }
+    .plan__intro { display: grid; gap: 14px; }
+    .plan__intro .shout { font-size: clamp(58px, 17vw, 140px); }
+    .welkom { display: grid; gap: clamp(14px, 2.4vw, 20px); }
+    .welkom .deel { display: block; background: var(--white); border-radius: var(--r); padding: clamp(22px, 4vw, 34px); box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 24px 60px -30px rgba(120,10,25,.28); }
+    .deel h2 { margin-bottom: 24px; font-family: var(--display); font-weight: 900; font-variation-settings: "wght" 900, "wdth" 84; text-transform: uppercase; font-size: clamp(30px, 6vw, 40px); line-height: .9; color: var(--cherry); }
+    .vraag { border: 0; margin: 0 0 26px; padding: 0 0 26px; border-bottom: 1px solid var(--rule); min-width: 0; }
     .deel > .vraag:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
-    .vraag legend, .field > .vraag__titel, .vraag__titel { display: block; padding: 0; color: var(--ink); width: 100%; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
-    .vraag__hint { margin-top: 4px; font-size: 15px; color: var(--muted); }
-    .field > .vraag__hint { padding: 0; font-size: 15px; color: var(--muted); }
-    .vraag .field input, .vraag .field textarea, .vraag > .field input, .vraag > .field textarea { width: 100%; }
-    .field.vraag input, .field.vraag textarea { margin-top: 8px; }
-    .vraag textarea { min-height: 96px; }
+    .vraag legend, .field > .vraag__titel, .vraag__titel { display: block; padding: 0; color: var(--ink); width: 100%; font-size: 18.5px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.25; }
+    .vraag__hint, .field > .vraag__hint { margin-top: 4px; padding: 0; font-size: 15px; font-weight: 500; color: var(--soft); }
+    .welkom input[type="text"], .welkom textarea { width: 100%; min-height: 52px; margin-top: 8px; padding: 13px 16px; border: 0; border-radius: var(--r-sm); background: var(--milk); box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow .15s ease, background-color .15s ease; line-height: 1.4; }
+    .welkom input[type="text"]::placeholder, .welkom textarea::placeholder { color: rgba(0,0,0,.38); }
+    .welkom input[type="text"]:focus, .welkom textarea:focus { outline: 0; background: var(--white); box-shadow: inset 0 0 0 2px var(--ink); }
+    .welkom textarea { min-height: 96px; resize: vertical; display: block; }
     .vraag textarea.groot { min-height: 180px; }
     .keuzes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .hidden { display: none !important; }
 
     .schuif { display: grid; gap: 18px; margin-top: 18px; }
-    .schuif label { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+    .schuif label { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; }
     .schuif label span:first-child { text-align: right; }
-    .schuif input[type="range"] { width: min(240px, 42vw); accent-color: var(--blue-2); }
+    .schuif input[type="range"] { width: min(240px, 42vw); accent-color: var(--cherry); }
 
     .moodboard { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
-    .moodboard button { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 6px; border-radius: 16px; background: var(--tile); transition: transform .25s var(--spring), box-shadow .2s; }
+    .moodboard button { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 6px; border: 0; border-radius: 16px; background: var(--milk); transition: transform .2s ease, box-shadow .2s ease; }
     .moodboard button:active { transform: scale(.97); }
     .moodboard img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; border-radius: 6px; }
     .moodboard button img:first-child { border-radius: 10px 4px 4px 10px; }
     .moodboard button img:last-child { border-radius: 4px 10px 10px 4px; }
     .moodboard button img:nth-child(2) { border-radius: 4px; }
-    .moodboard button:focus-visible { outline: 3px solid rgba(0,113,227,.35); outline-offset: 2px; }
-    .moodboard button[aria-pressed="true"] { background: var(--blue-soft); box-shadow: 0 0 0 3px var(--blue-2); }
-    .moodboard button[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--blue-2); color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
-    .kies-teller { margin-top: 10px; font-size: 14px; color: var(--muted); min-height: 20px; }
+    .moodboard button[aria-pressed="true"] { background: var(--white); box-shadow: 0 0 0 3px var(--cherry); }
+    .moodboard button[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--cherry); color: #fff; font-size: 15px; font-weight: 800; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+    .kies-teller { margin-top: 10px; font-size: 14.5px; font-weight: 600; color: var(--soft); min-height: 20px; }
     .waarom { margin: 8px 0 18px; }
-    .waarom textarea { width: 100%; min-height: 120px; margin-top: 8px; }
-    .waarom.mist .vraag__titel { color: #d70015; }
+    .waarom textarea { min-height: 120px; }
     .opties { display: grid; gap: 8px; margin-top: 14px; }
-    .optie { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r-sm); background: var(--tile); cursor: pointer; font-size: 15px; color: var(--ink-2); line-height: 1.4; transition: background .2s; }
-    .optie:has(input:checked) { background: var(--blue-soft); color: var(--ink); }
-    .optie input { flex: none; width: 20px; height: 20px; margin-top: 1px; accent-color: var(--blue-2); }
-    .naam { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
-    .naam input { width: 100%; }
-    .vraag.mist legend, .vraag.mist .vraag__titel { color: #d70015; }
+    .optie { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r-sm); background: var(--milk); cursor: pointer; font-size: 15.5px; font-weight: 500; line-height: 1.4; transition: background-color .15s ease, box-shadow .15s ease; }
+    .optie:has(input:checked) { background: var(--white); box-shadow: inset 0 0 0 2px var(--ink); }
+    .optie input { flex: none; width: 20px; height: 20px; margin-top: 1px; accent-color: var(--cherry); }
+    .naam { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .vraag.mist legend, .vraag.mist .vraag__titel, .waarom.mist .vraag__titel { color: var(--lacquer); }
 
-    #merkenVeld textarea { width: 100%; margin-top: 8px; }
     #merkenVeld textarea:disabled { opacity: .45; }
     .geen-ref { margin-top: 8px; }
-    .verstuur .form__note { margin-top: 14px; }
+    .verstuur .btn { width: 100%; min-height: 60px; font-size: 18px; }
+    .form__note { margin-top: 14px; text-align: center; font-size: 15px; font-weight: 600; color: var(--soft); min-height: 20px; }
+    .form__note.err { color: var(--lacquer); }
     .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-    .sent { padding-inline: 28px; }
+    .sent { text-align: center; padding: 56px 28px; background: var(--white); border-radius: var(--r); box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 24px 60px -30px rgba(120,10,25,.28); }
+    .sent h3 { font-family: var(--display); font-weight: 900; font-variation-settings: "wght" 900, "wdth" 84; text-transform: uppercase; font-size: clamp(44px, 10vw, 64px); line-height: .9; color: var(--cherry); }
+    .sent p { margin-top: 12px; font-size: 19px; font-weight: 500; }
     .bekijk .verstuur { display: none; }
     .bekijk textarea { resize: none; }
-    .meer .qa { padding: 12px 0; border-top: 1px solid var(--line); }
+    .meer .qa { padding: 12px 0; border-top: 1px solid var(--rule); }
     .meer .qa:first-of-type { border-top: 0; padding-top: 0; }
-    .meer .qa b { display: block; font-size: 15px; font-weight: 600; color: var(--muted); }
+    .meer .qa b { display: block; font-size: 15px; font-weight: 700; color: var(--soft); }
     .meer .qa p { margin-top: 4px; font-size: 17px; white-space: pre-line; }
     .meer .beelden { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
     .meer .beelden img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; }
     .meer .logo { max-width: 200px; max-height: 100px; object-fit: contain; margin-top: 8px; }
     @media (max-width: 760px) {
-      .plan { padding-top: 76px; }
-      .welkom { gap: 14px; }
-      .welkom .deel { padding: 24px 18px; border-radius: var(--r-lg); }
-      .deel h2 { font-size: 24px; }
       .moodboard { grid-template-columns: 1fr; gap: 10px; }
       .schuif label { gap: 8px; font-size: 14px; }
     }
   </style>
 </head>
-<body class="plan-page">
-  <div class="glow--plan" aria-hidden="true"></div>
-
-  <a href="/website" class="plan__back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><img src="/site/media/sw-icon.png" alt="">Social Wave</a>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><img src="/site/media/sw-icon.png" alt=""><span>Social Wave</span></a>
+  </header>
 
   <main class="plan">
     <div class="plan__intro" id="intro">
-      <h1>Welkom bij Social Wave.</h1>
-      <p>Vertel ons hoe je merk moet overkomen, dan kunnen we meteen aan de slag.</p>
+      <h1 class="shout">Welkom</h1>
+      <p class="lead">Vertel ons hoe je merk moet overkomen, dan kunnen we meteen aan de slag.</p>
     </div>
 
     <form class="welkom" id="form" novalidate>
@@ -179,7 +176,7 @@
 
       <div class="verstuur">
         <input type="text" name="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button type="submit" class="btn btn--blue btn--block" id="submit">Versturen</button>
+        <button type="submit" class="btn" id="submit">Versturen</button>
         <p class="form__note" id="note" role="status"></p>
       </div>
     </form>
@@ -190,8 +187,8 @@
     </div>
   </main>
 
-  <footer class="plan__foot">
-    <a href="/website">Social Wave Agency</a> · Limburg · <a href="/privacy">Privacy</a>
+  <footer class="foot">
+    <a href="/">Social Wave</a> · Limburg · <a href="/privacy">Privacy</a>
   </footer>
 
   <script>
