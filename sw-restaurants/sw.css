@@ -88,3 +88,19 @@ dialog::backdrop{background:rgba(60,5,12,.46);-webkit-backdrop-filter:blur(4px);
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+
+/* text pages (/privacy, /google-profielen) */
+.legal{max-width:780px;margin-inline:auto;padding:clamp(26px,6vw,64px) var(--gut) 70px}
+.legal .shout{font-size:clamp(44px,11.5vw,112px);hyphens:auto}
+.legal > .lead{margin-top:16px;max-width:30em}
+.legal .updated{margin-top:14px;font-size:14.5px;font-weight:600;color:var(--soft)}
+.legal .card{margin-top:clamp(20px,3vw,30px)}
+.legal h2{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 88;text-transform:uppercase;font-size:clamp(21px,3vw,26px);line-height:1;letter-spacing:-.005em;margin-top:32px;scroll-margin-top:90px}
+.legal h2:first-child{margin-top:0}
+.legal p,.legal li{font-size:16.5px;line-height:1.58;margin-top:9px}
+.legal ul{padding-left:20px;list-style:disc}
+.legal li::marker{color:var(--cherry)}
+.legal a{font-weight:700;text-underline-offset:3px;text-decoration-thickness:2px}
+.legal a:hover{color:var(--cherry)}
+.foot{padding:0 var(--gut) 40px;text-align:center;font-size:14px;color:var(--faint)}
+.foot a{text-underline-offset:3px}
