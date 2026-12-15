@@ -136,16 +136,33 @@ function computeSlots({ now, busy, holidays, rules = cfg }) {
   return days;
 }
 
-async function availability(now = new Date()) {
+// Per-lead-page exceptions to the 3-week horizon: the page's booking source -> last bookable day (Amsterdam).
+// Prik & Proost (Mark van Veen): may book up to and including 20 Jan 2027 (Jiang, 15 Dec 2026).
+const SOURCE_UNTIL = {
+  'Videopagina prik-proost-leimuiden': '2027-01-20'
+};
+
+// Days ahead to offer for this source: the default horizon, or longer up to its fixed last day.
+function horizonFor(source, now = new Date()) {
+  const until = SOURCE_UNTIL[String(source || '')];
+  if (!until) return cfg.horizonDays;
+  const t = utcToZoned(now);
+  const [y, m, d] = until.split('-').map(Number);
+  const diff = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(t.y, t.m - 1, t.d)) / 864e5);
+  return Math.max(cfg.horizonDays, diff);
+}
+
+async function availability(now = new Date(), source = '') {
   const today = utcToZoned(now);
   const timeMin = now;
-  const end = new Date(Date.UTC(today.y, today.m - 1, today.d + cfg.horizonDays + 1));
+  const horizonDays = horizonFor(source, now);
+  const end = new Date(Date.UTC(today.y, today.m - 1, today.d + horizonDays + 1));
   const timeMax = zonedToUtc(end.getUTCFullYear(), end.getUTCMonth() + 1, end.getUTCDate(), 0);
   // Google (freeBusy) + Jiang's iPhone agenda (published iCloud calendars in ICLOUD_ICS_URLS).
   const [google, icloud, holidays] = await Promise.all([
     getBusy(timeMin, timeMax), getIcsBusy(timeMin, timeMax), getHolidays(timeMin, timeMax)
   ]);
-  return computeSlots({ now, busy: google.concat(icloud), holidays });
+  return computeSlots({ now, busy: google.concat(icloud), holidays, rules: { ...cfg, horizonDays } });
 }
 
 /* ---------- Mail (Gmail API) ---------- */
@@ -185,6 +202,6 @@ const cleanMultiline = (v, max = 3000) => String(v == null ? '' : v).trim().slic
 const isEmail = (v) => /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(v);
 
 module.exports = {
-  cfg, getAccessToken, gapi, availability, computeSlots, getBusy, getHolidays,
+  cfg, getAccessToken, gapi, availability, computeSlots, horizonFor, getBusy, getHolidays,
   zonedToUtc, utcToZoned, sendMail, json, readBody, clean, cleanMultiline, isEmail, ymd
 };
