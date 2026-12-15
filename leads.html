@@ -1124,7 +1124,14 @@ function opensKey(l) {
 // ───────────── Vandaag ─────────────
 function renderToday() {
   const now = Date.now();
+  // Terugbellen on top, as in the app: a call back planned for later the same day ("Terugbellen" as call result).
+  const isCallback = (t) => {
+    const p = t.payload || {};
+    return t.kind === 'call' && p.callback === true && !!p.callback_planned_at
+      && dayKey(new Date(p.callback_planned_at)) === dayKey(new Date(t.due_at));
+  };
   const groups = [
+    ['Terugbellen', isCallback],
     ['Bellen', (t) => t.kind === 'call'],
     ['Opnieuw contact opnemen', (t) => t.kind === 'recontact'],
     ['Versturen', (t) => ['send_first', 'send_followup', 'send_dm'].includes(t.kind)],
@@ -1160,6 +1167,7 @@ function renderToday() {
   for (const [title, f] of groups) {
     let list = S.today.filter((t) => f(t) && !used.has(t.id));
     list.forEach((t) => used.add(t.id));
+    if (title === 'Terugbellen') list.sort((a, b) => new Date(a.due_at) - new Date(b.due_at));
     if (title === 'Bellen') {
       const key = (t) => opensKey(S.leads.find((l) => l.id === t.lead_id));
       list = list.map((t, i) => [t, i]).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).map((x) => x[0]);
