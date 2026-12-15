@@ -141,7 +141,9 @@ function computeSlots({ now, busy, holidays, rules = cfg }) {
 const SOURCE_UNTIL = {
   'Videopagina prik-proost-leimuiden': '2027-01-20',
   // Bistro Hanninkshof: same, up to and including 20 Jan 2027 (Jiang, 15 Dec 2026).
-  'Videopagina bistro-hanninkshof-enschede': '2027-01-20'
+  'Videopagina bistro-hanninkshof-enschede': '2027-01-20',
+  // Restaurant Groenland: same, up to and including 20 Jan 2027 (Jiang, 15 Dec 2026).
+  'Videopagina groenland-driebergen-rijsenburg': '2027-01-20'
 };
 
 // Days ahead to offer for this source: the default horizon, or longer up to its fixed last day.
