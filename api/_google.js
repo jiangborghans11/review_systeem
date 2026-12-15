@@ -139,7 +139,9 @@ function computeSlots({ now, busy, holidays, rules = cfg }) {
 // Per-lead-page exceptions to the 3-week horizon: the page's booking source -> last bookable day (Amsterdam).
 // Prik & Proost (Mark van Veen): may book up to and including 20 Jan 2027 (Jiang, 15 Dec 2026).
 const SOURCE_UNTIL = {
-  'Videopagina prik-proost-leimuiden': '2027-01-20'
+  'Videopagina prik-proost-leimuiden': '2027-01-20',
+  // Bistro Hanninkshof: same, up to and including 20 Jan 2027 (Jiang, 15 Dec 2026).
+  'Videopagina bistro-hanninkshof-enschede': '2027-01-20'
 };
 
 // Days ahead to offer for this source: the default horizon, or longer up to its fixed last day.
