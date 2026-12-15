@@ -294,7 +294,7 @@
 
   function load() {
     loading(); el.fail.hidden = true;
-    return fetch('/api/slots', { headers: { Accept: 'application/json' } })
+    return fetch('/api/slots' + (SOURCE ? '?source=' + encodeURIComponent(SOURCE) : ''), { headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) { state.demo = false; return j.days || []; })
       .catch(function () { if (isLive) throw new Error('down'); state.demo = true; return demoDays(); })

@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
 
   try {
     // Re-check that the slot is still free right now
-    const days = await availability(new Date());
+    const days = await availability(new Date(), source);
     const iso = start.toISOString();
     const stillFree = days.some(d => d.slots.includes(iso));
     if (!stillFree) return json(res, 409, { error: 'slot_taken' });
