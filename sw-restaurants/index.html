@@ -10,11 +10,11 @@
 <link rel="icon" type="image/png" href="/site/media/favicon.png">
 <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
 <link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/sw-restaurants/sw.css?v=3">
+<link rel="stylesheet" href="/sw-restaurants/sw.css?v=4">
 <!--
   SW Restaurants: Jiang's overview of the restaurants Social Wave works for. Per restaurant: how the Google reviews
-  are doing (Google-profielen module, edge function `gbp`) and the logins the restaurant shared (edge function
-  `sw-restaurants`, admins only). New restaurants come in through an aanmeldlink made here (/sw-restaurants/aanmelden).
+  are doing (Google-profielen module, edge function `gbp`), the logins the restaurant shared and the photos it uploaded
+  for the e-mail campaigns (edge function `sw-restaurants`, admins only). New restaurants come in through an aanmeldlink made here (/sw-restaurants/aanmelden).
   Sign-in: the session of Social Wave OS or Notities on this device, the personal link (#k=), or a mail code.
   Local preview with made-up data: http://localhost:<port>/sw-restaurants/?mock
 -->
@@ -83,6 +83,8 @@
 .empty{padding:18px;border-radius:var(--r-sm);background:var(--milk);font-weight:500;color:var(--soft);font-size:15.5px}
 .empty b{color:var(--ink)}
 .empty .btn{margin-top:12px}
+.block--media{margin-top:clamp(22px,3vw,34px)}
+.block--media .media{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .resto__foot{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:clamp(20px,3vw,28px);padding-top:16px;border-top:1px solid var(--rule);font-size:15px}
 .resto__foot .linkbtn--danger{margin-left:auto}
 
@@ -305,6 +307,13 @@ function restoHtml(r) {
         ${r.logins.length ? `<ul>${r.logins.map(loginHtml).join('')}</ul>` : '<p class="empty">Nog geen logins gedeeld. Het restaurant kan ze zelf toevoegen via de aanmeldlink.</p>'}
       </section>
     </div>
+    <section class="block block--media">
+      <h3>Foto's voor campagnes${r.media?.length ? ` · ${r.media.length}<button class="linkbtn" data-act="dl-all">Download alles</button>` : ''}</h3>
+      ${r.media?.length ? `<ul class="media">${r.media.map((m) => `<li class="media__i" data-media="${esc(m.name)}">
+        <a href="${esc(m.url || '#')}" target="_blank" rel="noopener noreferrer" title="${esc(m.label)}">${m.thumb ? `<img src="${esc(m.thumb)}" alt="" loading="lazy">` : `<span class="media__file">${esc((m.label.split('.').pop() || '').toUpperCase())}</span>`}</a>
+        ${m.download ? `<a class="media__dl" href="${esc(m.download)}">Download</a>` : ''}<button class="media__x" type="button" data-act="del-media" aria-label="Verwijder">×</button></li>`).join('')}</ul>`
+        : '<p class="empty">Nog geen foto\'s. Het restaurant uploadt ze zelf via de aanmeldlink.</p>'}
+    </section>
     <footer class="resto__foot"><button class="linkbtn" data-act="copy-link">Kopieer aanmeldlink</button>${c.website ? `<a class="linkbtn" href="${esc(c.website)}" target="_blank" rel="noopener noreferrer">Website</a>` : ''}<button class="linkbtn linkbtn--danger" data-act="remove">Verwijder uit overzicht</button></footer>
   </article>`;
 }
@@ -313,7 +322,7 @@ function render() {
   $('#new').hidden = $('#refresh').hidden = false;
   if (!items.length) {
     app.innerHTML = `<section class="wrap intro"><h1 class="shout">Restaurants</h1>
-      <p class="lead">Nog geen restaurants. Maak een aanmeldlink en stuur hem naar het restaurant: zij vullen hun gegevens in, koppelen hun Google-profiel en delen hun logins.</p>
+      <p class="lead">Nog geen restaurants. Maak een aanmeldlink en stuur hem naar het restaurant: zij vullen hun gegevens in, koppelen hun Google-profiel, delen hun logins en uploaden hun foto's.</p>
       <div><button class="btn" id="first" type="button">+ Nieuwe aanmeldlink</button></div></section>`;
     $('#first').onclick = newLink;
     return;
@@ -385,6 +394,20 @@ app.addEventListener('click', async (e) => {
     toast('Verwijderd'); return load(false);
   }
   if (act === 'more') { moreReviews.add(r.id); return render(); }
+  if (act === 'dl-all') { // one hidden frame per file: the signed links answer as attachment
+    r.media.filter((m) => m.download).forEach((m, i) => setTimeout(() => {
+      const f = document.createElement('iframe'); f.hidden = true; f.src = m.download; document.body.append(f);
+      setTimeout(() => f.remove(), 60000);
+    }, i * 450));
+    return toast(`${r.media.length} bestanden worden gedownload`);
+  }
+  if (act === 'del-media') {
+    const m = r.media.find((x) => x.name === el.closest('[data-media]')?.dataset.media);
+    if (!m || !confirm(`"${m.label}" van ${r.name} verwijderen?`)) return;
+    const x = await api({ action: 'media_delete', id: r.id, name: m.name });
+    if (!x.ok) return toast(x.message || 'Dat lukte niet.');
+    r.media = x.media; toast('Verwijderd'); return render();
+  }
   if (act === 'add-login') return loginDialog(r, null);
   if (act === 'edit-login' && login) return loginDialog(r, login);
   if (act === 'copy-user' && login) return copy(login.username, 'Gebruikersnaam gekopieerd');
@@ -431,7 +454,7 @@ dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
 async function newLink() {
   showDialog(`<form class="dlg" id="nf"><h2>Nieuwe aanmeldlink</h2>
-    <p class="soft">Stuur de link naar het restaurant. Zij vullen hun gegevens in, koppelen hun Google-profiel en delen hun logins.</p>
+    <p class="soft">Stuur de link naar het restaurant. Zij vullen hun gegevens in, koppelen hun Google-profiel, delen hun logins en uploaden hun foto's.</p>
     <label class="field"><span>Naam van het restaurant <i>(mag leeg)</i></span><input class="input" name="rname" maxlength="120" placeholder="Bijv. De Proeverij" autocomplete="off"></label>
     <div id="have" hidden><p class="or">of</p><label class="field" style="margin-top:14px"><span>Bestaande klant uit Social Wave OS</span><select class="input" name="client"><option value="">Kies een klant…</option></select></label></div>
     <p class="err" id="nfErr" hidden></p>
@@ -451,7 +474,7 @@ async function newLink() {
     const who = f.client.value ? f.client.selectedOptions[0].textContent.split(' · ')[0] : f.rname.value.trim();
     const msg = `Hoi! Via deze link zet je in een paar minuten alles klaar voor Social Wave${who ? ` (${who})` : ''}: ${x.url}`;
     showDialog(`<div class="dlg"><h2>Link klaar</h2>
-      <p class="soft">Deze link is alleen voor ${who ? `<b>${esc(who)}</b>` : 'dit restaurant'}. Het restaurant kan er later mee terugkomen om logins toe te voegen.</p>
+      <p class="soft">Deze link is alleen voor ${who ? `<b>${esc(who)}</b>` : 'dit restaurant'}. Het restaurant kan er later mee terugkomen om logins of foto's toe te voegen.</p>
       <div class="linkbox"><code>${esc(x.url)}</code><button class="btn btn--sm" id="cp" type="button">Kopieer</button></div>
       <div class="dlg__row"><button class="linkbtn" type="button" data-close>Sluit</button><a class="btn btn--line" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(msg)}">Deel via WhatsApp</a></div></div>`);
     $('#cp').onclick = () => copy(x.url, 'Aanmeldlink gekopieerd');
@@ -507,6 +530,10 @@ const M = MOCK && { items: [
     logins: [
       { id: 'l1', label: 'Reserveringssysteem', url: 'https://app.zenchef.com', username: 'info@labodega.example', note: null, has_secret: true, added_by: 'klant' },
       { id: 'l2', label: 'Instagram', url: 'https://instagram.com', username: 'labodega.heerlen', note: 'Tweestaps via de telefoon van Marco', has_secret: true, added_by: 'klant' },
+    ],
+    media: [
+      { name: 'm1-paella.jpg', label: 'paella.jpg', url: '/site/restaurants-poster/og.jpg', download: '/site/restaurants-poster/og.jpg', thumb: '/site/restaurants-poster/og.jpg' },
+      { name: 'm2-logo.svg', label: 'logo.svg', url: '#', download: '#', thumb: null },
     ] },
   { id: 'a2', client_id: 'c2', name: 'Brasserie Brazza', state: 'aangemeld', created_at: day(20), reservation_system: 'Formitable',
     contact: { name: 'Lisa', email: 'lisa@brazza.example', phone: null, city: 'Sittard', website: null },
@@ -523,6 +550,7 @@ function mock(fn, b) {
   if (b.action === 'remove') { M.items = M.items.filter((r) => r.id !== b.id); return { ok: true }; }
   const r = M.items.find((x) => x.id === b.id);
   if (b.action === 'login_save') { const l = b.login.id ? r.logins.find((x) => x.id === b.login.id) : (r.logins.push({ id: 'l' + Date.now(), added_by: 'sw' }), r.logins.at(-1)); Object.assign(l, { label: b.login.label, url: b.login.url ? 'https://' + b.login.url.replace(/^https?:\/\//, '') : null, username: b.login.username, note: b.login.note, has_secret: !!b.login.secret || !!l.has_secret }); return { ok: true, logins: r.logins }; }
+  if (b.action === 'media_delete') { r.media = r.media.filter((x) => x.name !== b.name); return { ok: true, media: r.media }; }
   if (b.action === 'login_delete') { r.logins = r.logins.filter((x) => x.id !== b.login_id); return { ok: true, logins: r.logins }; }
   return { ok: false };
 }

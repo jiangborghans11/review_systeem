@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aanmelden bij Social Wave</title>
-<meta name="description" content="Zet in een paar minuten alles klaar voor Social Wave: je gegevens, je Google-profiel en je logins.">
+<meta name="description" content="Zet in een paar minuten alles klaar voor Social Wave: je gegevens, je Google-profiel, je logins en je foto's.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F9E6DE">
@@ -14,12 +14,13 @@
 <link rel="icon" type="image/png" href="/site/media/favicon.png">
 <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
 <link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/sw-restaurants/sw.css?v=3">
+<link rel="stylesheet" href="/sw-restaurants/sw.css?v=4">
 <!--
   The restaurant's own page of SW Restaurants. Link: /sw-restaurants/aanmelden?c=<code> (made on /sw-restaurants).
   First visit: sign up (business details). After that the same link is their page: connect the Google profile
-  (the existing /koppel flow) and add or change logins. Passwords go to the edge function `sw-restaurants`, are
-  stored encrypted and never come back to this page.
+  (the existing /koppel flow), add or change logins and upload photos for the e-mail campaigns. Passwords go to the
+  edge function `sw-restaurants`, are stored encrypted and never come back to this page. Photos go one by one as
+  multipart to the same function (private bucket); big ones and HEIC are made into a JPEG here first, plus a small preview.
   Local preview with made-up data: http://localhost:<port>/sw-restaurants/aanmelden?mock (add &stap=2 for the overview).
 -->
 <style>
@@ -138,14 +139,14 @@ function wireDetails(after) {
       if (f.elements[r.reason]) f.elements[r.reason].focus();
       return;
     }
-    S = r; after();
+    S = r; S.media ??= []; after();
   };
 }
 
 function signup() {
   app.innerHTML = `<main class="page">
     <div class="hello"><h1 class="shout">Welkom</h1>
-      <p class="lead">Fijn dat je er bent${S.name ? `, <b>${esc(S.name)}</b>` : ''}. Vul je gegevens in, daarna koppel je je Google-profiel en deel je je logins. Klaar in een paar minuten.</p></div>
+      <p class="lead">Fijn dat je er bent${S.name ? `, <b>${esc(S.name)}</b>` : ''}. Vul je gegevens in, daarna koppel je je Google-profiel, deel je je logins en upload je foto's. Klaar in een paar minuten.</p></div>
     <section class="card">${detailsForm(S.details, 'Meld je aan')}</section>
   </main>`;
   wireDetails(() => { overview(); scrollTo(0, 0); });
@@ -170,6 +171,14 @@ function overview() {
         <p class="safe">${LOCK}<span>Wachtwoorden worden versleuteld bewaard. Alleen Social Wave kan ze inzien, en ze komen nooit terug op deze pagina.</span></p>
       </section>
 
+      <section class="card step${S.media.length ? ' is-done' : ''}" id="photos">
+        <div class="step__head"><span class="step__n">${S.media.length ? '✓' : '3'}</span><div><h2>Foto's</h2><p>Voor je e-mailcampagnes: gerechten, drankjes, interieur, terras, team en je logo. Hoe meer, hoe mooier de mails.</p></div></div>
+        <label class="drop" id="drop"><input type="file" id="files" multiple accept="image/*,.heic,.heif,.pdf,.svg" hidden>
+          <b>+ Foto's toevoegen</b><span>Of sleep ze hierheen. JPG, PNG of HEIC, je logo mag ook als SVG of PDF.</span></label>
+        <p class="upstate" id="upState" hidden></p>
+        <div id="media">${mediaHtml()}</div>
+      </section>
+
       <section class="card step is-done">
         <div class="step__head"><span class="step__n">✓</span><div><h2>Je gegevens</h2><p>${esc([S.details.contact_name, S.details.email, S.details.phone].filter(Boolean).join(' · '))}</p></div></div>
         <button class="linkbtn" id="edit" type="button" style="justify-self:start">Gegevens wijzigen</button>
@@ -188,6 +197,7 @@ function overview() {
     toast(r.message || 'Dat lukte niet. Probeer het zo opnieuw.');
   };
   $('#add').onclick = () => loginDialog(null);
+  wireMedia();
   app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => loginDialog(S.logins.find((l) => l.id === b.dataset.edit))));
   $('#edit').onclick = () => {
     showDialog(`<div class="dlg"><h2>Je gegevens</h2>${detailsForm(S.details, 'Bewaar')}<div class="dlg__row"><button class="linkbtn" type="button" data-close>Annuleer</button></div></div>`);
@@ -230,15 +240,108 @@ function loginDialog(l) {
   };
 }
 
+
+// ───────────── Photos ─────────────
+function mediaHtml() {
+  if (!S.media.length) return '';
+  return `<ul class="media">${S.media.map((m) => `<li class="media__i">
+    ${m.thumb ? `<img src="${esc(m.thumb)}" alt="" loading="lazy">` : `<span class="media__file">${esc((m.label.split('.').pop() || '').toUpperCase())}</span>`}
+    <button class="media__x" type="button" data-del="${esc(m.name)}" aria-label="Verwijder ${esc(m.label)}">×</button></li>`).join('')}</ul>
+    <p class="small soft">${S.media.length} ${S.media.length === 1 ? 'bestand' : 'bestanden'} gedeeld</p>`;
+}
+function paintMedia() {
+  const box = $('#media'); if (!box) return;
+  box.innerHTML = mediaHtml();
+  const card = $('#photos'), n = $('.step__n', card);
+  card.classList.toggle('is-done', !!S.media.length); n.textContent = S.media.length ? '✓' : '3';
+}
+
+const TYPE_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic', 'image/heif': 'heif', 'application/pdf': 'pdf', 'image/svg+xml': 'svg' };
+function jpeg(bmp, max, q) {
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((res) => c.toBlob(res, 'image/jpeg', q));
+}
+// The file as it goes up: big photos and HEIC become a JPEG of at most 3200 px (sharp enough for any mail), PNG and
+// GIF stay as they are (logos with transparency) unless they pass 15 MB. Plus a small preview for the grid.
+async function prepare(file) {
+  let name = file.name || 'foto';
+  let ext = (name.includes('.') ? name.split('.').pop() : '').toLowerCase();
+  if (!ext && TYPE_EXT[file.type]) { ext = TYPE_EXT[file.type]; name += '.' + ext; }
+  let bmp = null;
+  if (!['pdf', 'svg'].includes(ext)) { try { bmp = await createImageBitmap(file); } catch {} }
+  if (!bmp) return { file, name, thumb: null };
+  const thumb = await jpeg(bmp, 480, 0.8);
+  const keep = ['png', 'gif'].includes(ext) && file.size <= 15e6;
+  const big = Math.max(bmp.width, bmp.height) > 3200 || file.size > 8e6 || ['heic', 'heif'].includes(ext);
+  if (!keep && big) {
+    const out = await jpeg(bmp, 3200, 0.9);
+    if (out) return { file: out, name: name.replace(/\.[^.]*$/, '') + '.jpg', thumb };
+  }
+  return { file, name, thumb };
+}
+async function upload(p) {
+  if (MOCK) return mock('media_upload', p);
+  const f = new FormData();
+  f.append('side', 'portal'); f.append('action', 'media_upload'); f.append('code', CODE);
+  f.append('filename', p.name); f.append('file', p.file, p.name);
+  if (p.thumb) f.append('thumb', p.thumb, 'thumb.jpg');
+  try {
+    const r = await fetch(ENDPOINT, { method: 'POST', body: f });
+    if (r.status === 413) return { ok: false, message: 'Dit bestand is te groot.' };
+    return await r.json();
+  } catch { return { ok: false, message: 'Geen verbinding. Probeer het zo opnieuw.' }; }
+}
+let busy = false;
+async function addFiles(list) {
+  const files = [...list].filter((f) => f.size);
+  if (!files.length || busy) return;
+  busy = true;
+  const st = $('#upState'), drop = $('#drop');
+  drop.classList.add('is-busy');
+  const failed = [];
+  for (const [i, file] of files.entries()) {
+    st.hidden = false; st.textContent = `Uploaden ${i + 1} van ${files.length}…`;
+    const r = await upload(await prepare(file));
+    if (r.ok) { S.media = r.media; paintMedia(); }
+    else failed.push(`${file.name}: ${r.message || 'uploaden lukte niet'}`);
+  }
+  busy = false; drop.classList.remove('is-busy');
+  if (failed.length) { st.hidden = false; st.innerHTML = `<b>${failed.length === files.length ? 'Uploaden lukte niet' : `${files.length - failed.length} van ${files.length} geüpload`}</b><br>${failed.map(esc).join('<br>')}`; st.classList.add('err'); }
+  else { st.hidden = true; st.classList.remove('err'); toast(files.length === 1 ? 'Foto geüpload' : `${files.length} foto's geüpload`); }
+}
+function wireMedia() {
+  const input = $('#files'), drop = $('#drop'), box = $('#media');
+  input.onchange = () => { addFiles(input.files); input.value = ''; };
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('is-over'); };
+  drop.ondragleave = () => drop.classList.remove('is-over');
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('is-over'); addFiles(e.dataTransfer.files); };
+  box.onclick = async (e) => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    const m = S.media.find((x) => x.name === b.dataset.del);
+    if (!m || !confirm(`"${m.label}" verwijderen?`)) return;
+    b.disabled = true;
+    const r = await call('media_delete', { name: m.name });
+    if (!r.ok) { b.disabled = false; return toast(r.message || 'Dat lukte niet.'); }
+    S.media = r.media; paintMedia(); toast('Verwijderd');
+  };
+}
+
 // ───────────── Made-up data for the local preview ─────────────
 const M = MOCK && { step: qs.get('stap') === '2' ? 'overzicht' : 'aanmelden', name: 'De Proeverij',
   details: { company: 'De Proeverij', contact_name: qs.get('stap') === '2' ? 'Sanne Jansen' : '', email: qs.get('stap') === '2' ? 'sanne@proeverij.example' : '', phone: '', city: '', website: '', reservation_system: '' },
-  google: { status: qs.get('g') ? 'gekoppeld' : 'niet_gekoppeld', title: 'De Proeverij', rating: 4.7, review_count: 88 }, logins: [] };
+  google: { status: qs.get('g') ? 'gekoppeld' : 'niet_gekoppeld', title: 'De Proeverij', rating: 4.7, review_count: 88 }, logins: [], media: [] };
 function mock(action, b) {
   if (action === 'open') return { ok: true, ...M };
   if (action === 'signup') { if (!/@/.test(b.email || '')) return { ok: false, reason: 'email', message: 'Dat e-mailadres klopt niet helemaal.' }; Object.assign(M.details, b); M.name = b.company; M.step = 'overzicht'; return { ok: true, ...M }; }
   if (action === 'google') return { ok: false, message: 'In het voorbeeld kun je niet koppelen.' };
   if (action === 'login_save') { const l = b.login.id ? M.logins.find((x) => x.id === b.login.id) : (M.logins.push({ id: 'l' + Date.now() }), M.logins.at(-1)); Object.assign(l, { label: b.login.label, url: b.login.url, username: b.login.username, note: b.login.note, has_secret: !!b.login.secret || !!l.has_secret }); return { ok: true, logins: M.logins }; }
+  if (action === 'media_upload') { const label = b.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-'); M.media.unshift({ name: Date.now().toString(36) + '-' + label, label, thumb: b.thumb ? URL.createObjectURL(b.thumb) : null }); return { ok: true, media: M.media }; }
+  if (action === 'media_delete') { M.media = M.media.filter((x) => x.name !== b.name); return { ok: true, media: M.media }; }
   if (action === 'login_delete') { M.logins = M.logins.filter((x) => x.id !== b.id); return { ok: true, logins: M.logins }; }
   return { ok: false };
 }
@@ -247,7 +350,7 @@ function mock(action, b) {
   if (!MOCK && !/^[A-Za-z0-9_-]{40,64}$/.test(CODE)) return bad('ongeldig');
   const r = await call('open');
   if (!r.ok) return bad(r.reason);
-  S = r;
+  S = r; S.media ??= [];
   S.step === 'aanmelden' ? signup() : overview();
 })();
 })();
