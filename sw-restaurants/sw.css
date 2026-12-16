@@ -104,3 +104,20 @@ dialog::backdrop{background:rgba(60,5,12,.46);-webkit-backdrop-filter:blur(4px);
 .legal a:hover{color:var(--cherry)}
 .foot{padding:0 var(--gut) 40px;text-align:center;font-size:14px;color:var(--faint)}
 .foot a{text-underline-offset:3px}
+
+/* photos for the e-mail campaigns (both pages) */
+.drop{display:grid;gap:4px;justify-items:center;text-align:center;padding:26px 18px;border-radius:var(--r-sm);background:var(--milk);box-shadow:inset 0 0 0 2px transparent;cursor:pointer;transition:box-shadow .15s ease,background-color .15s ease}
+.drop b{font-weight:800;font-size:17px}
+.drop span{color:var(--soft);font-size:14.5px}
+.drop:hover,.drop.is-over{box-shadow:inset 0 0 0 2px var(--ink);background:var(--white)}
+.drop.is-busy{opacity:.6;pointer-events:none}
+.upstate{font-size:15px;font-weight:600;color:var(--soft)}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.media__i{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--milk)}
+.media__i img{width:100%;height:100%;object-fit:cover;display:block}
+.media__i > a:not(.media__dl){display:block;width:100%;height:100%;text-decoration:none}
+.media__file{display:grid;place-items:center;width:100%;height:100%;font-weight:900;font-size:15px;letter-spacing:.06em;color:var(--cherry)}
+.media__x{position:absolute;top:6px;right:6px;width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:18px;line-height:1}
+.media__x:hover{background:var(--cherry)}
+.media__dl{position:absolute;left:6px;bottom:6px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-weight:700;font-size:12px;text-decoration:none}
+.media__dl:hover{background:var(--cherry)}
