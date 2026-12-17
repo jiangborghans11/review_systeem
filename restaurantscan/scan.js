@@ -294,12 +294,45 @@
   });
 
   /* ---------------- the outcome, straight away ---------------- */
+  // The wait is a moment of its own (Jiang, 17 Dec 2026): their own report fills in row by row with the real scores,
+  // the number rolls and lands, then the page floods cherry into the outcome.
   function finish() {
-    nextBtn.disabled = true; nextBtn.innerHTML = 'Je uitkomst wordt berekend…';
-    api('score', { scan_id: S.scanId, answers: S.answers }).then(function (j) {
-      nextBtn.disabled = false; nextBtn.innerHTML = 'Bekijk mijn uitkomst ' + ARROW;
-      if (!j.ok) { alert(j.message || 'Er ging iets mis. Probeer het opnieuw.'); return; }
-      showResult(j.score);
+    if (finish.busy) return;
+    finish.busy = true; nextBtn.disabled = true;
+    var box = $('#s-wait'), say = $('#waitSay'), num = $('#waitNum'), rows = $$('#waitRows li'), bar = $('#waitBar'), roll;
+    function tell(t) { say.classList.remove('is-in'); void say.offsetWidth; say.textContent = t; say.classList.add('is-in'); }
+    function stop() { clearInterval(roll); box.hidden = true; box.className = 'wait'; document.body.style.overflow = ''; finish.busy = false; nextBtn.disabled = false; }
+    $('#waitName').textContent = (S.place && S.place.name) || 'Jouw restaurant';
+    rows.forEach(function (li) { li.className = ''; $('b', li).style.width = '0'; });
+    num.classList.remove('is-set'); num.textContent = '?,?'; bar.style.width = '8%';
+    box.className = 'wait'; box.hidden = false; document.body.style.overflow = 'hidden';
+    tell('We verwerken je antwoorden');
+    if (!RM) roll = setInterval(function () { num.textContent = (2 + Math.floor(Math.random() * 7)) + ',' + Math.floor(Math.random() * 10); }, 70);
+
+    var lines = ['Vinden nieuwe gasten je?', 'Kiezen ze ook voor je?', 'Komen ze terug?'];
+    function row(k, sc) {
+      if (k === rows.length) return Promise.resolve();
+      tell(lines[k]); bar.style.width = (30 + k * 25) + '%';
+      rows[k].className = 'is-busy';
+      $('b', rows[k]).style.width = Math.round(sc.pillars[k].score * 10) + '%';
+      return wait(950).then(function () { rows[k].className = 'is-done'; return row(k + 1, sc); });
+    }
+    Promise.all([api('score', { scan_id: S.scanId, answers: S.answers }), wait(1000)]).then(function (r) {
+      var j = r[0];
+      if (!j.ok) { stop(); alert(j.message || 'Er ging iets mis. Probeer het opnieuw.'); return; }
+      return row(0, j.score).then(function () {
+        clearInterval(roll); num.textContent = nl1(j.score.total); num.classList.add('is-set');
+        tell('Je uitkomst is klaar'); bar.style.width = '100%';
+        return wait(1150);
+      }).then(function () {
+        var b = num.getBoundingClientRect();
+        box.style.setProperty('--fx', (b.left + b.width / 2) + 'px'); box.style.setProperty('--fy', (b.top + b.height / 2) + 'px');
+        box.classList.add('is-flood');
+        return wait(720);
+      }).then(function () {
+        showResult(j.score); box.classList.add('is-out'); document.body.style.overflow = '';
+        return wait(380);
+      }).then(stop);
     });
   }
 

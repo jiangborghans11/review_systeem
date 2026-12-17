@@ -460,5 +460,26 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sticker::after{content:"";position:absolute;top:12%;left:20%;width:34%;height:18%;border-radius:50%;background:rgba(255,255,255,.28);filter:blur(2px);transform:rotate(-24deg)}
 .cherry{position:absolute;z-index:3;right:-44px;bottom:-70px;width:180px;height:auto;transform-origin:50% 5%;animation:swing 4.8s ease-in-out infinite;filter:drop-shadow(0 12px 14px rgba(60,10,15,.25))}
 @keyframes swing{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}}
-@media (max-width:560px){.cherry{width:128px;right:-26px;bottom:-52px}}
+@media (max-width:560px){.cherry{width:128px;right:-26px;bottom:-52px}.rep__top b{font-size:16px}.rep__top span{font-size:10px;letter-spacing:.08em}}
 @media (prefers-reduced-motion:reduce){.rep__sheet,.cherry{animation:none}}
+
+/* ============ the wait: the report fills in, then the page floods cherry (Jiang, 17 Dec 2026) ============ */
+.wait{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(30px,6vh,56px);padding:24px var(--gut);background:var(--milk);overflow:hidden;animation:waitIn .4s var(--ease)}
+@keyframes waitIn{from{opacity:0}}
+.wait__say{min-height:2em;display:flex;align-items:flex-end;text-align:center;font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 80;text-transform:uppercase;font-size:clamp(28px,7.6vw,52px);line-height:.95;color:var(--cherry);text-wrap:balance}
+.wait__say.is-in{animation:sayIn .5s var(--ease)}
+@keyframes sayIn{from{opacity:0;transform:translateY(14px)}}
+.rep--wait{flex:none;margin:0;animation:repIn .8s var(--ease)}
+@keyframes repIn{from{opacity:0;transform:translateY(60px) scale(.94)}}
+.rep--wait .rep__score b{min-width:2.1em;text-align:right;font-variant-numeric:tabular-nums lining-nums;opacity:.45}
+.rep--wait .rep__score b.is-set{opacity:1;animation:land .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes land{from{transform:scale(1.9)}}
+.rep--wait .rep__rows li{opacity:.45;transition:opacity .3s ease}
+.rep--wait .rep__rows li.is-busy,.rep--wait .rep__rows li.is-done{opacity:1}
+.rep--wait .rep__rows i{overflow:hidden}
+.rep--wait .rep__rows i b{display:block;height:100%;width:0;border-radius:4px;background:var(--cherry);transition:width .85s var(--ease)}
+.wait__bar{flex:none;width:min(86%,320px);height:6px;border-radius:3px;background:rgba(0,0,0,.08);overflow:hidden}
+.wait__bar b{display:block;height:100%;width:8%;border-radius:3px;background:var(--cherry);transition:width .9s var(--ease)}
+.wait::after{content:"";position:absolute;inset:0;z-index:9;background:var(--cherry);clip-path:circle(0 at var(--fx,50%) var(--fy,50%))}
+.wait.is-flood::after{clip-path:circle(150vmax at var(--fx,50%) var(--fy,50%));transition:clip-path .7s cubic-bezier(.6,0,.3,1)}
+.wait.is-out{opacity:0;transition:opacity .35s ease;pointer-events:none}
