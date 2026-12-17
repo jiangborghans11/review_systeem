@@ -1,4 +1,4 @@
-/* Boost Scan (/boost-scan): the free restaurant scan. Same poster language as the homepage:
+/* Restaurantscan (/restaurantscan, was /boost-scan): the free restaurant scan. Same poster language as the homepage:
    milk ground, cherry shouts in Archivo, ink pills. One thing per screen; the restaurant's own photos stay in view. */
 @font-face{font-family:"Archivo";src:url("/site/restaurants-poster/fonts/archivo-var.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:block}
 :root{
@@ -270,7 +270,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .echo__col--risk li{border-color:rgba(249,230,222,.18);font-weight:700;font-size:18px}
 .echo__col--risk p{margin-top:14px;font-size:16px;color:rgba(249,230,222,.75)}
 
-/* the free Boost session */
+/* the free growth session */
 .sess{background:var(--ink);color:var(--milk);padding:clamp(56px,8vw,110px) var(--gut)}
 .sess__in{max-width:1180px;margin-inline:auto;display:grid;gap:clamp(30px,5vw,80px)}
 @media (min-width:960px){.sess__in{grid-template-columns:minmax(0,1fr) 440px;align-items:start}}
