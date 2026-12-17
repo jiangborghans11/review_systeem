@@ -257,7 +257,7 @@
       a[d.key] = v;
       $$('.opt', stepEl).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
       update();
-      clearTimeout(choose.t); choose.t = setTimeout(go, RM ? 0 : 340);   // one answer: straight on
+      // never move on by itself: they always press Volgende (Jiang, 17 Dec 2026)
     } else {
       var list = a[d.key] = a[d.key] || [], k = list.indexOf(v);
       if (k >= 0) list.splice(k, 1); else list.push(v);
