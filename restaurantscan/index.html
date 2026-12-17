@@ -29,31 +29,43 @@
 </head>
 <body>
 
-<!-- 0 · intro -->
-<section id="s-intro">
+<!-- 0 · intro: a scanner, not a landing page (Jiang, 17 Dec 2026) -->
+<section id="s-intro" class="hero">
+  <div class="hero__bg" aria-hidden="true">
+    <div class="hero__tiles">
+      <img src="/site/restaurants-poster/img/labodega.webp" alt=""><img src="/site/restaurants-poster/img/akropolis.webp" alt=""><img src="/site/restaurants-poster/img/wieetsjaf.webp" alt="">
+      <img src="/site/restaurants-poster/img/wonyip.webp" alt=""><img src="/site/restaurants-poster/img/still-cherries.webp" alt=""><img src="/site/restaurants-poster/img/labodega.webp" alt="">
+    </div>
+    <div class="hero__grid"></div>
+    <div class="hero__beam"></div>
+    <span class="tag tag--1">Lege tafels gevonden</span>
+    <span class="tag tag--2">Dinsdag te rustig</span>
+    <span class="tag tag--3">Vaste gasten: grote kans</span>
+  </div>
   <header class="top">
     <a class="brand" href="/"><img src="/site/restaurants-poster/img/sw-icon.png" width="44" height="44" alt=""><span>Social Wave</span></a>
   </header>
   <main class="intro">
-    <h1 class="sr">Hoeveel gasten laat jij liggen?</h1>
+    <p class="chip"><i></i>Gratis Restaurantscan <span>· 2 min</span></p>
+    <h1 class="sr">Gratis Restaurantscan: hoeveel gasten laat jij liggen?</h1>
     <div class="fit intro__poster" id="introPoster" aria-hidden="true">
       <span class="row">Hoeveel gasten</span>
       <span class="row">laat jij liggen?</span>
     </div>
     <div class="intro__copy">
-      <p class="lead">Doe de gratis Restaurantscan en zie in 2 minuten hoeveel groei er in jouw restaurant zit.</p>
+      <p class="lead">Scan je restaurant en zie in 2 minuten hoeveel groei erin zit.</p>
       <div class="search" id="search">
         <label class="search__box" for="q">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
           <input id="q" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Typ de naam van je restaurant" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list">
-          <button class="btn" type="button" id="qGo">Start</button>
+          <button class="btn btn--scan" type="button" id="qGo">Scan</button>
         </label>
         <div class="sug" id="sug" role="listbox" hidden></div>
       </div>
-      <ul class="gets">
-        <li><b>01</b><span>Waar je nu gasten misloopt</span></li>
-        <li><b>02</b><span>Hoeveel groei erin zit</span></li>
-        <li><b>03</b><span>Hoe je ze binnenhaalt</span></li>
+      <ul class="readout">
+        <li><b>01</b><span>Waar je gasten misloopt</span><em></em></li>
+        <li><b>02</b><span>Hoeveel groei erin zit</span><em></em></li>
+        <li><b>03</b><span>Hoe je ze binnenhaalt</span><em></em></li>
       </ul>
     </div>
   </main>
