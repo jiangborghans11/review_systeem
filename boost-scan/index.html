@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gratis Boost Scan voor je restaurant | Social Wave</title>
+<meta name="description" content="Zie in 2 minuten hoe je restaurant scoort op Google, hoe vindbaar je bent en hoeveel extra reserveringen erin zitten. Gratis, met je eigen Boost Score.">
+<link rel="canonical" href="https://www.socialwave-agency.nl/boost-scan">
+<meta name="theme-color" content="#F9E6DE">
+<meta property="og:title" content="Gratis Boost Scan: hoe scoort jouw restaurant?">
+<meta property="og:description" content="Je Google-cijfer, je plek in Google en je groeipotentie. In 2 minuten.">
+<meta property="og:image" content="https://www.socialwave-agency.nl/site/restaurants-poster/og.jpg">
+<meta property="og:url" content="https://www.socialwave-agency.nl/boost-scan">
+<meta property="og:locale" content="nl_NL">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/site/media/favicon.png">
+<link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
+<link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/boost-scan/scan.css?v=1">
+<!--
+  The Boost Scan (Jiang, 17 Dec 2026). Four screens in one page:
+    0 intro     find your restaurant (Google Places, through the edge function boost-scan)
+    1 scan      the restaurant's photos fly in, stars and reviews count up
+    2 flow      one question per screen, the restaurant's photos next to it; contact details as the last step
+    3 result    the Boost Score, then the free Boost session (the /plan booking widget, prefilled)
+  Local preview with made-up data: http://localhost:<port>/boost-scan/?mock   (add &stap=resultaat to jump to the end)
+-->
+</head>
+<body>
+
+<!-- 0 · intro -->
+<section id="s-intro">
+  <header class="top">
+    <a class="brand" href="/"><img src="/site/restaurants-poster/img/sw-icon.png" width="44" height="44" alt=""><span>Social Wave</span></a>
+    <a class="linkback" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Terug naar home</a>
+  </header>
+  <main class="intro">
+    <h1 class="sr">Gratis Boost Scan voor je restaurant</h1>
+    <div class="fit intro__poster" id="introPoster" aria-hidden="true">
+      <span class="row">Gratis</span>
+      <span class="row">Boost Scan</span>
+    </div>
+    <div class="intro__copy">
+      <p class="lead">Zie in 2 minuten hoe je restaurant scoort op Google, hoe makkelijk gasten je vinden en hoeveel extra reserveringen er nog in zitten.</p>
+      <div class="search" id="search">
+        <label class="search__box" for="q">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Zoek je restaurant, bijv. La Bodega Maastricht" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list">
+          <button class="btn" type="button" id="qGo">Start scan</button>
+        </label>
+        <div class="sug" id="sug" role="listbox" hidden></div>
+      </div>
+      <ul class="gets">
+        <li><b>01</b><span>Je Google-cijfer</span></li>
+        <li><b>02</b><span>Je plek in Google</span></li>
+        <li><b>03</b><span>Je groeipotentie</span></li>
+      </ul>
+      <p class="trust"><span class="stars">★★★★★</span><span>25+ restaurants gingen je voor</span><span>Gratis</span><span>Geen verplichtingen</span></p>
+    </div>
+  </main>
+</section>
+
+<!-- 1 · the scan -->
+<section class="scan" id="s-scan" aria-live="polite">
+  <div class="scan__top"><span>Boost Scan</span><span><b id="scanPct">0%</b></span></div>
+  <div class="scan__mid">
+    <div class="deck" id="deck"></div>
+    <div class="scan__name"><div class="fit" id="scanName"></div></div>
+  </div>
+  <div class="scan__bot">
+    <div class="stats">
+      <div class="stat"><b id="stRating">0,0</b><span>Google-sterren</span></div>
+      <div class="stat"><b id="stReviews">0</b><span>reviews</span></div>
+      <div class="stat"><b id="stPhotos">0</b><span>foto's bekeken</span></div>
+    </div>
+    <ul class="checks" id="checks">
+      <li>Google-profiel gevonden</li>
+      <li>Foto's en reviews bekeken</li>
+      <li>Je plek in Google bepaald</li>
+      <li>Profiel op volledigheid gecheckt</li>
+    </ul>
+    <button class="btn btn--milk scan__go" id="scanGo" type="button">Nog een paar korte vragen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+</section>
+
+<!-- 2 · the questions -->
+<div class="flow" id="s-flow" hidden>
+  <aside class="side" aria-label="Jouw restaurant">
+    <div class="side__ph" id="sidePh"></div>
+    <div class="side__in">
+      <p class="side__note" id="sideNote"></p>
+      <p class="side__name" id="sideName"></p>
+      <p class="side__meta" id="sideMeta"></p>
+      <p class="side__by" id="sideBy"></p>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <a class="brand" href="/"><img src="/site/restaurants-poster/img/sw-icon.png" width="44" height="44" alt=""><span>Social Wave</span></a>
+    </header>
+    <section class="q">
+      <div class="prog"><div class="prog__lbl"><span id="progLbl">Vraag 1</span><span id="progPct">0%</span></div><div class="prog__bar"><b id="progBar"></b></div></div>
+      <form class="step" id="step" novalidate></form>
+      <div class="nav2">
+        <button class="linkback" type="button" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Terug</button>
+        <span class="kbd" id="kbd">Tip: kies met de cijfers, verder met Enter</span>
+        <button class="btn" type="button" id="next">Volgende <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 3 · the result -->
+<div class="res" id="s-res" hidden>
+  <section class="res__hero">
+    <div class="res__in">
+      <header class="top">
+        <a class="brand" href="/"><img src="/site/restaurants-poster/img/sw-icon.png" width="44" height="44" alt=""><span>Social Wave</span></a>
+      </header>
+      <div class="res__head">
+        <div>
+          <p class="res__lbl" id="resLbl">Boost Score</p>
+          <p class="score" aria-live="polite"><span id="resScore">0,0</span><small>/10</small></p>
+        </div>
+        <div class="res__to">
+          <h1 id="resTitle"></h1>
+          <p id="resText"></p>
+          <p class="arrow">Met Social Wave <b id="resPot">0,0</b></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="res__body">
+    <section class="blk">
+      <h2>Zo sta je ervoor</h2>
+      <p class="lead">Je score is opgebouwd uit drie delen. Elk deel is een knop waar je aan kunt draaien.</p>
+      <div class="pillars" id="pillars"></div>
+    </section>
+    <section class="blk">
+      <h2>Wat we zien</h2>
+      <p class="lead">Uit je Google-profiel en je antwoorden. Rood is waar je nu gasten laat liggen.</p>
+      <div class="finds" id="finds"></div>
+    </section>
+    <section class="est" id="est">
+      <b id="estNum"></b>
+      <div><h3>extra reserveringen per maand zitten er voor jou in</h3><p id="estNote"></p></div>
+    </section>
+    <section class="blk" id="echoBlk">
+      <h2>Van hier naar daar</h2>
+      <div class="echo">
+        <div class="echo__col"><h3>Waar jij naartoe wil, en hoe</h3><ul id="echoGoals"></ul></div>
+        <div class="echo__col echo__col--risk"><h3>Als je niks verandert</h3><ul id="echoRisks"></ul><p>Dat hoeft niet. In de Boost-sessie laten we je zien hoe je het omdraait.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="sess" id="sessie">
+    <div class="sess__in">
+      <div class="sess__copy">
+        <div class="fit" aria-hidden="true"><span class="row">Plan je gratis</span><span class="row">Boost-sessie</span></div>
+        <h2 class="sr">Plan je gratis Boost-sessie</h2>
+        <p class="lead" id="sessLead">Een kwartier met Jiang, online. We lopen je scan samen door en je gaat weg met een concreet plan voor meer reserveringen. Ook als je daarna niet met ons verder gaat.</p>
+        <ul class="sess__list">
+          <li>Je scan uitgelegd, punt voor punt</li>
+          <li>Een plan voor je rustigste dagen</li>
+          <li>Voorbeelden van restaurants zoals het jouwe</li>
+        </ul>
+        <div class="proof">
+          <img src="/site/restaurants-poster/img/akropolis.webp" width="64" height="64" alt="">
+          <p><b>Akropolis, Geleen: 14 extra reserveringen in 12 dagen</b>En 264 nieuwe Google-reviews. Zo begon het ook: met een gesprek.</p>
+        </div>
+      </div>
+      <div class="sess__card" id="sessCard"></div>
+    </div>
+  </section>
+  <footer class="foot"><a href="/">Social Wave Agency</a>, Limburg. <a href="/privacy">Privacy</a>. Google-gegevens: Google.</footer>
+</div>
+
+<script src="/boost-scan/scan.js?v=1"></script>
+</body>
+</html>
