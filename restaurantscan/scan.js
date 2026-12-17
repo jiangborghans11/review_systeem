@@ -318,7 +318,8 @@
     var p = S.place || {}, a = S.answers, e = sc.estimate;
     $('#resLbl').textContent = 'Jouw uitkomst · ' + (p.name || '');
     $('#resTitle').textContent = sc.total >= 8 ? 'Sterk. Maar er zit nog meer in.' : sc.total >= 6 ? 'Je laat gasten liggen' : 'Hier zit veel meer in';
-    $('#resLine').innerHTML = 'Er zitten <b>' + e.guestsLow + ' tot ' + e.guestsHigh + ' extra gasten per maand</b> in ' + esc(p.name || 'je restaurant') + '. Dat is <b>' + euro(e.euroLow) + ' tot ' + euro(e.euroHigh) + '</b> extra omzet, elke maand.';
+    // no guest or euro numbers: we no longer ask seats or spend, so we would only be guessing (Jiang, 17 Dec 2026)
+    $('#resLine').innerHTML = 'In ' + esc(p.name || 'je restaurant') + ' zit <b>meer dan je nu haalt</b>. Elke week gaan er gasten naar de buren die net zo goed bij jou hadden kunnen zitten.';
     var up = Math.round((sc.potential - sc.total) / sc.total * 100);
     $('#resPct').textContent = '+' + up + '%';
     segs($('#segNow'), sc.total, 300); segs($('#segPot'), sc.potential, 1300);
@@ -340,7 +341,7 @@
     $('#risks').innerHTML = risks.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('');
     $('#more').addEventListener('toggle', function () { $$('.pil__bar i').forEach(function (i) { i.style.width = i.dataset.w + '%'; }); });
 
-    $('#sessLead').textContent = 'Een kwartier met Jiang, online. We laten je zien hoe je die ' + e.guestsLow + ' tot ' + e.guestsHigh + ' extra gasten per maand binnenhaalt, en je gaat weg met een concreet plan. Ook als je daarna niet met ons verder gaat.';
+    $('#sessLead').textContent = 'Een kwartier met ons, online. We laten je zien hoe je die gasten binnenhaalt, en je gaat weg met een concreet plan. Ook als je daarna niet met ons verder gaat.';
     mountBooking();
     fitAll();
   }
@@ -350,7 +351,7 @@
     var p = S.place || {};
     var w = document.createElement('div');
     w.className = 'wgt';
-    var attrs = { 'data-booking': '', 'data-icon': '/site/restaurants-poster/img/sw-icon.png', 'data-title': 'Gratis groeisessie met Jiang',
+    var attrs = { 'data-booking': '', 'data-icon': '/site/restaurants-poster/img/sw-icon.png', 'data-title': 'Gratis groeisessie met Social Wave',
       'data-company': p.name || '', 'data-site': p.website || p.mapsUrl || '', 'data-source': 'boost-scan', 'data-source-note': 'off' };
     Object.keys(attrs).forEach(function (k) { w.setAttribute(k, attrs[k]); });
     // a booked session: the scan gets the contact and the team gets a push
