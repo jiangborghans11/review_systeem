@@ -162,7 +162,7 @@
   var $ = function (sel) { return mount.querySelector(sel); };
   var $$ = function (sel) { return Array.prototype.slice.call(mount.querySelectorAll(sel)); };
 
-  // Optional prefill from data attributes (the per-lead video pages in /v/; /boost-scan also passes e-mail + phone)
+  // Optional prefill from data attributes (the per-lead video pages in /v/; /restaurantscan passes the restaurant)
   [['name', '#wName'], ['company', '#wCompany'], ['site', '#wSite'], ['email', '#wEmail'], ['phone', '#wPhone']].forEach(function (p) {
     var v = mount.getAttribute('data-' + p[0]); if (v && $(p[1])) $(p[1]).value = v;
   });

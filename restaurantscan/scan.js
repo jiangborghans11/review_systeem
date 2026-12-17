@@ -1,4 +1,4 @@
-/* The free restaurant scan (/boost-scan): intro → scan → questions → outcome → the choice of a free session.
+/* The free restaurant scan (/restaurantscan): intro → scan → questions → outcome → the choice of a free session.
    Talks to the edge function boost-scan (Google Places through our key, the score is computed server-side).
    Rule for every word (Jiang, 17 Dec 2026): the destination (more guests, a full room, guests who come back),
    never the vehicle (reviews, e-mail, Google). No contact form: the outcome comes first, the session is a choice.

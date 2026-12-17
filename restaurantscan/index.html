@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hoeveel gasten laat jij liggen? Gratis scan voor je restaurant | Social Wave</title>
+<title>Gratis Restaurantscan: hoeveel gasten laat jij liggen? | Social Wave</title>
 <meta name="description" content="Zie in 2 minuten hoeveel extra gasten er in jouw restaurant zitten. Gratis, met je uitkomst direct in beeld.">
-<link rel="canonical" href="https://www.socialwave-agency.nl/boost-scan">
+<link rel="canonical" href="https://www.socialwave-agency.nl/restaurantscan">
 <meta name="theme-color" content="#F9E6DE">
 <meta property="og:title" content="Hoeveel gasten laat jij liggen?">
 <meta property="og:description" content="Gratis scan voor je restaurant. In 2 minuten je uitkomst.">
 <meta property="og:image" content="https://www.socialwave-agency.nl/site/restaurants-poster/og.jpg">
-<meta property="og:url" content="https://www.socialwave-agency.nl/boost-scan">
+<meta property="og:url" content="https://www.socialwave-agency.nl/restaurantscan">
 <meta property="og:locale" content="nl_NL">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/site/media/favicon.png">
 <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
 <link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/boost-scan/scan.css?v=2">
+<link rel="stylesheet" href="/restaurantscan/scan.css?v=4">
 <!--
   The free restaurant scan (Jiang, 17 Dec 2026). Four screens in one page:
     0 intro     find your restaurant (Google Places, through the edge function boost-scan)
@@ -24,7 +24,7 @@
     2 flow      one question per screen; the restaurant's photos under it on phones, next to it on a desktop
     3 result    the outcome straight away (no contact form), then the choice: a free session with Jiang (the /plan widget)
   Every word is about the destination (more guests, a full room, guests who come back), never about the vehicle.
-  Local preview with made-up data: http://localhost:<port>/boost-scan/?mock   (&stap=vragen or &stap=resultaat to jump)
+  Local preview with made-up data: http://localhost:<port>/restaurantscan/?mock   (&stap=vragen or &stap=resultaat to jump)
 -->
 </head>
 <body>
@@ -61,7 +61,7 @@
 
 <!-- 1 · the scan -->
 <section class="scan" id="s-scan" aria-live="polite">
-  <div class="scan__top"><span>Gratis scan</span><span><b id="scanPct">0%</b></span></div>
+  <div class="scan__top"><span>Restaurantscan</span><span><b id="scanPct">0%</b></span></div>
   <div class="scan__mid">
     <div class="deck" id="deck"></div>
     <div class="scan__name"><div class="fit" id="scanName"></div></div>
@@ -153,6 +153,6 @@
   <footer class="foot"><a href="/">Social Wave</a> · <a href="/privacy">Privacy</a></footer>
 </div>
 
-<script src="/boost-scan/scan.js?v=3"></script>
+<script src="/restaurantscan/scan.js?v=4"></script>
 </body>
 </html>

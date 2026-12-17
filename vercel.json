@@ -29,6 +29,11 @@
       "source": "/website",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/boost-scan",
+      "destination": "/restaurantscan",
+      "permanent": true
     }
   ]
 }
