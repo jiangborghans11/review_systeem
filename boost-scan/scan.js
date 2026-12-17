@@ -18,7 +18,7 @@
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var session = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function (b) { return 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]; }).join('');
 
-  var S = { place: null, scanId: null, answers: { quietDays: [], pains: [], goals: [], risks: [], reservePct: 50, seats: 60, spend: 35 }, score: null, i: 0 };
+  var S = { place: null, scanId: null, answers: { quietDays: [], pains: [], goals: [], risks: [], reservePct: 50 }, score: null, i: 0 };
 
   /* ---------------- api ---------------- */
   function api(action, body) {
@@ -159,20 +159,7 @@
       note: function () { return 'Gasten die je al kent, zijn de snelste weg naar een vollere zaak.'; },
       opts: [['toeristen', 'Vooral toeristen en eenmalige gasten'], ['mix', 'Een mix van allebei'], ['vast', 'Vooral vaste gasten']] },
     { key: 'reservePct', type: 'split', eyebrow: 'Je omzet', title: 'Reserveren of binnenlopen?', sub: 'Schuif naar wat het meest klopt.',
-      note: function () { return 'Elke gast die reserveert, kun je later zelf weer uitnodigen.'; } },
-    { key: 'seats', type: 'range', eyebrow: 'Je zaak', title: 'Hoeveel zitplaatsen heb je?', sub: 'Binnen en buiten samen. Een schatting is goed.', min: 10, max: 300, step: 5, unit: 'zitplaatsen',
-      note: function () { return 'Hiermee rekenen we uit hoeveel extra gasten realistisch zijn.'; } },
-    { key: 'spend', type: 'range', eyebrow: 'Je zaak', title: 'Wat besteedt een gast gemiddeld?', sub: 'Eten en drinken samen, per persoon.', min: 10, max: 150, step: 5, unit: 'euro per gast', pre: '€',
-      note: function () { return 'Zo zie je straks wat extra gasten je per maand opleveren.'; } },
-    { key: 'quietDays', type: 'days', eyebrow: 'Je week', title: 'Wanneer is het te rustig?', sub: 'Kies je rustigste dagen. Elke dag vol? Ga dan verder.',
-      note: function () { return 'Juist de rustige dagen zijn het makkelijkst te vullen.'; },
-      opts: [['ma', 'Ma'], ['di', 'Di'], ['wo', 'Wo'], ['do', 'Do'], ['vr', 'Vr'], ['za', 'Za'], ['zo', 'Zo']] },
-    { key: 'reach', type: 'one', eyebrow: 'Je gasten', title: 'Hoeveel oud-gasten kun je zelf uitnodigen?', sub: 'Gasten van wie je weet hoe je ze bereikt. Een schatting is goed.',
-      note: function () { return 'Geen idee? Dat hebben de meeste restaurants. Daar zit vaak juist de grootste kans.'; },
-      opts: [['niemand', 'Niemand, ze lopen gewoon de deur uit'], ['honderden', 'Een paar honderd'], ['duizenden', 'Duizenden'], ['weetniet', 'Geen idee']] },
-    { key: 'invite', type: 'one', eyebrow: 'Terugkomen', title: 'Haal je gasten nu zelf terug?',
-      note: function () { return 'Bijna de laatste vraag.'; },
-      opts: [['nooit', 'Nee, we wachten tot ze zelf komen'], ['soms', 'Af en toe, bijvoorbeeld met kerst'], ['vast', 'Ja, elke maand']] },
+      note: function () { return 'Bijna klaar. Nog één vraag.'; } },
     { key: 'risks', type: 'multi', eyebrow: 'Laatste vraag', title: 'Wat gebeurt er als je niks verandert?', sub: 'Stilstaan kost meer dan je denkt.',
       note: function () { return 'Hierna zie je meteen je uitkomst.'; },
       opts: [['leeg', 'De lege tafels blijven leeg'], ['buren', 'Gasten gaan naar de zaak verderop'], ['omzet', 'Elke maand omzet mislopen'], ['toeval', 'Blijven hopen op een drukke avond']] }
@@ -381,7 +368,7 @@
   if (MOCK && qs.get('stap') === 'resultaat') {
     mock('place', {}).then(function (j) {
       S.place = j.place; S.scanId = j.scan_id;
-      Object.assign(S.answers, { years: '3-10', guests: 'mix', reservePct: 65, seats: 80, spend: 40, reach: 'honderden', invite: 'nooit', quietDays: ['di', 'wo'], pains: ['leeg', 'eenmalig'], goals: ['vast', 'doordeweeks'], risks: ['leeg', 'buren'] });
+      Object.assign(S.answers, { years: '3-10', guests: 'mix', reservePct: 65, pains: ['leeg', 'eenmalig'], goals: ['vast', 'doordeweeks'], risks: ['leeg', 'buren'] });
       return mock('score', {});
     }).then(function (j) { showResult(j.score); });
   } else if (MOCK && qs.get('stap') === 'vragen') {
