@@ -310,8 +310,25 @@
     ims.forEach(function (x, k) { if (k < on) setTimeout(function () { x.classList.add('on'); }, RM ? 0 : delay + k * 55); });
   }
 
-  function showResult(sc) {
+  // Remember the outcome on this device: a returning visitor lands on it (and the session button) straight away,
+  // like Mr Boost does (Jiang, 17 Dec 2026). Kept 30 days, the same as the Google data on our side.
+  var KEEP = 'sw-restaurantscan', KEEP_DAYS = 30;
+  function remember() {
+    try { localStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), scanId: S.scanId, place: { name: S.place.name, city: S.place.city, website: S.place.website, mapsUrl: S.place.mapsUrl }, answers: S.answers, score: S.score })); } catch (e) {}
+  }
+  function recall() {
+    try {
+      var x = JSON.parse(localStorage.getItem(KEEP) || 'null');
+      if (x && x.score && x.place && Date.now() - x.at < KEEP_DAYS * 864e5) return x;
+      localStorage.removeItem(KEEP);
+    } catch (e) {}
+    return null;
+  }
+  function forget() { try { localStorage.removeItem(KEEP); } catch (e) {} }
+
+  function showResult(sc, fromMemory) {
     S.score = sc;
+    if (!fromMemory) remember();
     $('#s-flow').hidden = true; $('#s-intro').hidden = true; $('#s-res').hidden = false;
     clearInterval(showT);
     scrollTo(0, 0);
@@ -363,10 +380,17 @@
     var s = document.createElement('script'); s.src = '/site/booking.js?v=10'; document.body.appendChild(s);
   }
 
+  $('#again').addEventListener('click', function () { forget(); location.href = location.pathname; });
+
   /* ---------------- start ---------------- */
   var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   Promise.race([fontsReady, new Promise(function (r) { setTimeout(r, 1500); })]).then(fitAll);
-  if (MOCK && qs.get('stap') === 'resultaat') {
+  var kept = !qs.has('opnieuw') && !(MOCK && qs.get('stap')) ? recall() : null;
+  if (kept) {
+    S.place = kept.place; S.scanId = kept.scanId; Object.assign(S.answers, kept.answers || {});
+    $('#s-intro').hidden = true;
+    showResult(kept.score, true);
+  } else if (MOCK && qs.get('stap') === 'resultaat') {
     mock('place', {}).then(function (j) {
       S.place = j.place; S.scanId = j.scan_id;
       Object.assign(S.answers, { years: '3-10', guests: 'mix', reservePct: 65, pains: ['leeg', 'eenmalig'], goals: ['vast', 'doordeweeks'], risks: ['leeg', 'buren'] });
