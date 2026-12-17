@@ -467,3 +467,6 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .readout li:nth-child(3) em{animation-delay:.8s}
 @keyframes read{from{background-position:100% 0}to{background-position:-150% 0}}
 @media (prefers-reduced-motion:reduce){.hero__beam,.tag,.hero__tiles,.readout em,.chip i::after,.hero .search__box{animation:none}.tag{opacity:1}}
+.res__again{display:block;margin-top:14px;padding:8px 0;border:0;background:none;font-weight:700;font-size:15px;color:rgba(249,230,222,.75);text-decoration:underline;text-underline-offset:3px}
+.res__again:hover{color:var(--milk)}
+@media (max-width:560px){.res__again{margin-inline:auto}}
