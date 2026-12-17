@@ -386,6 +386,13 @@
 
   // No visible way to scan another restaurant (Jiang, 17 Dec 2026). For us: /restaurantscan?opnieuw starts over.
   if (qs.has('opnieuw')) forget();
+  // The team can always start over: a device is "team" once it opened /restaurantscan?team, or came back on our own wifi.
+  // It is only a convenience flag on that device; nothing is protected by it.
+  var TEAM = 'sw-scan-team';
+  function isTeam() { try { return localStorage.getItem(TEAM) === '1'; } catch (e) { return false; } }
+  function setTeam() { try { localStorage.setItem(TEAM, '1'); } catch (e) {} }
+  if (qs.has('team')) { setTeam(); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  if (isTeam()) forget();
 
   /* ---------------- start ---------------- */
   var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
@@ -395,6 +402,7 @@
     S.place = kept.place; S.scanId = kept.scanId; Object.assign(S.answers, kept.answers || {});
     $('#s-intro').hidden = true;
     showResult(kept.score, true);
+    api('hello', {}).then(function (j) { if (j && j.team) { setTeam(); forget(); location.reload(); } });
   } else if (MOCK && qs.get('stap') === 'resultaat') {
     mock('place', {}).then(function (j) {
       S.place = j.place; S.scanId = j.scan_id;
