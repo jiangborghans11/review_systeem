@@ -415,6 +415,8 @@
     var msg = form.querySelector('[data-msg]');
     function done(meet) {
       show('done');
+      // pages that host the widget can react to a booking (the scan stores the contact with the scan)
+      try { mount.dispatchEvent(new CustomEvent('sw:booked', { bubbles: true, detail: { name: payload.name, email: payload.email, phone: payload.phone, start: payload.start, demo: !!state.demo } })); } catch (e) {}
       el.doneText.textContent = cap(when) + '. Je krijgt zo een bevestiging met de videolink in je mail.' +
         (state.demo ? ' (Voorbeeld, er is niets ingepland.)' : '');
       if (meet) { el.meet.href = meet; el.meet.hidden = false; }
