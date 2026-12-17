@@ -60,6 +60,9 @@
       return '<button type="button" role="option" data-i="' + i + '" aria-selected="' + (i === sel) + '"><i>' + esc((r.name || '?').charAt(0).toUpperCase()) + '</i><b>' + esc(r.name) + '</b><span>' + esc(r.sub) + '</span></button>';
     }).join('') + '<span class="sug__by">Resultaten van Google</span>');
   }
+  // the name on the paper report follows what they type
+  var repName = $('#repName');
+  q.addEventListener('input', function () { if (repName) repName.textContent = q.value.trim() || 'Jouw restaurant'; });
   q.addEventListener('input', function () {
     clearTimeout(timer);
     var v = q.value.trim(); lastQ = v;
@@ -86,6 +89,7 @@
   function pick(i) {
     var r = results[i]; if (!r) { q.focus(); return; }
     showSug(''); q.blur();
+    if (repName) repName.textContent = r.name;
     startScan(r);
   }
 
