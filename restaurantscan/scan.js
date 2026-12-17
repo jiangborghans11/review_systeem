@@ -380,7 +380,8 @@
     var s = document.createElement('script'); s.src = '/site/booking.js?v=10'; document.body.appendChild(s);
   }
 
-  $('#again').addEventListener('click', function () { forget(); location.href = location.pathname; });
+  // No visible way to scan another restaurant (Jiang, 17 Dec 2026). For us: /restaurantscan?opnieuw starts over.
+  if (qs.has('opnieuw')) forget();
 
   /* ---------------- start ---------------- */
   var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
