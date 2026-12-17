@@ -1,6 +1,8 @@
-/* Boost Scan (/boost-scan): intro → scan → questions → result + free Boost session.
+/* The free restaurant scan (/boost-scan): intro → scan → questions → outcome → the choice of a free session.
    Talks to the edge function boost-scan (Google Places through our key, the score is computed server-side).
-   ?mock on localhost runs on made-up data; &stap=resultaat jumps to the result. */
+   Rule for every word (Jiang, 17 Dec 2026): the destination (more guests, a full room, guests who come back),
+   never the vehicle (reviews, e-mail, Google). No contact form: the outcome comes first, the session is a choice.
+   ?mock on localhost runs on made-up data; &stap=vragen or &stap=resultaat jumps ahead. */
 (function () {
   'use strict';
   var ENDPOINT = 'https://urlpudzyeumiunaireeh.supabase.co/functions/v1/boost-scan';
@@ -16,7 +18,7 @@
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var session = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function (b) { return 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]; }).join('');
 
-  var S = { place: null, scanId: null, answers: { quietDays: [], pains: [], goals: [], risks: [], reservePct: 50, seats: 60 }, contact: {}, i: 0 };
+  var S = { place: null, scanId: null, answers: { quietDays: [], pains: [], goals: [], risks: [], reservePct: 50, seats: 60, spend: 35 }, score: null, i: 0 };
 
   /* ---------------- api ---------------- */
   function api(action, body) {
@@ -101,7 +103,6 @@
   function startScan(r) {
     $('#deck').innerHTML = ''; $('#scanName').innerHTML = ''; scan.classList.remove('is-named');
     $$('#checks li').forEach(function (li) { li.className = ''; });
-    $('#stRating').textContent = '0,0'; $('#stReviews').textContent = '0'; $('#stPhotos').textContent = '0';
     $('#scanGo').classList.remove('is-on'); pct(0);
     scan.classList.add('is-on'); document.body.style.overflow = 'hidden';
     check(0, 'is-busy');
@@ -137,9 +138,6 @@
       deck.appendChild(im);
       setTimeout(function () { im.classList.add('is-in'); }, (RM ? 0 : 250 + i * 260));
     });
-    countUp($('#stPhotos'), photos.length === 1 && !p.photos.length ? 0 : p.photoCount || photos.length, 1600, nlInt);
-    countUp($('#stRating'), p.rating || 0, 1800, nl1);
-    countUp($('#stReviews'), p.reviews || 0, 2000, nlInt);
     wait(1500).then(function () { check(1, 'is-done'); check(2, 'is-busy'); pct(60); return wait(900); })
       .then(function () { check(2, 'is-done'); check(3, 'is-busy'); pct(85); return wait(800); })
       .then(function () { check(3, 'is-done'); pct(100); $('#scanGo').classList.add('is-on'); $('#scanGo').focus({ preventScroll: true }); });
@@ -148,39 +146,36 @@
 
   /* ---------------- 2 · the questions ---------------- */
   var Q = [
-    { key: 'pains', type: 'multi', eyebrow: 'Herkenning', title: 'Wat herken je het meest?', sub: 'Veel restaurants lopen hier tegenaan zonder dat het opvalt. Kies alles wat bij jullie past.',
-      note: function () { return 'Je bent niet de enige. Bijna elk restaurant dat bij ons komt, begint met één van deze.'; },
-      opts: [['doordeweeks', 'Rustige doordeweekse avonden'], ['eenmalig', 'Gasten komen één keer en dan nooit meer'], ['reviews', 'Te weinig nieuwe Google-reviews'], ['geentijd', 'Geen tijd voor marketing'], ['social', 'Social media kost tijd en levert weinig op'], ['gegevens', 'We hebben gastgegevens, maar doen er niks mee']] },
-    { key: 'goals', type: 'multi', eyebrow: 'Ambitie', title: 'Waar wil je naartoe?', sub: 'Kies waar het voor jullie heen mag. Je score laat straks zien wat het snelst haalbaar is.',
-      note: function () { return S.place && S.place.rating ? 'Met <b>' + nl1(S.place.rating) + ' sterren</b> heb je al iets waar gasten op afkomen. Nu nog zorgen dat ze terugkomen.' : 'Goed om te weten waar je heen wil. Daar stemmen we je score op af.'; },
-      opts: [['doordeweeks', 'Vollere doordeweekse dagen'], ['vastegasten', 'Meer vaste gasten'], ['google', 'Hoger in Google'], ['reviews', 'Meer en betere reviews'], ['onafhankelijk', 'Minder afhankelijk van platforms'], ['events', 'Feestdagen en events vol']] },
-    { key: 'years', type: 'one', eyebrow: 'Jouw restaurant', title: 'Hoelang bestaat het restaurant al?',
-      note: function () { return 'Hoe langer je open bent, hoe meer gasten je al kent. Dat is goud voor e-mail.'; },
+    { key: 'pains', type: 'multi', eyebrow: 'Herkenning', title: 'Wat herken je?', sub: 'Kies alles wat bij jullie past.',
+      note: function () { return 'Je bent niet de enige. Bijna elk restaurant dat bij ons komt, begint hier.'; },
+      opts: [['leeg', 'Tafels blijven leeg, vooral doordeweeks'], ['eenmalig', 'Gasten komen één keer en dan nooit meer'], ['toeval', 'Hoe druk het wordt, hangt af van toeval'], ['jagen', 'Elke maand opnieuw op zoek naar nieuwe gasten']] },
+    { key: 'goals', type: 'multi', eyebrow: 'Je doel', title: 'Waar wil je naartoe?', sub: 'Kies wat je het liefst ziet gebeuren.',
+      note: function () { return 'Goed om te weten waar je heen wil. Daar stemmen we je uitkomst op af.'; },
+      opts: [['vol', 'Elke avond een volle zaak'], ['vast', 'Vaste gasten die steeds terugkomen'], ['doordeweeks', 'Ook doordeweeks druk'], ['omzet', 'Meer omzet zonder harder te werken']] },
+    { key: 'years', type: 'one', eyebrow: 'Je restaurant', title: 'Hoelang ben je al open?',
+      note: function () { return 'Hoe langer je open bent, hoe meer gasten je al kent. Die komen het makkelijkst terug.'; },
       opts: [['lt1', 'Korter dan een jaar'], ['1-3', '1 tot 3 jaar'], ['3-10', '3 tot 10 jaar'], ['10+', 'Langer dan 10 jaar']] },
-    { key: 'guests', type: 'one', eyebrow: 'Je gasten', title: 'Wie zijn je gasten vooral?', sub: 'Toeristen die één keer komen, of gasten die vaak terugkomen en reserveren?',
-      note: function () { return 'Vaste gasten openen een mail van hun eigen restaurant veel vaker dan welke advertentie ook.'; },
-      opts: [['toeristen', 'Vooral toeristen en eenmalige gasten'], ['mix', 'Een mix van allebei'], ['vast', 'Vooral vaste gasten die vaak terugkomen']] },
-    { key: 'reservePct', type: 'split', eyebrow: 'Je omzet', title: 'Reserveringen of binnenlopers?', sub: 'Schuif naar hoeveel van je omzet uit reserveringen komt, en hoeveel uit gasten die gewoon binnenlopen.',
-      note: function () { return 'Elke online reservering is een e-mailadres. Samen is dat je gastenlijst.'; } },
-    { key: 'system', type: 'one', eyebrow: 'Reserveren', title: 'Hoe reserveren gasten bij jou?',
-      note: function () { return 'Zenchef, Formitable en de meeste andere systemen bewaren de e-mailadressen van je gasten al voor je.'; },
-      opts: [['Zenchef', 'Zenchef'], ['Formitable', 'Formitable'], ['TheFork', 'TheFork'], ['Resengo', 'Resengo'], ['OpenTable', 'OpenTable'], ['Guestplan', 'Guestplan'], ['Anders', 'Een ander systeem'], ['telefoon', 'Telefoon of mail'], ['geen', 'Niet, alleen binnenlopen']] },
+    { key: 'guests', type: 'one', eyebrow: 'Je gasten', title: 'Wie zijn je gasten vooral?',
+      note: function () { return 'Gasten die je al kent, zijn de snelste weg naar een vollere zaak.'; },
+      opts: [['toeristen', 'Vooral toeristen en eenmalige gasten'], ['mix', 'Een mix van allebei'], ['vast', 'Vooral vaste gasten']] },
+    { key: 'reservePct', type: 'split', eyebrow: 'Je omzet', title: 'Reserveren of binnenlopen?', sub: 'Schuif naar wat het meest klopt.',
+      note: function () { return 'Elke gast die reserveert, kun je later zelf weer uitnodigen.'; } },
     { key: 'seats', type: 'range', eyebrow: 'Je zaak', title: 'Hoeveel zitplaatsen heb je?', sub: 'Binnen en buiten samen. Een schatting is goed.', min: 10, max: 300, step: 5, unit: 'zitplaatsen',
-      note: function () { return 'Hiermee rekenen we straks uit hoeveel extra reserveringen realistisch zijn. Geen luchtfietserij.'; } },
-    { key: 'list', type: 'one', eyebrow: 'Je gastenlijst', title: 'Hoeveel e-mailadressen van gasten heb je ongeveer?',
-      note: function () { return 'Geen idee? Geen probleem. In je reserveringssysteem zie je het in één klik.'; },
-      opts: [['geen', 'Geen'], ['lt500', 'Minder dan 500'], ['500-2000', '500 tot 2.000'], ['2000+', 'Meer dan 2.000'], ['weetniet', 'Geen idee']] },
-    { key: 'mailing', type: 'one', eyebrow: 'E-mail', title: 'Mail je je gasten nu?',
-      note: function () { return 'Een restaurant mailen is geen spam. Gasten die al eens geweest zijn, willen horen wat er nieuw is.'; },
-      opts: [['nooit', 'Nooit'], ['soms', 'Af en toe', 'Bijvoorbeeld met kerst'], ['vast', 'Vast, elke maand of vaker']] },
-    { key: 'quietDays', type: 'days', eyebrow: 'Je week', title: 'Wat zijn je rustigste dagen?', sub: 'Kies er één of meer. Zit je elke dag vol? Ga dan gewoon verder.',
-      note: function () { return 'Juist de rustige dagen zijn het makkelijkst te vullen, met gasten die je al kent.'; },
+      note: function () { return 'Hiermee rekenen we uit hoeveel extra gasten realistisch zijn.'; } },
+    { key: 'spend', type: 'range', eyebrow: 'Je zaak', title: 'Wat besteedt een gast gemiddeld?', sub: 'Eten en drinken samen, per persoon.', min: 10, max: 150, step: 5, unit: 'euro per gast', pre: '€',
+      note: function () { return 'Zo zie je straks wat extra gasten je per maand opleveren.'; } },
+    { key: 'quietDays', type: 'days', eyebrow: 'Je week', title: 'Wanneer is het te rustig?', sub: 'Kies je rustigste dagen. Elke dag vol? Ga dan verder.',
+      note: function () { return 'Juist de rustige dagen zijn het makkelijkst te vullen.'; },
       opts: [['ma', 'Ma'], ['di', 'Di'], ['wo', 'Wo'], ['do', 'Do'], ['vr', 'Vr'], ['za', 'Za'], ['zo', 'Zo']] },
-    { key: 'risks', type: 'multi', eyebrow: 'Realiteit', title: 'Wat gebeurt er als je niks verandert?', sub: 'Stilstaan kost vaak meer dan je denkt. Wat speelt er bij jou?',
-      note: function () { return 'Eerlijk antwoorden helpt. Je ziet zo precies wat er voor jou in zit.'; },
-      opts: [['legetafels', 'Lege tafels blijven leeg'], ['concurrent', 'De zaak verderop pakt je gasten'], ['google', 'Je zakt verder weg in Google'], ['omzet', 'Omzet mislopen op rustige dagen'], ['uitoog', 'Vaste gasten raken je uit het oog'], ['commissie', 'Blijven betalen aan platforms']] },
-    { key: 'contact', type: 'contact', eyebrow: 'Bijna klaar', title: 'Je scan is klaar.', sub: 'Laat je gegevens achter en zie direct je Boost Score, je plek in Google en hoeveel extra reserveringen erin zitten.',
-      note: function () { var p = S.place || {}; return '<b>' + esc(p.name || 'Je restaurant') + '</b> is gescand. Je score staat klaar.'; } }
+    { key: 'reach', type: 'one', eyebrow: 'Je gasten', title: 'Hoeveel oud-gasten kun je zelf uitnodigen?', sub: 'Gasten van wie je weet hoe je ze bereikt. Een schatting is goed.',
+      note: function () { return 'Geen idee? Dat hebben de meeste restaurants. Daar zit vaak juist de grootste kans.'; },
+      opts: [['niemand', 'Niemand, ze lopen gewoon de deur uit'], ['honderden', 'Een paar honderd'], ['duizenden', 'Duizenden'], ['weetniet', 'Geen idee']] },
+    { key: 'invite', type: 'one', eyebrow: 'Terugkomen', title: 'Haal je gasten nu zelf terug?',
+      note: function () { return 'Bijna de laatste vraag.'; },
+      opts: [['nooit', 'Nee, we wachten tot ze zelf komen'], ['soms', 'Af en toe, bijvoorbeeld met kerst'], ['vast', 'Ja, elke maand']] },
+    { key: 'risks', type: 'multi', eyebrow: 'Laatste vraag', title: 'Wat gebeurt er als je niks verandert?', sub: 'Stilstaan kost meer dan je denkt.',
+      note: function () { return 'Hierna zie je meteen je uitkomst.'; },
+      opts: [['leeg', 'De lege tafels blijven leeg'], ['buren', 'Gasten gaan naar de zaak verderop'], ['omzet', 'Elke maand omzet mislopen'], ['toeval', 'Blijven hopen op een drukke avond']] }
   ];
 
   var stepEl = $('#step'), nextBtn = $('#next'), backBtn = $('#back');
@@ -189,8 +184,8 @@
     $('#s-intro').hidden = true; $('#s-flow').hidden = false;
     var p = S.place;
     $('#sideName').textContent = p.name;
-    $('#sideMeta').innerHTML = (p.rating ? '<span class="stars">★</span><span>' + nl1(p.rating) + '</span><span>' + nlInt(p.reviews) + ' reviews</span>' : '') + (p.city ? '<span>' + esc(p.city) + '</span>' : '') + (p.type ? '<span>' + esc(p.type) + '</span>' : '');
-    $('#sideBy').textContent = p.photoBy && p.photoBy.length ? "Foto's via Google: " + p.photoBy.join(', ') : (p.photos.length ? "Foto's via Google" : '');
+    $('#sideMeta').innerHTML = (p.city ? '<span>' + esc(p.city) + '</span>' : '') + (p.type ? '<span>' + esc(p.type) + '</span>' : '');
+    $('#sideBy').textContent = p.photos.length ? "Foto's: " + (p.photoBy && p.photoBy.length ? p.photoBy.join(', ') + ' via ' : '') + 'Google' : '';
     slideshow(p.photos);
     scrollTo(0, 0);
     render(0, false);
@@ -212,10 +207,8 @@
   function render(i, back) {
     S.i = i;
     var d = Q[i], a = S.answers, h = '';
-    var p = Math.round(i / Q.length * 100);
-    $('#progLbl').textContent = 'Vraag ' + (i + 1) + ' van ' + Q.length;
-    $('#progPct').textContent = p + '%';
-    $('#progBar').style.width = Math.max(4, p) + '%';
+    // starts half full, so the finish always feels close (Jiang)
+    $('#progBar').style.width = (50 + i / Q.length * 50) + '%';
     h += '<p class="eyebrow">' + esc(d.eyebrow) + '</p><h2 id="qh">' + esc(d.title) + '</h2>' + (d.sub ? '<p class="sub">' + esc(d.sub) + '</p>' : '');
     if (d.type === 'multi') h += '<p class="multi">Meerdere antwoorden mogelijk</p>';
     if (d.type === 'multi' || d.type === 'days') {
@@ -229,29 +222,19 @@
         '<input class="range" id="rng" type="range" min="0" max="100" step="5" value="' + a.reservePct + '" aria-label="Procent van de omzet uit reserveringen">' +
         '<div class="slide__scale"><span>Alles binnenlopers</span><span>Alles gereserveerd</span></div></div>';
     } else if (d.type === 'range') {
-      h += '<div class="slide"><div class="slide__val"><b id="sv">' + a[d.key] + '</b><span>' + esc(d.unit) + '</span></div>' +
+      h += '<div class="slide"><div class="slide__val"><b id="sv">' + (d.pre || '') + a[d.key] + '</b><span>' + esc(d.unit) + '</span></div>' +
         '<input class="range" id="rng" type="range" min="' + d.min + '" max="' + d.max + '" step="' + d.step + '" value="' + a[d.key] + '" aria-label="' + esc(d.title) + '">' +
-        '<div class="slide__scale"><span>' + d.min + '</span><span>' + d.max + '+</span></div></div>';
-    } else if (d.type === 'contact') {
-      var c = S.contact;
-      h += '<div class="teaser" aria-hidden="true"><b>7,4</b><p>Jouw Boost Score<small>Met je plek in Google en je groeipotentie</small></p></div>' +
-        '<div class="contact"><input class="inp" id="cName" autocomplete="name" placeholder="Je naam" value="' + esc(c.name || '') + '">' +
-        '<div class="contact__two"><input class="inp" id="cEmail" type="email" inputmode="email" autocomplete="email" placeholder="E-mailadres" value="' + esc(c.email || '') + '">' +
-        '<input class="inp" id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Telefoonnummer" value="' + esc(c.phone || '') + '"></div>' +
-        '<p class="err" id="cErr" role="alert"></p>' +
-        '<p class="fine">We gebruiken je gegevens alleen om je over deze scan te benaderen. Geen nieuwsbrief, geen spam. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p></div>';
+        '<div class="slide__scale"><span>' + (d.pre || '') + d.min + '</span><span>' + (d.pre || '') + d.max + '+</span></div></div>';
     }
     stepEl.className = 'step' + (back ? ' is-back' : '');
     void stepEl.offsetWidth; // restart the slide-in
     stepEl.innerHTML = h;
     backBtn.style.visibility = i === 0 ? 'hidden' : '';
-    nextBtn.innerHTML = (d.type === 'contact' ? 'Toon mijn Boost Score' : 'Volgende') + ' ' + ARROW;
-    $('#kbd').hidden = !(d.opts && d.type !== 'days');
+    nextBtn.innerHTML = (i === Q.length - 1 ? 'Bekijk mijn uitkomst' : 'Volgende') + ' ' + ARROW;
     var note = $('#sideNote'); note.classList.remove('is-on');
     setTimeout(function () { note.innerHTML = d.note ? d.note() : ''; if (note.innerHTML) note.classList.add('is-on'); }, 250);
     wire(d);
     update();
-    if (d.type === 'contact') setTimeout(function () { var f = $('#cName'); if (f && innerWidth > 999) f.focus({ preventScroll: true }); }, 400);
   }
 
   function wire(d) {
@@ -270,11 +253,10 @@
           $('#spA').style.flexBasis = v + '%'; $('#spB').style.flexBasis = (100 - v) + '%';
           $('#spA').textContent = v >= 18 ? 'Reserveringen ' + v + '%' : '';
           $('#spB').textContent = v <= 82 ? 'Binnenlopers ' + (100 - v) + '%' : '';
-        } else $('#sv').textContent = v >= +rng.max ? rng.max + '+' : v;
+        } else $('#sv').textContent = (d.pre || '') + (v >= +rng.max ? rng.max + '+' : v);
       };
       rng.addEventListener('input', paint); paint();
     }
-    $$('.inp', stepEl).forEach(function (f) { f.addEventListener('input', function () { f.classList.remove('bad'); $('#cErr').textContent = ''; update(); }); });
   }
 
   function choose(d, b) {
@@ -297,14 +279,14 @@
     var a = S.answers;
     if (d.type === 'multi') return (a[d.key] || []).length > 0;
     if (d.type === 'one') return !!a[d.key];
-    return true;   // sliders have a value, days may stay empty, contact checks on submit
+    return true;   // sliders have a value, days may stay empty
   }
   function update() { var d = Q[S.i]; nextBtn.disabled = !ready(d); }
 
   function go() {
     var d = Q[S.i];
     if (!ready(d)) return;
-    if (d.type === 'contact') return submit();
+    if (S.i === Q.length - 1) return finish();
     render(S.i + 1, false);
     if (innerWidth < 1000) scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' });
   }
@@ -314,91 +296,83 @@
   document.addEventListener('keydown', function (e) {
     if ($('#s-flow').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
     var d = Q[S.i], inField = /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.type !== 'range';
-    if (e.key === 'Enter' && (!inField || d.type === 'contact')) { e.preventDefault(); go(); return; }
+    if (e.key === 'Enter' && !inField) { e.preventDefault(); go(); return; }
     if (inField || !d.opts) return;
     var n = parseInt(e.key, 10);
     if (n >= 1 && n <= d.opts.length) { var b = $$('.opt', stepEl)[n - 1]; if (b) choose(d, b); }
   });
 
-  /* ---------------- submit → result ---------------- */
-  function submit() {
-    var name = $('#cName'), email = $('#cEmail'), phone = $('#cPhone'), err = $('#cErr');
-    S.contact = { name: name.value.trim(), email: email.value.trim(), phone: phone.value.trim() };
-    var bad = [];
-    if (S.contact.name.length < 2) bad.push(name);
-    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(S.contact.email)) bad.push(email);
-    if (S.contact.phone.replace(/\D/g, '').length < 9) bad.push(phone);
-    bad.forEach(function (f) { f.classList.add('bad'); });
-    if (bad.length) { err.textContent = 'Vul je naam, een geldig e-mailadres en je telefoonnummer in.'; bad[0].focus(); return; }
-    nextBtn.disabled = true; nextBtn.innerHTML = 'Je score wordt berekend…';
-    var a = S.answers;
-    api('submit', { scan_id: S.scanId, contact: S.contact, answers: a }).then(function (j) {
-      nextBtn.disabled = false; nextBtn.innerHTML = 'Toon mijn Boost Score ' + ARROW;
-      if (!j.ok) { err.textContent = j.message || 'Er ging iets mis. Probeer het opnieuw.'; return; }
-      showResult(j.score, j.ranks);
+  /* ---------------- the outcome, straight away ---------------- */
+  function finish() {
+    nextBtn.disabled = true; nextBtn.innerHTML = 'Je uitkomst wordt berekend…';
+    api('score', { scan_id: S.scanId, answers: S.answers }).then(function (j) {
+      nextBtn.disabled = false; nextBtn.innerHTML = 'Bekijk mijn uitkomst ' + ARROW;
+      if (!j.ok) { alert(j.message || 'Er ging iets mis. Probeer het opnieuw.'); return; }
+      showResult(j.score);
     });
   }
 
-  var GOAL_HOW = {
-    doordeweeks: ['Vollere doordeweekse dagen', 'Een mail met een reden om dinsdag te komen, naar gasten die al eens geweest zijn.'],
-    vastegasten: ['Meer vaste gasten', 'Na het bezoek een persoonlijke mail, en een uitnodiging als ze een tijdje niet geweest zijn.'],
-    google: ['Hoger in Google', 'Meer verse reviews en een compleet profiel. Daar kijkt Google het meest naar.'],
-    reviews: ['Meer en betere reviews', 'Een vriendelijke vraag om een review, op het moment dat de gast het meest tevreden is.'],
-    onafhankelijk: ['Minder afhankelijk van platforms', 'Je eigen gastenlijst, zodat gasten direct bij jou reserveren, zonder commissie.'],
-    events: ['Feestdagen en events vol', 'Kerst, Moederdag en je eigen events vullen via je eigen gastenlijst, weken van tevoren.']
-  };
-  var RISK = { legetafels: 'Lege tafels blijven leeg', concurrent: 'De zaak verderop pakt je gasten', google: 'Je zakt verder weg in Google', omzet: 'Omzet mislopen op rustige dagen', uitoog: 'Vaste gasten raken je uit het oog', commissie: 'Blijven betalen aan platforms' };
+  var PAIN = { leeg: 'Tafels blijven leeg, vooral doordeweeks', eenmalig: 'Gasten komen één keer en dan nooit meer', toeval: 'Hoe druk het wordt, hangt af van toeval', jagen: 'Elke maand opnieuw op zoek naar nieuwe gasten' };
+  var GOAL = { vol: 'elke avond een volle zaak', vast: 'vaste gasten die steeds terugkomen', doordeweeks: 'ook doordeweeks druk', omzet: 'meer omzet zonder harder te werken' };
+  var RISK = { leeg: 'De lege tafels blijven leeg', buren: 'Gasten gaan naar de zaak verderop', omzet: 'Elke maand omzet mislopen', toeval: 'Blijven hopen op een drukke avond' };
+  var euro = function (x) { return '€' + nlInt(x); };
 
-  function showResult(sc, ranks) {
+  function segs(el, score, delay) {
+    el.innerHTML = new Array(21).join('<i></i>');
+    var on = Math.round(score * 2), ims = $$('i', el);
+    ims.forEach(function (x, k) { if (k < on) setTimeout(function () { x.classList.add('on'); }, RM ? 0 : delay + k * 55); });
+  }
+
+  function showResult(sc) {
+    S.score = sc;
     $('#s-flow').hidden = true; $('#s-intro').hidden = true; $('#s-res').hidden = false;
     clearInterval(showT);
     scrollTo(0, 0);
-    var p = S.place || {};
-    $('#resLbl').textContent = 'Boost Score · ' + (p.name || '');
-    var t = sc.total >= 8 ? ['Sterk. Nu de laatste stappen naar de top.', 'Je staat er goed voor op Google. De winst zit nu in je eigen gasten vaker terug laten komen.']
-      : sc.total >= 6 ? ['Goede basis. Maar je laat gasten liggen.', 'Gasten vinden je, maar er gaan nog te veel tafels naar de buren. Met een paar slimme stappen trek je dit omhoog.']
-      : ['Hier zit veel meer in.', 'Je restaurant verdient meer gasten dan het nu krijgt. Het goede nieuws: dit is precies waar je de snelste winst haalt.'];
-    $('#resTitle').textContent = t[0]; $('#resText').textContent = t[1];
-    setTimeout(function () { countUp($('#resScore'), sc.total, 1800, nl1); }, 300);
-    setTimeout(function () { countUp($('#resPot'), sc.potential, 1400, nl1); }, 1700);
+    var p = S.place || {}, a = S.answers, e = sc.estimate;
+    $('#resLbl').textContent = 'Jouw uitkomst · ' + (p.name || '');
+    $('#resTitle').textContent = sc.total >= 8 ? 'Sterk. Maar er zit nog meer in.' : sc.total >= 6 ? 'Je laat gasten liggen' : 'Hier zit veel meer in';
+    $('#resLine').innerHTML = 'Er zitten <b>' + e.guestsLow + ' tot ' + e.guestsHigh + ' extra gasten per maand</b> in ' + esc(p.name || 'je restaurant') + '. Dat is <b>' + euro(e.euroLow) + ' tot ' + euro(e.euroHigh) + '</b> extra omzet, elke maand.';
+    var up = Math.round((sc.potential - sc.total) / sc.total * 100);
+    $('#resPct').textContent = '+' + up + '%';
+    segs($('#segNow'), sc.total, 300); segs($('#segPot'), sc.potential, 1300);
+    setTimeout(function () { countUp($('#resNow'), sc.total, 1100, nl1); }, 300);
+    setTimeout(function () { countUp($('#resPot'), sc.potential, 1100, nl1); }, 1300);
 
+    var said = a.pains.map(function (k) { return PAIN[k]; }).filter(Boolean);
+    if (a.goals.length) said.push('Je wilt ' + a.goals.map(function (k) { return GOAL[k]; }).filter(Boolean).join(', '));
+    $('#said').innerHTML = said.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     $('#pillars').innerHTML = sc.pillars.map(function (x) {
-      return '<div class="pil"><div class="pil__top"><span>' + esc(x.label) + '</span><b>' + nl1(x.score) + '</b></div><div class="pil__bar"><i data-w="' + x.score * 10 + '"></i></div><p>' + esc(x.line) + '</p></div>';
+      return '<div class="pil"><div class="pil__top"><span>' + esc(x.label) + '</span><b>' + nl1(x.score) + '</b></div><div class="pil__bar"><i data-w="' + x.score * 10 + '"></i></div></div>';
     }).join('');
     var icon = { fix: '!', chance: '↗', good: '✓' };
     $('#finds').innerHTML = sc.findings.map(function (f) {
       return '<div class="find find--' + f.tone + '"><i aria-hidden="true">' + icon[f.tone] + '</i><b>' + esc(f.title) + '</b><p>' + esc(f.text) + '</p></div>';
     }).join('');
-    $('#estNum').textContent = sc.estimate.low + '–' + sc.estimate.high;
-    $('#estNote').textContent = sc.estimate.note;
+    var risks = a.risks.map(function (k) { return RISK[k]; }).filter(Boolean);
+    $('#riskBox').hidden = !risks.length;
+    $('#risks').innerHTML = risks.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('');
+    $('#more').addEventListener('toggle', function () { $$('.pil__bar i').forEach(function (i) { i.style.width = i.dataset.w + '%'; }); });
 
-    var a = S.answers;
-    $('#echoGoals').innerHTML = (a.goals.length ? a.goals : ['vastegasten', 'doordeweeks']).map(function (g) {
-      var x = GOAL_HOW[g]; return x ? '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>' : '';
-    }).join('');
-    var risks = a.risks.map(function (r) { return RISK[r]; }).filter(Boolean);
-    $('#echoRisks').innerHTML = (risks.length ? risks : ['Lege tafels blijven leeg', 'Omzet mislopen op rustige dagen']).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('');
-
-    // bars grow when they come into view
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.style.width = e.target.dataset.w + '%'; io.unobserve(e.target); } }); }, { threshold: .4 });
-    $$('.pil__bar i').forEach(function (i) { io.observe(i); });
-
-    $('#sessLead').textContent = 'Een kwartier met Jiang, online. We lopen je score van ' + nl1(sc.total) + ' samen door en je gaat weg met een concreet plan om naar de ' + nl1(sc.potential) + ' te gaan. Ook als je daarna niet met ons verder gaat.';
+    $('#sessLead').textContent = 'Een kwartier met Jiang, online. We laten je zien hoe je die ' + e.guestsLow + ' tot ' + e.guestsHigh + ' extra gasten per maand binnenhaalt, en je gaat weg met een concreet plan. Ook als je daarna niet met ons verder gaat.';
     mountBooking();
     fitAll();
   }
 
   function mountBooking() {
     var card = $('#sessCard'); if (card.querySelector('[data-booking]')) return;
-    var p = S.place || {}, c = S.contact;
+    var p = S.place || {};
     var w = document.createElement('div');
     w.className = 'wgt';
-    var attrs = { 'data-booking': '', 'data-icon': '/site/restaurants-poster/img/sw-icon.png', 'data-title': 'Gratis Boost-sessie met Jiang',
-      'data-name': c.name || '', 'data-company': p.name || '', 'data-site': p.website || p.mapsUrl || '', 'data-email': c.email || '', 'data-phone': c.phone || '',
-      'data-source': 'boost-scan', 'data-source-note': 'off' };
+    var attrs = { 'data-booking': '', 'data-icon': '/site/restaurants-poster/img/sw-icon.png', 'data-title': 'Gratis groeisessie met Jiang',
+      'data-company': p.name || '', 'data-site': p.website || p.mapsUrl || '', 'data-source': 'boost-scan', 'data-source-note': 'off' };
     Object.keys(attrs).forEach(function (k) { w.setAttribute(k, attrs[k]); });
+    // a booked session: the scan gets the contact and the team gets a push
+    w.addEventListener('sw:booked', function (ev) {
+      var d = ev.detail || {}; if (d.demo || !S.scanId) return;
+      api('book', { scan_id: S.scanId, contact: { name: d.name, email: d.email, phone: d.phone }, start: d.start });
+    });
     card.appendChild(w);
-    var s = document.createElement('script'); s.src = '/site/booking.js?v=9'; document.body.appendChild(s);
+    var s = document.createElement('script'); s.src = '/site/booking.js?v=10'; document.body.appendChild(s);
   }
 
   /* ---------------- start ---------------- */
@@ -407,10 +381,9 @@
   if (MOCK && qs.get('stap') === 'resultaat') {
     mock('place', {}).then(function (j) {
       S.place = j.place; S.scanId = j.scan_id;
-      Object.assign(S.answers, { years: '3-10', guests: 'mix', reservePct: 65, system: 'Zenchef', seats: 80, list: '500-2000', mailing: 'nooit', quietDays: ['di', 'wo'], pains: ['doordeweeks', 'gegevens'], goals: ['doordeweeks', 'vastegasten', 'google'], risks: ['legetafels', 'concurrent'] });
-      S.contact = { name: 'Test Persoon', email: 'test@example.com', phone: '0612345678' };
-      return mock('submit', {});
-    }).then(function (j) { showResult(j.score, j.ranks); });
+      Object.assign(S.answers, { years: '3-10', guests: 'mix', reservePct: 65, seats: 80, spend: 40, reach: 'honderden', invite: 'nooit', quietDays: ['di', 'wo'], pains: ['leeg', 'eenmalig'], goals: ['vast', 'doordeweeks'], risks: ['leeg', 'buren'] });
+      return mock('score', {});
+    }).then(function (j) { showResult(j.score); });
   } else if (MOCK && qs.get('stap') === 'vragen') {
     mock('place', {}).then(function (j) { S.place = j.place; S.scanId = j.scan_id; enterFlow(); });
   }
@@ -426,16 +399,15 @@
         if (action === 'search') return res({ ok: true, results: [
           { id: 'm1', name: 'Trattoria Da Mario', sub: 'Markt 12, Sittard' }, { id: 'm2', name: 'Brasserie De Markt', sub: 'Markt 3, Sittard' }, { id: 'm3', name: 'Mario Pizza & Pasta', sub: 'Stationsstraat 8, Geleen' }] });
         if (action === 'place') return res({ ok: true, scan_id: '00000000-0000-0000-0000-000000000000', place: place });
-        if (action === 'submit') return res({ ok: true, ranks: { cityQuery: 'restaurant Sittard', cityRank: 9 }, score: {
-          total: 6.4, potential: 8.7,
-          pillars: [{ key: 'google', label: 'Google-reputatie', score: 7.6, line: '4,5 sterren, 312 reviews' }, { key: 'vindbaar', label: 'Vindbaarheid', score: 5.1, line: 'Plek 9 bij "restaurant Sittard"' }, { key: 'potentie', label: 'Potentie e-mail', score: 8.8, line: 'Veel ruimte voor extra reserveringen' }],
+        if (action === 'score') return res({ ok: true, score: {
+          total: 6.1, potential: 8.6,
+          pillars: [{ key: 'gevonden', label: 'Nieuwe gasten vinden je', score: 5.1 }, { key: 'kiezen', label: 'Nieuwe gasten kiezen voor je', score: 7.8 }, { key: 'terug', label: 'Gasten komen terug', score: 4.9 }],
           findings: [
-            { tone: 'fix', title: 'Plek 9 op Google', text: 'Bij "restaurant Sittard" sta je buiten de top 3. De top 3 krijgt de meeste klikken en reserveringen.' },
-            { tone: 'fix', title: 'Profiel niet compleet', text: 'Op je Google-profiel ontbreekt: beschrijving. Een compleet profiel wordt vaker getoond.' },
-            { tone: 'chance', title: 'Je grootste kans', text: 'Via Zenchef heb je al de e-mailadressen van je gasten. Je mailt ze nu niet: daar liggen extra reserveringen voor het oprapen.' },
-            { tone: 'chance', title: 'Rustige dagen vullen', text: 'Een mail met een reden om op dinsdag en woensdag te komen, naar gasten die al eens geweest zijn.' },
-            { tone: 'good', title: '4,5 sterren', text: 'Uit 312 reviews. Gasten zijn duidelijk blij met je.' }],
-          estimate: { low: 7, high: 15, note: 'Voorzichtige schatting per maand, op basis van je zitplaatsen, je gasten en hoe je nu reserveringen krijgt.' } } });
+            { tone: 'fix', title: 'Nieuwe gasten zien je niet als eerste', text: 'Wie in Sittard een restaurant zoekt, ziet jou pas op plek 9. De eerste drie krijgen de meeste tafels.' },
+            { tone: 'chance', title: 'Je grootste kans: gasten die al geweest zijn', text: 'Wie één keer bij je at, komt het makkelijkst terug. Je nodigt ze nu niet uit, dus elke maand blijven er tafels leeg die gevuld hadden kunnen zijn.' },
+            { tone: 'chance', title: 'Rustige dagen vullen', text: 'Op dinsdag en woensdag staan stoelen leeg. Juist die dagen vul je het snelst met gasten die je al kennen.' },
+            { tone: 'good', title: 'Gasten zijn blij met je', text: 'Gemiddeld een 9,0 van je gasten. Je eten en je zaak zijn het probleem niet, je bereik wel.' }],
+          estimate: { guestsLow: 25, guestsHigh: 50, euroLow: 1000, euroHigh: 2000, note: '' } } });
         res({ ok: false });
       }, action === 'place' ? 900 : 250);
     });

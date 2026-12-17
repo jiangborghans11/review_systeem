@@ -69,7 +69,7 @@ module.exports = async (req, res) => {
     ].join('\n');
 
     const event = {
-      summary: (source === 'boost-scan' ? 'Boost-sessie Social Wave × ' : 'Kennismaking Social Wave × ') + company,
+      summary: (source === 'boost-scan' ? 'Groeisessie Social Wave × ' : 'Kennismaking Social Wave × ') + company,
       description,
       start: { dateTime: start.toISOString(), timeZone: cfg.tz },
       end: { dateTime: end.toISOString(), timeZone: cfg.tz },
