@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Restaurantscan: 3D-varianten (intern)</title>
+<link rel="stylesheet" href="/restaurantscan/scan.css?v=9">
+<!-- Internal page for Jiang to pick the 3D object for the /restaurantscan intro (17 Dec 2026). Not linked anywhere. -->
+<style>
+  body{background:var(--milk)}
+  .v{min-height:100svh;display:grid;align-content:center;gap:26px;padding:48px var(--gut);border-bottom:2px solid var(--rule);overflow:hidden}
+  .v__lbl{font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cherry)}
+  .v__h{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 78;text-transform:uppercase;font-size:clamp(40px,11vw,92px);line-height:.85;color:var(--cherry)}
+  .v__p{max-width:30em;font-weight:500}
+  .stage{position:relative;height:340px;display:grid;place-items:center;perspective:1000px}
+  .shadow{position:absolute;left:50%;bottom:26px;width:240px;height:34px;margin-left:-120px;border-radius:50%;background:radial-gradient(rgba(60,10,15,.28),rgba(60,10,15,0) 70%)}
+  .sticker{position:absolute}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+  /* A · reserved sign: a folded tent card on the table, turning slowly */
+  .tent{position:relative;width:230px;height:170px;transform-style:preserve-3d;animation:turn 9s ease-in-out infinite}
+  @keyframes turn{0%,100%{transform:rotateX(-12deg) rotateY(-28deg)}50%{transform:rotateX(-12deg) rotateY(22deg)}}
+  .tent__f,.tent__b{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:6px;padding:16px;border-radius:6px;background:linear-gradient(#fffdfb,#f6ece6);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);backface-visibility:hidden;transform-origin:50% 0}
+  .tent__f{transform:translateZ(0) rotateX(-18deg) translateZ(32px)}
+  .tent__b{transform:rotateY(180deg) rotateX(-18deg) translateZ(32px);background:linear-gradient(#f2e6df,#e8d9d0)}
+  .tent__f small{font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+  .tent__f b{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 80;text-transform:uppercase;font-size:34px;line-height:.9;color:var(--cherry);letter-spacing:.02em}
+  .tent__f span{font-weight:700;font-size:14px}
+  .tent__f em{font-style:normal;font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 76;text-transform:uppercase;font-size:20px;line-height:1}
+  .tent ~ .cher{position:absolute;width:120px;right:calc(50% - 190px);bottom:20px;transform:rotate(-24deg)}
+  .tent ~ .sticker{top:30px;left:calc(50% - 170px);transform:rotate(-12deg)}
+
+  /* B · the score coin: a thick cherry-red coin that spins */
+  .coin{position:relative;width:200px;height:200px;transform-style:preserve-3d;animation:spin 6s cubic-bezier(.6,0,.4,1) infinite}
+  @keyframes spin{0%{transform:rotateX(14deg) rotateY(0)}45%,55%{transform:rotateX(14deg) rotateY(180deg)}100%{transform:rotateX(14deg) rotateY(360deg)}}
+  .coin i{position:absolute;inset:0;border-radius:50%;background:#7c0614}
+  .coin__f,.coin__b{position:absolute;inset:0;display:grid;place-items:center;align-content:center;border-radius:50%;backface-visibility:hidden;background:radial-gradient(circle at 34% 28%,#e23a48,#a30a1b 52%,#6f0512);box-shadow:inset 0 0 0 10px rgba(255,255,255,.08),inset 0 -8px 18px rgba(0,0,0,.35),inset 0 6px 10px rgba(255,255,255,.25);color:var(--milk)}
+  .coin__f{transform:translateZ(9px)}
+  .coin__b{transform:rotateY(180deg) translateZ(9px)}
+  .coin small{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+  .coin b{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 74;font-size:76px;line-height:.85}
+  .coin__b b{font-size:40px;font-variation-settings:"wght" 900,"wdth" 80;text-transform:uppercase}
+  .coin ~ .cher{position:absolute;width:110px;left:calc(50% + 50px);top:4px;transform:rotate(14deg);animation:swing 4.8s ease-in-out infinite;transform-origin:50% 5%}
+
+  /* C · cherries with a price tag: "Gratis" hanging from the stem */
+  .big{position:relative;width:230px;animation:swing 5s ease-in-out infinite;transform-origin:50% 4%}
+  .big img{width:100%;filter:drop-shadow(0 18px 18px rgba(60,10,15,.25))}
+  .tag3{position:absolute;left:52%;top:9%;transform-origin:0 0;animation:tagswing 3.4s ease-in-out infinite}
+  .tag3::before{content:"";position:absolute;left:0;top:0;width:58px;height:2px;background:#5a3b2c;transform-origin:0 0;transform:rotate(28deg)}
+  .tag3 span{position:absolute;left:44px;top:22px;display:grid;justify-items:center;gap:2px;padding:12px 16px 12px 22px;border-radius:6px 14px 14px 6px;background:linear-gradient(#fffdfb,#efe3dc);box-shadow:0 8px 16px -8px rgba(60,10,15,.5),inset 0 0 0 1px rgba(0,0,0,.06);transform:rotate(-8deg)}
+  .tag3 span::before{content:"";position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--milk);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+  .tag3 small{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .tag3 b{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 78;text-transform:uppercase;font-size:28px;line-height:.9;color:var(--cherry)}
+  .tag3 s{font-size:12px;font-weight:700;color:var(--faint)}
+  @keyframes tagswing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
+
+  /* D · the outcome on a phone, tilted in 3D */
+  .phone{position:relative;width:180px;height:350px;border-radius:34px;background:#111;padding:9px;transform-style:preserve-3d;transform:rotateX(16deg) rotateY(-24deg) rotateZ(4deg);box-shadow:-2px 2px 0 #2a2a2a,-4px 4px 0 #222,-6px 6px 0 #1a1a1a,-30px 40px 60px -20px rgba(60,10,15,.55);animation:float 6s ease-in-out infinite}
+  @keyframes float{50%{transform:rotateX(12deg) rotateY(-16deg) rotateZ(3deg) translateY(-8px)}}
+  .phone__s{height:100%;border-radius:26px;overflow:hidden;background:var(--cherry);color:var(--milk);padding:30px 14px 14px;display:grid;align-content:start;gap:10px}
+  .phone__s small{font-size:8px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+  .phone__s b{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 78;text-transform:uppercase;font-size:26px;line-height:.86}
+  .seg{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+  .seg i{height:9px;border-radius:2px;background:rgba(0,0,0,.25)}
+  .seg i.on{background:rgba(249,230,222,.65)} .seg.to i.on{background:var(--milk)}
+  .row2{display:flex;justify-content:space-between;font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+  .row2 em{font-style:normal;font-family:var(--display);font-size:20px;letter-spacing:0}
+  .phone__btn{margin-top:6px;padding:9px;border-radius:999px;background:var(--milk);color:var(--ink);font-size:10px;font-weight:800;text-align:center}
+  .phone ~ .sticker{top:40px;right:calc(50% - 160px)}
+  .phone ~ .cher{position:absolute;width:110px;left:calc(50% - 170px);bottom:18px;transform:rotate(-18deg)}
+</style>
+</head>
+<body>
+
+<section class="v">
+  <p class="v__lbl">Variant A · Gereserveerd-bordje</p>
+  <div class="stage">
+    <div class="shadow"></div>
+    <div class="tent"><div class="tent__f"><small>Social Wave</small><b>Gereserveerd</b><span>voor</span><em>Jouw restaurant</em></div><div class="tent__b"></div></div>
+    <img class="cher" src="/site/restaurants-poster/img/still-cherries.webp" alt="">
+    <span class="sticker"><small>Nu</small>Gratis</span>
+  </div>
+  <p class="v__h">De gratis Restaurantscan</p>
+  <p class="v__p">Het bordje dat op elke tafel staat, met de naam van hún restaurant erop (vult zich terwijl ze typen). Puur horeca.</p>
+</section>
+
+<section class="v">
+  <p class="v__lbl">Variant B · De cijfermunt</p>
+  <div class="stage">
+    <div class="shadow"></div>
+    <div class="coin"><i style="transform:translateZ(-9px)"></i><i style="transform:translateZ(-5px)"></i><i style="transform:translateZ(0)"></i><i style="transform:translateZ(5px)"></i><div class="coin__f"><small>Jouw cijfer</small><b>?,?</b></div><div class="coin__b"><small>Nu</small><b>Gratis</b></div></div>
+    <img class="cher" src="/site/restaurants-poster/img/still-cherries.webp" alt="">
+  </div>
+  <p class="v__h">De gratis Restaurantscan</p>
+  <p class="v__p">Een dikke kersrode munt die ronddraait: voorkant "jouw cijfer ?,?", achterkant "nu gratis". Maakt nieuwsgierig naar het cijfer.</p>
+</section>
+
+<section class="v">
+  <p class="v__lbl">Variant C · Kersen met prijskaartje</p>
+  <div class="stage">
+    <div class="shadow"></div>
+    <div class="big"><img src="/site/restaurants-poster/img/still-cherries.webp" alt=""><div class="tag3"><span><small>Restaurantscan</small><b>Gratis</b></span></div></div>
+  </div>
+  <p class="v__h">De gratis Restaurantscan</p>
+  <p class="v__p">Groot, de kersen van de homepage met een prijskaartje "Gratis" aan de steel. Een product uit de winkel, dat nu niks kost.</p>
+</section>
+
+<section class="v">
+  <p class="v__lbl">Variant D · Je uitkomst op een telefoon</p>
+  <div class="stage">
+    <div class="shadow"></div>
+    <div class="phone"><div class="phone__s">
+      <small>Jouw uitkomst</small><b>Je laat gasten liggen</b>
+      <div class="row2"><span>Nu</span><em>?,?</em></div><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      <div class="row2"><span>Met Social Wave</span><em>?,?</em></div><div class="seg to"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+      <div class="phone__btn">Plan je gratis groeisessie</div>
+    </div></div>
+    <span class="sticker"><small>Nu</small>Gratis</span>
+    <img class="cher" src="/site/restaurants-poster/img/still-cherries.webp" alt="">
+  </div>
+  <p class="v__h">De gratis Restaurantscan</p>
+  <p class="v__p">Laat precies zien wat ze krijgen: hun uitkomst, op een telefoon in 3D. Past bij Instagram-verkeer (iedereen zit op z'n telefoon).</p>
+</section>
+
+</body>
+</html>
