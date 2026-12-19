@@ -477,9 +477,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rep--wait .rep__rows li{opacity:.45;transition:opacity .3s ease}
 .rep--wait .rep__rows li.is-busy,.rep--wait .rep__rows li.is-done{opacity:1}
 .rep--wait .rep__rows i{overflow:hidden}
-.rep--wait .rep__rows i b{display:block;height:100%;width:0;border-radius:4px;background:var(--cherry);transition:width .85s var(--ease)}
+.rep--wait .rep__rows i b{display:block;height:100%;width:0;border-radius:4px;background:var(--cherry);transition:width 1.4s var(--ease)}
 .wait__bar{flex:none;width:min(86%,320px);height:6px;border-radius:3px;background:rgba(0,0,0,.08);overflow:hidden}
-.wait__bar b{display:block;height:100%;width:8%;border-radius:3px;background:var(--cherry);transition:width .9s var(--ease)}
+.wait__bar b{display:block;height:100%;width:8%;border-radius:3px;background:var(--cherry);transition:width 1.4s var(--ease)}
 .wait::after{content:"";position:absolute;inset:0;z-index:9;background:var(--cherry);clip-path:circle(0 at var(--fx,50%) var(--fy,50%))}
 .wait.is-flood::after{clip-path:circle(150vmax at var(--fx,50%) var(--fy,50%));transition:clip-path .7s cubic-bezier(.6,0,.3,1)}
 .wait.is-out{opacity:0;transition:opacity .35s ease;pointer-events:none}
