@@ -315,15 +315,15 @@
       tell(lines[k]); bar.style.width = (30 + k * 25) + '%';
       rows[k].className = 'is-busy';
       $('b', rows[k]).style.width = Math.round(sc.pillars[k].score * 10) + '%';
-      return wait(950).then(function () { rows[k].className = 'is-done'; return row(k + 1, sc); });
+      return wait(1600).then(function () { rows[k].className = 'is-done'; return row(k + 1, sc); });
     }
-    Promise.all([api('score', { scan_id: S.scanId, answers: S.answers }), wait(1000)]).then(function (r) {
+    Promise.all([api('score', { scan_id: S.scanId, answers: S.answers }), wait(1600)]).then(function (r) {
       var j = r[0];
       if (!j.ok) { stop(); alert(j.message || 'Er ging iets mis. Probeer het opnieuw.'); return; }
       return row(0, j.score).then(function () {
         clearInterval(roll); num.textContent = nl1(j.score.total); num.classList.add('is-set');
         tell('Je uitkomst is klaar'); bar.style.width = '100%';
-        return wait(1150);
+        return wait(1600);
       }).then(function () {
         var b = num.getBoundingClientRect();
         box.style.setProperty('--fx', (b.left + b.width / 2) + 'px'); box.style.setProperty('--fy', (b.top + b.height / 2) + 'px');
