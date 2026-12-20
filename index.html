@@ -104,6 +104,9 @@ button{font:inherit;color:inherit}
 .poster.is-empty .row,.poster.is-filling .row{color:transparent}
 .poster.is-empty .row::after{clip-path:inset(-10% 100% -10% 0);transition:none}
 .poster.is-done .row::after{content:none}
+/* the poster stays out of sight until its letters have their real size, so it never jumps from small to large while the page starts */
+.poster{transition:opacity .3s ease}
+.poster.is-raw{opacity:0;transition:none}
 .hero__still{position:absolute;left:50%;top:50%;width:90%;max-width:none;aspect-ratio:10/11;height:auto;transform:translate(-50%,-49%);pointer-events:none;-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
 .hero__gl{position:absolute;left:0;top:0;width:100%;height:100vh;height:100lvh;min-height:100%;pointer-events:none;opacity:0;transition:opacity .5s ease}
 .close__gl .hero__gl{height:100%;min-height:0}
@@ -268,7 +271,7 @@ html[lang="nl"] .voice figcaption small{display:none}
       <span class="row" data-t="WED">WED</span>
       <img class="hero__still" id="still" src="/site/restaurants-poster/img/still-cherries.webp" width="1000" height="1100" alt="">
     </div>
-    <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('poster').classList.add('is-empty')</script>
+    <script>(function(){var p=document.getElementById('poster');p.classList.add('is-raw');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)p.classList.add('is-empty');setTimeout(function(){p.classList.remove('is-raw')},4500)})()</script>
     <div class="hero__copy" id="copy">
       <div class="hero__lede"><h1 data-en="Full tables.&lt;br&gt;Even on Tuesdays.">Volle tafels.<br>Ook op dinsdag.</h1></div>
       <div class="hero__act">
@@ -550,8 +553,8 @@ html[lang="nl"] .voice figcaption small{display:none}
   let fontsIn = false; fontsReady.then(() => { fontsIn = true; });
   Promise.race([fontsReady, new Promise(r => setTimeout(r, 1800))]).then(() => {
     fitAll(); onScroll();
-    if (!fontsIn) fontsReady.then(() => { fitAll(); onScroll(); });   // slow connection: fit again once the real letters are in
-    requestAnimationFrame(() => requestAnimationFrame(fill));
+    if (fontsIn) show();
+    else fontsReady.then(() => { fitAll(); onScroll(); show(); });   // slow connection: fit again once the real letters are in, and only then show the poster
     window.swReady = true;
     if (!RM) boot3D();
   });
@@ -560,7 +563,14 @@ html[lang="nl"] .voice figcaption small{display:none}
     poster.classList.replace('is-empty', 'is-filling');
     setTimeout(() => poster.classList.replace('is-filling', 'is-done'), 1500);
   }
-  setTimeout(fill, 3200);
+  // the poster appears once, already at its fitted size, and then fills with colour
+  let shown = false;
+  function show() {
+    if (shown) return; shown = true;
+    poster.classList.remove('is-raw');
+    requestAnimationFrame(() => requestAnimationFrame(fill));
+  }
+  setTimeout(show, 3200);
 
   /* ---- 3D: the cherries ---- */
   function boot3D() {
