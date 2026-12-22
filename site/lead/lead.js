@@ -91,6 +91,43 @@
     window.addEventListener('load', function () { if (Math.abs(plan.getBoundingClientRect().top - 12) > 40 && window.scrollY < 50) toPlanTop(); });
   }
 
+  /* The video is ONE shared file (/v/media/jiang-vsl4.mp4) for every lead (23 Dec 2026; before that every lead had its
+     own render of 6-12 MB, stored again with every Vercel deployment). What is personal is composed here, on the sizes
+     of leadpage/loom_mac.py (1280x720): the screenshot of their website scrolls in a browser frame, Jiang talks in the
+     bubble, the subtitles light up word by word. The page gives data-shot, data-domain and data-captions on the video. */
+  if (v && player && v.getAttribute('data-shot')) (function () {
+    var stage = document.createElement('div'), poster = v.getAttribute('poster');
+    stage.className = 'stage'; stage.setAttribute('aria-hidden', 'true');
+    stage.innerHTML = '<div class="stage__br"><div class="stage__bar"><i></i><i></i><i></i><span></span></div><div class="stage__view"><img alt="" decoding="async"></div></div>' +
+      '<div class="stage__cap" hidden></div><img class="stage__still" alt="">';
+    var view = stage.querySelector('.stage__view'), shot = view.querySelector('img'), cap = stage.querySelector('.stage__cap'), still = stage.querySelector('.stage__still');
+    stage.querySelector('.stage__bar span').textContent = v.getAttribute('data-domain') || '';
+    shot.src = v.getAttribute('data-shot');
+    if (poster) still.src = poster; else still.hidden = true;
+    v.removeAttribute('poster');
+    player.insertBefore(stage, player.firstChild);
+    player.classList.add('is-live');
+    var caps = [], shown = -1, raf = 0;
+    fetch(v.getAttribute('data-captions')).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) caps = j.captions; }).catch(function () {});
+    function paint() {
+      var now = v.currentTime || 0, travel = Math.max(0, shot.offsetHeight - view.clientHeight), i, n = -1;
+      // hold on the top for 2.5 s, then one scroll down and back up per 64 s
+      var y = reduce ? 0 : travel / 2 * (1 - Math.cos(2 * Math.PI * Math.max(0, now - 2.5) / 64));
+      shot.style.transform = 'translate3d(0,' + (-y).toFixed(1) + 'px,0)';
+      if (!v.ended) for (i = 0; i < caps.length; i++) if (now >= caps[i][0][0] && now < caps[i][caps[i].length - 1][1]) { n = i; break; }
+      if (n !== shown) {
+        shown = n; cap.hidden = n < 0; cap.textContent = '';
+        if (n >= 0) caps[n].forEach(function (w) { var b = document.createElement('b'); b.textContent = w[2]; cap.appendChild(b); });
+      }
+      if (n >= 0) caps[n].forEach(function (w, k) { cap.children[k].className = now >= w[0] && now < w[1] ? 'is-now' : ''; });
+    }
+    function loop() { paint(); raf = v.paused || v.ended ? 0 : requestAnimationFrame(loop); }
+    v.addEventListener('play', function () { still.hidden = true; player.classList.add('is-started'); if (!raf) raf = requestAnimationFrame(loop); });
+    ['pause', 'seeked', 'ended'].forEach(function (n) { v.addEventListener(n, paint); });
+    addEventListener('resize', paint);
+    stage.addEventListener('click', function () { if (v.paused || v.ended) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); });
+  })();
+
   /* The video: one tap plays, the next tap pauses. Never native controls, so no fullscreen button. */
   if (!v || !play || !player) return;
   v.controls = false;
