@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aanmelden bij Social Wave</title>
-<meta name="description" content="Zet in een paar minuten alles klaar voor Social Wave: je gegevens, je Google-profiel, je logins en je foto's.">
+<meta name="description" content="Zet in een paar minuten alles klaar voor Social Wave: je gegevens, je Google-profiel, je logins, je foto's en je gastenlijst.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F9E6DE">
@@ -14,21 +14,22 @@
 <link rel="icon" type="image/png" href="/site/media/favicon.png">
 <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
 <link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/sw-restaurants/sw.css?v=4">
+<link rel="stylesheet" href="/sw-restaurants/sw.css?v=5">
 <!--
   The restaurant's own page of SW Restaurants. Link: /sw-restaurants/aanmelden?c=<code> (made on /sw-restaurants).
   First visit: sign up (business details). After that the same link is their page: connect the Google profile
   (the existing /koppel flow), add or change logins and upload photos for the e-mail campaigns. Passwords go to the
   edge function `sw-restaurants`, are stored encrypted and never come back to this page. Photos go one by one as
   multipart to the same function (private bucket); big ones and HEIC are made into a JPEG here first, plus a small preview.
+  The guest list (CSV) goes up the same way, is stored encrypted and never comes back to this page: only its counts.
   Local preview with made-up data: http://localhost:<port>/sw-restaurants/aanmelden?mock (add &stap=2 for the overview).
 -->
 <style>
 .page{max-width:760px;margin-inline:auto;padding:clamp(26px,6vw,64px) var(--gut) 80px;display:grid;gap:clamp(20px,3.4vw,32px)}
 .page .shout{font-size:clamp(58px,17vw,150px)}
 .hello{display:grid;gap:14px}
-.steps{display:grid;gap:clamp(14px,2.4vw,20px)}
-.step{display:grid;gap:16px}
+.steps{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(14px,2.4vw,20px)}
+.step{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .step__head{display:flex;align-items:flex-start;gap:14px}
 .step__n{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--cherry);color:var(--milk);font-family:var(--display);font-weight:900;font-size:20px}
 .step.is-done .step__n{background:var(--stem)}
@@ -44,6 +45,9 @@
 .logins b{display:block;font-weight:800}
 .logins span{display:block;color:var(--soft);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .logins div{min-width:0;margin-right:auto}
+#gList span{white-space:normal}
+#gList b{overflow-wrap:anywhere}
+#gList:empty{display:none}
 .safe{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--soft)}
 .safe svg{flex:none;width:18px;height:18px;margin-top:2px;stroke:var(--stem);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pw{position:relative}
@@ -139,14 +143,14 @@ function wireDetails(after) {
       if (f.elements[r.reason]) f.elements[r.reason].focus();
       return;
     }
-    S = r; S.media ??= []; after();
+    S = r; S.media ??= []; S.guests ??= []; after();
   };
 }
 
 function signup() {
   app.innerHTML = `<main class="page">
     <div class="hello"><h1 class="shout">Welkom</h1>
-      <p class="lead">Fijn dat je er bent${S.name ? `, <b>${esc(S.name)}</b>` : ''}. Vul je gegevens in, daarna koppel je je Google-profiel, deel je je logins en upload je foto's. Klaar in een paar minuten.</p></div>
+      <p class="lead">Fijn dat je er bent${S.name ? `, <b>${esc(S.name)}</b>` : ''}. Vul je gegevens in, daarna koppel je je Google-profiel, deel je je logins en upload je je foto's en gastenlijst. Klaar in een paar minuten.</p></div>
     <section class="card">${detailsForm(S.details, 'Meld je aan')}</section>
   </main>`;
   wireDetails(() => { overview(); scrollTo(0, 0); });
@@ -179,6 +183,15 @@ function overview() {
         <div id="media">${mediaHtml()}</div>
       </section>
 
+      <section class="card step${S.guests.length ? ' is-done' : ''}" id="guests">
+        <div class="step__head"><span class="step__n">${S.guests.length ? '✓' : '4'}</span><div><h2>Gastenlijst</h2><p>Voor je e-mailcampagnes: de lijst met gasten uit je reserveringssysteem, als CSV-bestand.</p></div></div>
+        <label class="drop" id="gDrop"><input type="file" id="gFile" accept=".csv,.tsv,.txt,text/csv" class="sr">
+          <b>+ CSV-bestand toevoegen</b><span>Of sleep het hierheen. Meestal vind je het in je reserveringssysteem bij Gasten, onder Exporteren.</span></label>
+        <p class="upstate" id="gState" role="status" hidden></p>
+        <ul class="logins" id="gList">${guestsHtml()}</ul>
+        <p class="safe">${LOCK}<span>Je lijst wordt versleuteld bewaard. Alleen Social Wave kan hem openen en gebruikt hem alleen voor jouw restaurant. Deel alleen gasten die je mag mailen.</span></p>
+      </section>
+
       <section class="card step is-done">
         <div class="step__head"><span class="step__n">✓</span><div><h2>Je gegevens</h2><p>${esc([S.details.contact_name, S.details.email, S.details.phone].filter(Boolean).join(' · '))}</p></div></div>
         <button class="linkbtn" id="edit" type="button" style="justify-self:start">Gegevens wijzigen</button>
@@ -198,6 +211,7 @@ function overview() {
   };
   $('#add').onclick = () => loginDialog(null);
   wireMedia();
+  wireGuests();
   app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => loginDialog(S.logins.find((l) => l.id === b.dataset.edit))));
   $('#edit').onclick = () => {
     showDialog(`<div class="dlg"><h2>Je gegevens</h2>${detailsForm(S.details, 'Bewaar')}<div class="dlg__row"><button class="linkbtn" type="button" data-close>Annuleer</button></div></div>`);
@@ -331,10 +345,56 @@ function wireMedia() {
   };
 }
 
+// ───────────── Guest list (CSV) ─────────────
+const num = (n) => Number(n).toLocaleString('nl-NL');
+function guestsHtml() {
+  return S.guests.map((g) => `<li><div><b>${esc(g.label)}</b><span>${num(g.guests)} ${g.guests === 1 ? 'gast' : 'gasten'} · ${num(g.emails)} ${g.emails === 1 ? 'e-mailadres' : 'e-mailadressen'} · ${new Date(g.created_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}</span></div><button class="linkbtn" type="button" data-gdel="${esc(g.name)}">Verwijder</button></li>`).join('');
+}
+function paintGuests() {
+  $('#gList').innerHTML = guestsHtml();
+  $('#guests').classList.toggle('is-done', !!S.guests.length);
+  $('.step__n', $('#guests')).textContent = S.guests.length ? '✓' : '4';
+}
+async function uploadGuests(file) {
+  if (MOCK) return mock('guests_upload', { file });
+  if (file.size > 5 * 1024 * 1024) return { ok: false, message: 'Dit bestand is groter dan 5 MB.' };
+  const f = new FormData();
+  f.append('side', 'portal'); f.append('action', 'guests_upload'); f.append('code', CODE);
+  f.append('filename', file.name); f.append('file', file, file.name);
+  try { return await (await fetch(ENDPOINT, { method: 'POST', body: f })).json(); }
+  catch { return { ok: false, message: 'Geen verbinding. Probeer het zo opnieuw.' }; }
+}
+function wireGuests() {
+  const input = $('#gFile'), drop = $('#gDrop'), st = $('#gState');
+  const add = async (file) => {
+    if (!file || drop.classList.contains('is-busy')) return;
+    drop.classList.add('is-busy'); st.classList.remove('err'); st.hidden = false; st.textContent = 'Uploaden…';
+    const r = await uploadGuests(file);
+    drop.classList.remove('is-busy');
+    if (!r.ok) { st.classList.add('err'); st.textContent = r.message || 'Uploaden lukte niet. Probeer het zo opnieuw.'; return; }
+    st.hidden = true; S.guests = r.guests;
+    if ($('#gList')) paintGuests();
+    toast(`${num(r.added.guests)} ${r.added.guests === 1 ? 'gast' : 'gasten'} toegevoegd`);
+  };
+  input.onchange = () => { const f = input.files[0]; input.value = ''; add(f); };
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('is-over'); };
+  drop.ondragleave = () => drop.classList.remove('is-over');
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('is-over'); add(e.dataTransfer.files[0]); };
+  $('#gList').onclick = async (e) => {
+    const b = e.target.closest('[data-gdel]'); if (!b) return;
+    const g = S.guests.find((x) => x.name === b.dataset.gdel);
+    if (!g || !confirm(`"${g.label}" verwijderen?`)) return;
+    b.disabled = true;
+    const r = await call('guests_delete', { name: g.name });
+    if (!r.ok) { b.disabled = false; return toast(r.message || 'Dat lukte niet.'); }
+    S.guests = r.guests; paintGuests(); toast('Verwijderd');
+  };
+}
+
 // ───────────── Made-up data for the local preview ─────────────
 const M = MOCK && { step: qs.get('stap') === '2' ? 'overzicht' : 'aanmelden', name: 'De Proeverij',
   details: { company: 'De Proeverij', contact_name: qs.get('stap') === '2' ? 'Sanne Jansen' : '', email: qs.get('stap') === '2' ? 'sanne@proeverij.example' : '', phone: '', city: '', website: '', reservation_system: '' },
-  google: { status: qs.get('g') ? 'gekoppeld' : 'niet_gekoppeld', title: 'De Proeverij', rating: 4.7, review_count: 88 }, logins: [], media: [] };
+  google: { status: qs.get('g') ? 'gekoppeld' : 'niet_gekoppeld', title: 'De Proeverij', rating: 4.7, review_count: 88 }, logins: [], media: [], guests: [] };
 function mock(action, b) {
   if (action === 'open') return { ok: true, ...M };
   if (action === 'signup') { if (!/@/.test(b.email || '')) return { ok: false, reason: 'email', message: 'Dat e-mailadres klopt niet helemaal.' }; Object.assign(M.details, b); M.name = b.company; M.step = 'overzicht'; return { ok: true, ...M }; }
@@ -342,6 +402,8 @@ function mock(action, b) {
   if (action === 'login_save') { const l = b.login.id ? M.logins.find((x) => x.id === b.login.id) : (M.logins.push({ id: 'l' + Date.now() }), M.logins.at(-1)); Object.assign(l, { label: b.login.label, url: b.login.url, username: b.login.username, note: b.login.note, has_secret: !!b.login.secret || !!l.has_secret }); return { ok: true, logins: M.logins }; }
   if (action === 'media_upload') { const label = b.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-'); M.media.unshift({ name: Date.now().toString(36) + '-' + label, label, thumb: b.thumb ? URL.createObjectURL(b.thumb) : null }); return { ok: true, media: M.media }; }
   if (action === 'media_delete') { M.media = M.media.filter((x) => x.name !== b.name); return { ok: true, media: M.media }; }
+  if (action === 'guests_upload') { if (!/\.csv$/i.test(b.file.name)) return { ok: false, message: 'Dit is een Excel-bestand. Open het en kies Opslaan als → CSV, en upload dat bestand.' }; M.guests = [{ name: 'g' + Date.now(), label: b.file.name, guests: 1284, emails: 1107, created_at: new Date().toISOString() }, ...M.guests]; return { ok: true, added: M.guests[0], guests: M.guests }; }
+  if (action === 'guests_delete') { M.guests = M.guests.filter((x) => x.name !== b.name); return { ok: true, guests: M.guests }; }
   if (action === 'login_delete') { M.logins = M.logins.filter((x) => x.id !== b.id); return { ok: true, logins: M.logins }; }
   return { ok: false };
 }
@@ -350,7 +412,7 @@ function mock(action, b) {
   if (!MOCK && !/^[A-Za-z0-9_-]{40,64}$/.test(CODE)) return bad('ongeldig');
   const r = await call('open');
   if (!r.ok) return bad(r.reason);
-  S = r; S.media ??= [];
+  S = r; S.media ??= []; S.guests ??= [];
   S.step === 'aanmelden' ? signup() : overview();
 })();
 })();

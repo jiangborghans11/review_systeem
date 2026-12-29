@@ -10,11 +10,11 @@
 <link rel="icon" type="image/png" href="/site/media/favicon.png">
 <link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
 <link rel="preload" href="/site/restaurants-poster/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/sw-restaurants/sw.css?v=4">
+<link rel="stylesheet" href="/sw-restaurants/sw.css?v=5">
 <!--
   SW Restaurants: Jiang's overview of the restaurants Social Wave works for. Per restaurant: how the Google reviews
   are doing (Google-profielen module, edge function `gbp`), the logins the restaurant shared and the photos it uploaded
-  for the e-mail campaigns (edge function `sw-restaurants`, admins only). New restaurants come in through an aanmeldlink made here (/sw-restaurants/aanmelden).
+  and the guest lists (CSV) for the e-mail campaigns (edge function `sw-restaurants`, admins only). New restaurants come in through an aanmeldlink made here (/sw-restaurants/aanmelden).
   Sign-in: the session of Social Wave OS or Notities on this device, the personal link (#k=), or a mail code.
   Local preview with made-up data: http://localhost:<port>/sw-restaurants/?mock
 -->
@@ -85,6 +85,12 @@
 .empty .btn{margin-top:12px}
 .block--media{margin-top:clamp(22px,3vw,34px)}
 .block--media .media{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.block--guests{margin-top:clamp(22px,3vw,34px)}
+.guest{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:12px 0;border-top:1px solid var(--rule)}
+.guest:first-child{border-top:0;padding-top:4px}
+.guest div{flex:1 1 300px;min-width:0}
+.guest b{display:block;font-weight:800;overflow-wrap:anywhere}
+.guest span{color:var(--soft);font-size:15px}
 .resto__foot{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:clamp(20px,3vw,28px);padding-top:16px;border-top:1px solid var(--rule);font-size:15px}
 .resto__foot .linkbtn--danger{margin-left:auto}
 
@@ -195,6 +201,13 @@ async function call(fn, body) {
   } catch {
     return { ok: false, reason: 'netwerk', message: 'Geen verbinding. Probeer het zo opnieuw.' };
   }
+}
+async function uploadGuests(id, file) {
+  if (MOCK) return mock('sw-restaurants', { action: 'guests_upload', id, file });
+  const f = new FormData();
+  f.append('action', 'guests_upload'); f.append('id', id); f.append('filename', file.name); f.append('file', file, file.name);
+  try { return await (await fetch(FN + 'sw-restaurants', { method: 'POST', headers: { authorization: 'Bearer ' + await token() }, body: f })).json(); }
+  catch { return { ok: false, message: 'Geen verbinding. Probeer het zo opnieuw.' }; }
 }
 const api = (body) => call('sw-restaurants', body);
 const gbp = (body) => call('gbp', body);
@@ -314,6 +327,12 @@ function restoHtml(r) {
         ${m.download ? `<a class="media__dl" href="${esc(m.download)}">Download</a>` : ''}<button class="media__x" type="button" data-act="del-media" aria-label="Verwijder">×</button></li>`).join('')}</ul>`
         : '<p class="empty">Nog geen foto\'s. Het restaurant uploadt ze zelf via de aanmeldlink.</p>'}
     </section>
+    <section class="block block--guests">
+      <h3>Gastenlijst<button class="linkbtn" data-act="add-guests">+ CSV</button></h3>
+      ${r.guests?.length ? `<ul>${r.guests.map((g) => `<li class="guest" data-guests="${esc(g.name)}"><div><b>${esc(g.label)}</b><span>${nl(g.guests, 0)} ${g.guests === 1 ? 'gast' : 'gasten'} · ${nl(g.emails, 0)} ${g.emails === 1 ? 'e-mailadres' : 'e-mailadressen'} · ${esc(ago(g.created_at))}</span></div>
+        <button class="linkbtn" data-act="dl-guests">Download</button><button class="linkbtn linkbtn--danger" data-act="del-guests">Verwijder</button></li>`).join('')}</ul>`
+        : '<p class="empty">Nog geen gastenlijst. Het restaurant uploadt hem zelf via de aanmeldlink, of voeg hier een CSV toe.</p>'}
+    </section>
     <footer class="resto__foot"><button class="linkbtn" data-act="copy-link">Kopieer aanmeldlink</button>${c.website ? `<a class="linkbtn" href="${esc(c.website)}" target="_blank" rel="noopener noreferrer">Website</a>` : ''}<button class="linkbtn linkbtn--danger" data-act="remove">Verwijder uit overzicht</button></footer>
   </article>`;
 }
@@ -322,7 +341,7 @@ function render() {
   $('#new').hidden = $('#refresh').hidden = false;
   if (!items.length) {
     app.innerHTML = `<section class="wrap intro"><h1 class="shout">Restaurants</h1>
-      <p class="lead">Nog geen restaurants. Maak een aanmeldlink en stuur hem naar het restaurant: zij vullen hun gegevens in, koppelen hun Google-profiel, delen hun logins en uploaden hun foto's.</p>
+      <p class="lead">Nog geen restaurants. Maak een aanmeldlink en stuur hem naar het restaurant: zij vullen hun gegevens in, koppelen hun Google-profiel, delen hun logins en uploaden hun foto's en gastenlijst.</p>
       <div><button class="btn" id="first" type="button">+ Nieuwe aanmeldlink</button></div></section>`;
     $('#first').onclick = newLink;
     return;
@@ -388,7 +407,7 @@ app.addEventListener('click', async (e) => {
     return x.ok ? copy(x.url, 'Koppel-link gekopieerd (14 dagen geldig)') : toast(x.message || 'Dat lukte niet.');
   }
   if (act === 'remove') {
-    if (!confirm(`${r.name} uit het overzicht halen?\n\nDe aanmeldlink werkt dan niet meer en de gedeelde logins worden verwijderd. De klant in Social Wave OS en de Google-koppeling blijven staan.`)) return;
+    if (!confirm(`${r.name} uit het overzicht halen?\n\nDe aanmeldlink werkt dan niet meer en de gedeelde logins, foto's en gastenlijsten worden verwijderd. De klant in Social Wave OS en de Google-koppeling blijven staan.`)) return;
     const x = await api({ action: 'remove', id: r.id });
     if (!x.ok) return toast(x.message || 'Dat lukte niet.');
     toast('Verwijderd'); return load(false);
@@ -407,6 +426,33 @@ app.addEventListener('click', async (e) => {
     const x = await api({ action: 'media_delete', id: r.id, name: m.name });
     if (!x.ok) return toast(x.message || 'Dat lukte niet.');
     r.media = x.media; toast('Verwijderd'); return render();
+  }
+  if (act === 'add-guests') {
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.csv,.tsv,.txt,text/csv' });
+    input.onchange = async () => {
+      if (!input.files[0]) return;
+      toast('Uploaden…');
+      const x = await uploadGuests(r.id, input.files[0]);
+      if (!x.ok) return alert(x.message || 'Uploaden lukte niet.');
+      r.guests = x.guests; render(); toast(`${nl(x.added.guests, 0)} ${x.added.guests === 1 ? 'gast' : 'gasten'} toegevoegd`);
+    };
+    return input.click();
+  }
+  if (act === 'dl-guests' || act === 'del-guests') {
+    const g = r.guests.find((x) => x.name === el.closest('[data-guests]').dataset.guests);
+    if (!g) return;
+    if (act === 'dl-guests') {
+      const x = await api({ action: 'guests_download', id: r.id, name: g.name });
+      if (!x.ok) return toast(x.message || 'Dat lukte niet.');
+      const a = document.createElement('a'); // the BOM makes Excel read é and ë right
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + x.csv], { type: 'text/csv;charset=utf-8' })); a.download = x.filename;
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      return;
+    }
+    if (!confirm(`"${g.label}" van ${r.name} verwijderen? Dit kan niet ongedaan worden.`)) return;
+    const x = await api({ action: 'guests_delete', id: r.id, name: g.name });
+    if (!x.ok) return toast(x.message || 'Dat lukte niet.');
+    r.guests = x.guests; toast('Verwijderd'); return render();
   }
   if (act === 'add-login') return loginDialog(r, null);
   if (act === 'edit-login' && login) return loginDialog(r, login);
@@ -454,7 +500,7 @@ dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
 async function newLink() {
   showDialog(`<form class="dlg" id="nf"><h2>Nieuwe aanmeldlink</h2>
-    <p class="soft">Stuur de link naar het restaurant. Zij vullen hun gegevens in, koppelen hun Google-profiel, delen hun logins en uploaden hun foto's.</p>
+    <p class="soft">Stuur de link naar het restaurant. Zij vullen hun gegevens in, koppelen hun Google-profiel, delen hun logins en uploaden hun foto's en gastenlijst.</p>
     <label class="field"><span>Naam van het restaurant <i>(mag leeg)</i></span><input class="input" name="rname" maxlength="120" placeholder="Bijv. De Proeverij" autocomplete="off"></label>
     <div id="have" hidden><p class="or">of</p><label class="field" style="margin-top:14px"><span>Bestaande klant uit Social Wave OS</span><select class="input" name="client"><option value="">Kies een klant…</option></select></label></div>
     <p class="err" id="nfErr" hidden></p>
@@ -474,7 +520,7 @@ async function newLink() {
     const who = f.client.value ? f.client.selectedOptions[0].textContent.split(' · ')[0] : f.rname.value.trim();
     const msg = `Hoi! Via deze link zet je in een paar minuten alles klaar voor Social Wave${who ? ` (${who})` : ''}: ${x.url}`;
     showDialog(`<div class="dlg"><h2>Link klaar</h2>
-      <p class="soft">Deze link is alleen voor ${who ? `<b>${esc(who)}</b>` : 'dit restaurant'}. Het restaurant kan er later mee terugkomen om logins of foto's toe te voegen.</p>
+      <p class="soft">Deze link is alleen voor ${who ? `<b>${esc(who)}</b>` : 'dit restaurant'}. Het restaurant kan er later mee terugkomen om logins, foto's of een gastenlijst toe te voegen.</p>
       <div class="linkbox"><code>${esc(x.url)}</code><button class="btn btn--sm" id="cp" type="button">Kopieer</button></div>
       <div class="dlg__row"><button class="linkbtn" type="button" data-close>Sluit</button><a class="btn btn--line" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(msg)}">Deel via WhatsApp</a></div></div>`);
     $('#cp').onclick = () => copy(x.url, 'Aanmeldlink gekopieerd');
@@ -534,7 +580,7 @@ const M = MOCK && { items: [
     media: [
       { name: 'm1-paella.jpg', label: 'paella.jpg', url: '/site/restaurants-poster/og.jpg', download: '/site/restaurants-poster/og.jpg', thumb: '/site/restaurants-poster/og.jpg' },
       { name: 'm2-logo.svg', label: 'logo.svg', url: '#', download: '#', thumb: null },
-    ] },
+    ], guests: [{ name: 'g1', label: 'gasten-zenchef-2026.csv', guests: 1284, emails: 1107, created_at: day(2) }] },
   { id: 'a2', client_id: 'c2', name: 'Brasserie Brazza', state: 'aangemeld', created_at: day(20), reservation_system: 'Formitable',
     contact: { name: 'Lisa', email: 'lisa@brazza.example', phone: null, city: 'Sittard', website: null },
     google: { status: 'niet_gekoppeld', rating: null, review_count: null, unanswered: null }, stats: { last30: 0, last30_avg: null, low_open: 0 }, reviews: [], logins: [] },
@@ -551,6 +597,9 @@ function mock(fn, b) {
   const r = M.items.find((x) => x.id === b.id);
   if (b.action === 'login_save') { const l = b.login.id ? r.logins.find((x) => x.id === b.login.id) : (r.logins.push({ id: 'l' + Date.now(), added_by: 'sw' }), r.logins.at(-1)); Object.assign(l, { label: b.login.label, url: b.login.url ? 'https://' + b.login.url.replace(/^https?:\/\//, '') : null, username: b.login.username, note: b.login.note, has_secret: !!b.login.secret || !!l.has_secret }); return { ok: true, logins: r.logins }; }
   if (b.action === 'media_delete') { r.media = r.media.filter((x) => x.name !== b.name); return { ok: true, media: r.media }; }
+  if (b.action === 'guests_upload') { r.guests = [{ name: 'g' + Date.now(), label: b.file.name, guests: 312, emails: 290, created_at: day(0) }, ...(r.guests || [])]; return { ok: true, added: r.guests[0], guests: r.guests }; }
+  if (b.action === 'guests_download') return { ok: true, csv: 'naam;email\nRené;rene@gast.example\n', filename: 'gasten-zenchef-2026.csv' };
+  if (b.action === 'guests_delete') { r.guests = r.guests.filter((x) => x.name !== b.name); return { ok: true, guests: r.guests }; }
   if (b.action === 'login_delete') { r.logins = r.logins.filter((x) => x.id !== b.login_id); return { ok: true, logins: r.logins }; }
   return { ok: false };
 }
