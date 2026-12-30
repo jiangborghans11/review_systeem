@@ -17,46 +17,76 @@
 <link rel="stylesheet" href="/sw-restaurants/sw.css?v=5">
 <!--
   The restaurant's own page of SW Restaurants. Link: /sw-restaurants/aanmelden?c=<code> (made on /sw-restaurants).
-  First visit: sign up (business details). After that the same link is their page: connect the Google profile
-  (the existing /koppel flow), add or change logins and upload photos for the e-mail campaigns. Passwords go to the
+  One question per screen: details (that signs them up), Google profile (the existing /koppel flow), guest list, photos.
+  After that the same link opens their page: what is in, what is missing, and logins as an extra. Passwords go to the
   edge function `sw-restaurants`, are stored encrypted and never come back to this page. Photos go one by one as
   multipart to the same function (private bucket); big ones and HEIC are made into a JPEG here first, plus a small preview.
   The guest list (CSV) goes up the same way, is stored encrypted and never comes back to this page: only its counts.
   Local preview with made-up data: http://localhost:<port>/sw-restaurants/aanmelden?mock (add &stap=2 for the overview).
 -->
 <style>
-.page{max-width:760px;margin-inline:auto;padding:clamp(26px,6vw,64px) var(--gut) 80px;display:grid;gap:clamp(20px,3.4vw,32px)}
-.page .shout{font-size:clamp(58px,17vw,150px)}
-.hello{display:grid;gap:14px}
-.steps{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(14px,2.4vw,20px)}
-.step{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-.step__head{display:flex;align-items:flex-start;gap:14px}
-.step__n{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--cherry);color:var(--milk);font-family:var(--display);font-weight:900;font-size:20px}
-.step.is-done .step__n{background:var(--stem)}
-.step__head h2{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 86;text-transform:uppercase;font-size:clamp(26px,4.6vw,36px);line-height:.95;letter-spacing:-.01em}
-.step__head p{margin-top:5px;color:var(--soft);font-size:16px}
-.step__head .pill{margin-left:auto;margin-top:8px}
-.glink{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r-sm);background:var(--milk)}
-.glink svg{flex:none;width:30px;height:30px}
-.glink b{display:block;font-weight:800}
-.glink span{display:block;color:var(--soft);font-size:15px}
-.logins li{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--rule)}
-.logins li:first-child{border-top:0;padding-top:0}
-.logins b{display:block;font-weight:800}
-.logins span{display:block;color:var(--soft);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.logins div{min-width:0;margin-right:auto}
-#gList span{white-space:normal}
-#gList b{overflow-wrap:anywhere}
-#gList:empty{display:none}
-.safe{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--soft)}
+/* One question per screen: the steps on the left (a bar on phones), the card with one thing to do on the right. */
+body{font-size:16.5px}
+.wiz{max-width:1060px;margin-inline:auto;padding:clamp(20px,4vw,52px) var(--gut) 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(18px,4vw,56px);align-items:start}
+.steps{position:relative}
+.steps__bar{display:flex;gap:5px}
+.steps__bar i{flex:1;height:6px;border-radius:6px;background:rgba(163,10,27,.16)}
+.steps__bar i.on{background:var(--cherry)}
+.steps__now{margin-top:9px;font-weight:700}
+.steps__now span{color:var(--soft);font-weight:600}
+.steps ol,.steps__kers{display:none}
+.box{background:var(--white);border-radius:22px;padding:clamp(20px,4vw,40px);display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.box h1{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 84;text-transform:uppercase;font-size:clamp(32px,5.4vw,46px);line-height:.95;letter-spacing:-.01em;color:var(--cherry);text-wrap:balance}
+.box .intro{margin-top:10px;font-size:18px;line-height:1.4;max-width:34em}
+.box__nav{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-top:4px}
+.box__nav .btn{margin-left:auto}
+.glink{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r-sm);background:var(--milk)}
+.glink svg{flex:none;width:32px;height:32px}
+.glink b{display:block;font-weight:800;font-size:18px}
+.glink span{display:block;color:var(--soft)}
+.how{display:grid;gap:12px;counter-reset:n}
+.how li{display:flex;gap:12px;align-items:baseline;counter-increment:n}
+.how li::before{content:counter(n) ".";flex:none;width:18px;font-weight:800;color:var(--cherry)}
+.logins li,.sum li{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--rule)}
+.logins li:first-child,.sum li:first-child{border-top:0;padding-top:0}
+.logins:empty{display:none}
+.logins b,.sum b{display:block;font-weight:800;overflow-wrap:anywhere}
+.logins span,.sum span{display:block;color:var(--soft);font-size:15.5px;overflow-wrap:anywhere}
+.logins div,.sum div{min-width:0;margin-right:auto}
+.sum i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--rule);font-style:normal;font-weight:900}
+.sum .ok i{background:var(--stem);box-shadow:none;color:#fff}
+.good{display:flex;gap:10px;align-items:baseline;padding:14px 16px;border-radius:var(--r-sm);background:rgba(94,122,30,.12);font-weight:600}
+.good::before{content:"✓";font-weight:900;color:var(--stem)}
+.note{padding:14px 16px;border-radius:var(--r-sm);background:var(--tile);font-weight:600}
+.safe{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--soft)}
 .safe svg{flex:none;width:18px;height:18px;margin-top:2px;stroke:var(--stem);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.plan{display:grid;gap:16px;padding-top:22px;border-top:1px solid var(--rule)}
+.plan h2{font-weight:800;font-size:20px;letter-spacing:-.01em}
+.facts{display:flex;flex-wrap:wrap;gap:10px 34px}
+.facts span{display:block;color:var(--soft);font-size:15px;font-weight:600}
+.facts b{font-weight:800;font-size:20px}
+.cols{display:flex;align-items:flex-end;gap:4px;height:130px}
+.cols li{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.cols i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--cherry)}
+@media (max-width:620px){.cols li span{display:none}}
 .pw{position:relative}
 .pw .input{padding-right:74px}
 .pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:8px 10px;border:0;background:none;font-weight:700;font-size:14px;color:var(--soft)}
-.foot{padding:0 var(--gut) 40px;text-align:center;font-size:14px;color:var(--faint)}
-.foot a{text-underline-offset:3px}
 .bad{max-width:520px;display:grid;gap:14px;justify-items:center}
 .bad h1{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 84;text-transform:uppercase;font-size:clamp(38px,9vw,60px);line-height:.9;color:var(--cherry)}
+@media (min-width:900px){
+  .wiz{grid-template-columns:230px minmax(0,1fr)}
+  .steps__bar,.steps__now{display:none}
+  .steps ol{display:grid;gap:4px}
+  .steps button{display:flex;align-items:center;gap:12px;width:100%;padding:9px 0;border:0;background:none;text-align:left;font-weight:700;color:var(--soft)}
+  .steps button:disabled{cursor:default}
+  .steps button:not(:disabled):hover{color:var(--cherry)}
+  .steps li i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.2);font-style:normal;font-weight:900;font-size:15px}
+  .steps .ok i{background:var(--stem);box-shadow:none;color:#fff}
+  .steps [aria-current]{color:var(--ink)}
+  .steps [aria-current] i{background:var(--cherry);box-shadow:none;color:var(--milk)}
+  .steps__kers{display:block;width:170px;height:auto;margin:26px 0 0 10px}
+}
 </style>
 </head>
 <body>
@@ -70,6 +100,7 @@
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="/sw-restaurants/planning.js?v=1"></script>
 <script>
 'use strict';
 (() => {
@@ -143,80 +174,98 @@ function wireDetails(after) {
       if (f.elements[r.reason]) f.elements[r.reason].focus();
       return;
     }
-    S = r; S.media ??= []; S.guests ??= []; after();
+    S = r; S.step = 'overzicht'; S.media ??= []; S.guests ??= []; after();
   };
 }
 
-function signup() {
-  app.innerHTML = `<main class="page">
-    <div class="hello"><h1 class="shout">Welkom</h1>
-      <p class="lead">Fijn dat je er bent${S.name ? `, <b>${esc(S.name)}</b>` : ''}. Vul je gegevens in, daarna koppel je je Google-profiel, deel je je logins en upload je je foto's en gastenlijst. Klaar in een paar minuten.</p></div>
-    <section class="card">${detailsForm(S.details, 'Meld je aan')}</section>
-  </main>`;
-  wireDetails(() => { overview(); scrollTo(0, 0); });
+// ───────────── The steps ─────────────
+// 0 details · 1 Google · 2 guest list · 3 photos · 4 done (also the page they come back to) · 5 logins (extra)
+const num = (n) => Number(n).toLocaleString('nl-NL');
+const mails = () => S.guests.reduce((s, g) => s + (g.emails || 0), 0);
+const member = () => S.step !== 'aanmelden';
+const done = () => [member(), S.google.status === 'gekoppeld', S.guests.length > 0, S.media.length > 0];
+const NAMES = ['Je gegevens', 'Google-profiel', 'Gastenlijst', "Foto's", 'Klaar'];
+const FRESH = 'sw-nieuw', NEXT = 'sw-stap'; // this browser signed up here · where to go on after the Google step
+const keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+const kept = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+let cur = 0;
+
+function go(n) { cur = n; paint(); scrollTo(0, 0); }
+function side() {
+  const d = done(), at = Math.min(cur, 4);
+  return `<aside class="steps"><div class="steps__bar">${NAMES.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('')}</div>
+    <p class="steps__now">${cur < 4 ? `<span>Stap ${cur + 1} van 5</span> ${NAMES[cur]}` : cur === 4 ? 'Jouw pagina' : 'Logins'}</p>
+    <ol>${NAMES.map((t, i) => `<li><button type="button" data-go="${i}" class="${d[i] && i !== cur ? 'ok' : ''}"${i === cur ? ' aria-current="step"' : ''}${member() || i === 0 ? '' : ' disabled'}><i>${d[i] && i !== cur ? '✓' : i + 1}</i>${t}</button></li>`).join('')}</ol>
+    <img class="steps__kers" src="/site/restaurants-poster/img/still-cherries.webp" alt=""></aside>`;
+}
+const nav = (back, ok, ready) => `<div class="box__nav">${back != null ? `<button class="linkbtn" type="button" data-go="${back}">Terug</button>` : ''}<button class="btn${ready ? '' : ' btn--line'}" type="button" data-go="${ok}">${ready ? 'Volgende' : 'Doe ik later'}</button></div>`;
+
+function screen() {
+  const g = S.google, on = g.status === 'gekoppeld';
+  if (cur === 0) return `<div><h1>${member() ? 'Je gegevens' : `Welkom${S.name ? `, ${esc(S.name)}` : ''}`}</h1><p class="intro">${member() ? 'Klopt alles nog?' : 'In vier korte stappen zetten we alles klaar. Dit duurt ongeveer tien minuten.'}</p></div>${detailsForm(S.details, member() ? 'Bewaar' : 'Volgende')}${member() ? '<div class="box__nav"><button class="linkbtn" type="button" data-go="4">Terug</button></div>' : ''}`;
+  if (cur === 1) return `<div><h1>Koppel je Google-profiel</h1><p class="intro">Zo zien we je reviews en meten we wat de campagne oplevert. Je deelt geen wachtwoord.</p></div>
+    ${on ? `<div class="glink">${G}<div><b>${esc(g.title || S.name)}</b><span>${g.rating != null ? `Nu ${Number(g.rating).toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sterren en ${num(g.review_count ?? 0)} reviews` : 'Gekoppeld'}</span></div></div><p class="good">Gekoppeld. Hier hoef je niets meer te doen.</p>`
+      : `${g.status === 'verlopen' ? '<p class="err">De koppeling is verlopen. Koppel je profiel opnieuw.</p>' : ''}<ol class="how"><li>Klik op de knop en kies het Google-account waarmee je je bedrijfsprofiel beheert.</li><li>Geef toestemming.</li><li>Kom daarna terug naar deze pagina.</li></ol><button class="btn btn--cherry btn--wide" id="google" type="button">Koppel je Google-profiel</button>`}
+    ${nav(0, 2, on)}`;
+  if (cur === 2) return `<div><h1>Upload je gastenlijst</h1><p class="intro">Dit zijn de gasten die een mail krijgen. Je haalt de lijst uit je reserveringssysteem, als CSV-bestand.</p></div>
+    <ol class="how"><li>Open je reserveringssysteem${S.details.reservation_system && !/^geen/i.test(S.details.reservation_system) ? ` (${esc(S.details.reservation_system)})` : ''} en ga naar Gasten.</li><li>Kies Exporteren en bewaar het CSV-bestand.</li><li>Zet het bestand hieronder neer.</li></ol>
+    <label class="drop" id="gDrop"><input type="file" id="gFile" accept=".csv,.tsv,.txt,text/csv" class="sr"><b>Kies je CSV-bestand</b><span>Of sleep het hierheen</span></label>
+    <p class="upstate" id="gState" role="status" hidden></p>
+    <ul class="logins" id="gList">${guestsHtml()}</ul>
+    ${S.guests.length ? '' : '<p>Lukt het niet? <button class="linkbtn" type="button" data-login>Geef ons de login</button>, dan halen wij de lijst eruit.</p>'}
+    <p class="safe">${LOCK}<span>Je lijst wordt versleuteld bewaard. Alleen Social Wave kan hem openen en gebruikt hem alleen voor jouw restaurant. Deel alleen gasten die je mag mailen.</span></p>
+    ${nav(1, 3, S.guests.length)}`;
+  if (cur === 3) return `<div><h1>Voeg je foto's toe</h1><p class="intro">Wij ontwerpen de mail. Met je logo en vijf tot tien mooie foto's ziet hij eruit als jouw restaurant.</p></div>
+    <label class="drop" id="drop"><input type="file" id="files" multiple accept="image/*,.heic,.heif,.pdf,.svg" class="sr"><b>Kies je foto's</b><span>Gerechten, interieur, terras, team en je logo</span></label>
+    <p class="upstate" id="upState" role="status" hidden></p><div id="media">${mediaHtml()}</div>
+    ${nav(2, 4, S.media.length)}`;
+  if (cur === 5) return `<div><h1>Logins</h1><p class="intro">Van je reserveringssysteem, Instagram, Facebook en wat we verder voor je beheren.</p></div>
+    ${S.logins.length ? `<ul class="logins">${S.logins.map((l) => `<li><div><b>${esc(l.label)}</b><span>${esc(l.username || '')}${l.username && l.has_secret ? ', ' : ''}${l.has_secret ? 'wachtwoord bewaard' : ''}</span></div><button class="linkbtn" data-edit="${esc(l.id)}">Wijzig</button></li>`).join('')}</ul>` : ''}
+    <button class="btn btn--line btn--wide" id="add" type="button">+ Login toevoegen</button>
+    <p class="safe">${LOCK}<span>Wachtwoorden worden versleuteld bewaard. Alleen Social Wave kan ze inzien, en ze komen nooit terug op deze pagina.</span></p>
+    <div class="box__nav"><button class="btn" type="button" data-go="4">Klaar</button></div>`;
+  const d = done(), all = d.every(Boolean), n = mails();
+  const rows = [[1, on ? `${g.title || S.name}, gekoppeld` : 'Nog niet gekoppeld'], [2, n ? `${num(n)} gasten met een e-mailadres` : S.guests.length ? 'Geüpload' : 'Nog niet geüpload'],
+    [3, S.media.length ? `${S.media.length} ${S.media.length === 1 ? 'bestand' : 'bestanden'}` : "Nog geen foto's"], [0, [S.details.contact_name, S.details.email, S.details.phone].filter(Boolean).join(', ')]];
+  return `<div><h1>${all ? 'Alles staat klaar' : 'Jouw pagina'}</h1><p class="intro">${all ? 'Wij gaan nu met je mail aan de slag.' : 'Er mist nog iets. Vul aan wat openstaat, dan kunnen wij beginnen.'} Bewaar deze link: je kunt altijd terugkomen om iets te wijzigen.</p></div>
+    <ul class="sum">${rows.map(([i, t]) => `<li class="${d[i] ? 'ok' : ''}"><i>${d[i] ? '✓' : ''}</i><div><b>${NAMES[i]}</b><span>${esc(t)}</span></div>${d[i] ? `<button class="linkbtn" type="button" data-go="${i}">Wijzig</button>` : `<button class="btn btn--sm" type="button" data-go="${i}">Doe nu</button>`}</li>`).join('')}
+      <li class="${S.logins.length ? 'ok' : ''}"><i>${S.logins.length ? '✓' : ''}</i><div><b>Logins</b><span>${S.logins.length ? `${S.logins.length} gedeeld` : 'Alleen als wij erom vragen'}</span></div><button class="linkbtn" type="button" data-go="5">${S.logins.length ? 'Wijzig' : 'Toevoegen'}</button></li></ul>${kept(FRESH) === CODE && n ? planHtml(n) : ''}`;
+}
+// Only for a restaurant that has just signed up: what the free campaign looks like with this list
+function planHtml(n) {
+  const p = SWPlan.make(n), top = Math.max(...p.days.map((d) => d.n));
+  if (!p.enough) return `<p class="note">Voor een gratis campagne zijn minimaal ${num(SWPlan.MIN)} gasten met een e-mailadres nodig. Jouw lijst heeft er ${num(n)}. We bespreken samen wat wel kan.</p>`;
+  return `<section class="plan"><h2>Zo ziet je campagne er ongeveer uit</h2>
+    <div class="facts"><div><span>Mails</span><b>${num(p.total)}</b></div><div><span>Duurt</span><b>${p.days.length} dagen</b></div><div><span>Kan starten vanaf</span><b>${SWPlan.show(p.start, { weekday: 'long', day: 'numeric', month: 'long' })}</b></div></div>
+    <ul class="cols" aria-label="Aantal mails per dag">${p.days.map((d) => `<li title="${SWPlan.show(d.date)}"><span>${num(d.n)}</span><i style="height:${Math.max(2, d.n / top * 100)}%"></i></li>`).join('')}</ul>
+    <p class="soft">We beginnen klein en sturen elke dag meer mails. Zo komen ze in de inbox terecht en niet bij spam. De startdatum spreken we samen af.</p></section>`;
 }
 
-function overview() {
-  const g = S.google, linked = g.status === 'gekoppeld';
-  app.innerHTML = `<main class="page">
-    <div class="hello"><p class="eyebrow">Social Wave × ${esc(S.name)}</p><h1 class="shout">Jouw pagina</h1>
-      <p class="lead">Hier regel je alles wat wij van je nodig hebben. Bewaar deze link: je kunt altijd terugkomen om iets toe te voegen of te wijzigen.</p></div>
-    <div class="steps">
-      <section class="card step${linked ? ' is-done' : ''}">
-        <div class="step__head"><span class="step__n">${linked ? '✓' : '1'}</span><div><h2>Google-profiel</h2><p>${linked ? 'Gekoppeld. Wij houden je reviews en je profiel bij.' : 'Zo zien wij je reviews en kunnen we je profiel bijhouden. Je deelt geen wachtwoord.'}</p></div></div>
-        ${linked ? `<div class="glink">${G}<div><b>${esc(g.title || S.name)}</b><span>${g.rating != null ? `${Number(g.rating).toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ★ · ${g.review_count ?? 0} reviews` : 'Gekoppeld'}</span></div></div>`
-          : `${g.status === 'verlopen' ? '<p class="err">De koppeling is verlopen. Koppel je profiel opnieuw.</p>' : ''}<button class="btn btn--wide" id="google" type="button">Koppel je Google-profiel</button>`}
-      </section>
-
-      <section class="card step${S.logins.length ? ' is-done' : ''}">
-        <div class="step__head"><span class="step__n">${S.logins.length ? '✓' : '2'}</span><div><h2>Logins</h2><p>Van je reserveringssysteem, Instagram, Facebook en wat we verder voor je beheren.</p></div></div>
-        ${S.logins.length ? `<ul class="logins">${S.logins.map((l) => `<li><div><b>${esc(l.label)}</b><span>${esc(l.username || '')}${l.username && l.has_secret ? ' · ' : ''}${l.has_secret ? 'wachtwoord bewaard' : ''}</span></div><button class="linkbtn" data-edit="${esc(l.id)}">Wijzig</button></li>`).join('')}</ul>` : ''}
-        <button class="btn ${S.logins.length ? 'btn--line' : ''} btn--wide" id="add" type="button">+ Login toevoegen</button>
-        <p class="safe">${LOCK}<span>Wachtwoorden worden versleuteld bewaard. Alleen Social Wave kan ze inzien, en ze komen nooit terug op deze pagina.</span></p>
-      </section>
-
-      <section class="card step${S.media.length ? ' is-done' : ''}" id="photos">
-        <div class="step__head"><span class="step__n">${S.media.length ? '✓' : '3'}</span><div><h2>Foto's</h2><p>Voor je e-mailcampagnes: gerechten, drankjes, interieur, terras, team en je logo. Hoe meer, hoe mooier de mails.</p></div></div>
-        <label class="drop" id="drop"><input type="file" id="files" multiple accept="image/*,.heic,.heif,.pdf,.svg" hidden>
-          <b>+ Foto's toevoegen</b><span>Of sleep ze hierheen. JPG, PNG of HEIC, je logo mag ook als SVG of PDF.</span></label>
-        <p class="upstate" id="upState" hidden></p>
-        <div id="media">${mediaHtml()}</div>
-      </section>
-
-      <section class="card step${S.guests.length ? ' is-done' : ''}" id="guests">
-        <div class="step__head"><span class="step__n">${S.guests.length ? '✓' : '4'}</span><div><h2>Gastenlijst</h2><p>Voor je e-mailcampagnes: de lijst met gasten uit je reserveringssysteem, als CSV-bestand.</p></div></div>
-        <label class="drop" id="gDrop"><input type="file" id="gFile" accept=".csv,.tsv,.txt,text/csv" class="sr">
-          <b>+ CSV-bestand toevoegen</b><span>Of sleep het hierheen. Meestal vind je het in je reserveringssysteem bij Gasten, onder Exporteren.</span></label>
-        <p class="upstate" id="gState" role="status" hidden></p>
-        <ul class="logins" id="gList">${guestsHtml()}</ul>
-        <p class="safe">${LOCK}<span>Je lijst wordt versleuteld bewaard. Alleen Social Wave kan hem openen en gebruikt hem alleen voor jouw restaurant. Deel alleen gasten die je mag mailen.</span></p>
-      </section>
-
-      <section class="card step is-done">
-        <div class="step__head"><span class="step__n">✓</span><div><h2>Je gegevens</h2><p>${esc([S.details.contact_name, S.details.email, S.details.phone].filter(Boolean).join(' · '))}</p></div></div>
-        <button class="linkbtn" id="edit" type="button" style="justify-self:start">Gegevens wijzigen</button>
-      </section>
-    </div>
-  </main>`;
-  const go = $('#google');
-  if (go) go.onclick = async () => {
-    go.disabled = true; go.textContent = 'Even geduld…';
+function paint() {
+  app.innerHTML = `<main class="wiz">${side()}<section class="box">${screen()}</section></main>`;
+  app.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => go(+b.dataset.go)));
+  if (cur === 0) {
+    const first = !member();
+    wireDetails(() => { if (first) { keep(FRESH, CODE); go(1); } else { toast('Bewaard'); go(4); } });
+  }
+  const gb = $('#google');
+  if (gb) gb.onclick = async () => {
+    gb.disabled = true; gb.textContent = 'Even geduld…';
     const r = await call('google');
     if (r.ok && r.url) {
       try { localStorage.setItem('sw-koppel-back', location.pathname + location.search); } catch {}
+      if (!S.guests.length) keep(NEXT, CODE);
       location.href = r.url; return;
     }
-    go.disabled = false; go.textContent = 'Koppel je Google-profiel';
+    gb.disabled = false; gb.textContent = 'Koppel je Google-profiel';
     toast(r.message || 'Dat lukte niet. Probeer het zo opnieuw.');
   };
-  $('#add').onclick = () => loginDialog(null);
-  wireMedia();
-  wireGuests();
-  app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => loginDialog(S.logins.find((l) => l.id === b.dataset.edit))));
-  $('#edit').onclick = () => {
-    showDialog(`<div class="dlg"><h2>Je gegevens</h2>${detailsForm(S.details, 'Bewaar')}<div class="dlg__row"><button class="linkbtn" type="button" data-close>Annuleer</button></div></div>`);
-    wireDetails(() => { dlg.close(); toast('Bewaard'); overview(); });
-  };
+  if (cur === 2) { wireGuests(); const b = $('[data-login]'); if (b) b.onclick = () => loginDialog(null, 'Reserveringssysteem'); }
+  if (cur === 3) wireMedia();
+  if (cur === 5) {
+    $('#add').onclick = () => loginDialog(null);
+    app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => loginDialog(S.logins.find((l) => l.id === b.dataset.edit))));
+  }
 }
 
 function showDialog(html) {
@@ -226,9 +275,9 @@ function showDialog(html) {
 }
 dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
-function loginDialog(l) {
+function loginDialog(l, label = '') {
   showDialog(`<form class="dlg" id="lf"><h2>${l ? 'Login wijzigen' : 'Login toevoegen'}</h2>
-    <label class="field"><span>Waarvoor is deze login?</span><input class="input" name="label" maxlength="80" required list="labels" value="${esc(l?.label || '')}" placeholder="Bijv. Reserveringssysteem" autocomplete="off">
+    <label class="field"><span>Waarvoor is deze login?</span><input class="input" name="label" maxlength="80" required list="labels" value="${esc(l?.label || label)}" placeholder="Bijv. Reserveringssysteem" autocomplete="off">
       <datalist id="labels"><option>Reserveringssysteem</option><option>Instagram</option><option>Facebook</option><option>Website</option><option>Kassasysteem</option><option>Thuisbezorgd</option><option>TripAdvisor</option></datalist></label>
     <label class="field"><span>Website om in te loggen <i>(mag leeg)</i></span><input class="input" name="url" maxlength="300" value="${esc(l?.url || '')}" placeholder="Bijv. app.zenchef.com" autocomplete="off" autocapitalize="off"></label>
     <label class="field"><span>Gebruikersnaam of e-mailadres</span><input class="input" name="username" maxlength="200" value="${esc(l?.username || '')}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
@@ -239,7 +288,7 @@ function loginDialog(l) {
     <div class="dlg__row">${l ? '<button class="linkbtn linkbtn--danger" type="button" id="del">Verwijder</button>' : '<button class="linkbtn" type="button" data-close>Annuleer</button>'}<button class="btn" type="submit">Bewaar</button></div></form>`);
   const f = $('#lf');
   $('#eye').onclick = () => { const on = f.secret.type === 'password'; f.secret.type = on ? 'text' : 'password'; $('#eye').textContent = on ? 'Verberg' : 'Toon'; };
-  const done = (r, said) => { S.logins = r.logins; dlg.close(); toast(said); overview(); };
+  const done = (r, said) => { S.logins = r.logins; dlg.close(); toast(said); paint(); };
   f.onsubmit = async (e) => {
     e.preventDefault();
     const btn = $('button[type=submit]', f); btn.disabled = true;
@@ -266,8 +315,8 @@ function mediaHtml() {
 function paintMedia() {
   const box = $('#media'); if (!box) return;
   box.innerHTML = mediaHtml();
-  const card = $('#photos'), n = $('.step__n', card);
-  card.classList.toggle('is-done', !!S.media.length); n.textContent = S.media.length ? '✓' : '3';
+  $('.box__nav').outerHTML = nav(2, 4, S.media.length);
+  app.querySelectorAll('.box__nav [data-go]').forEach((b) => (b.onclick = () => go(+b.dataset.go)));
 }
 
 const TYPE_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic', 'image/heif': 'heif', 'application/pdf': 'pdf', 'image/svg+xml': 'svg' };
@@ -346,14 +395,8 @@ function wireMedia() {
 }
 
 // ───────────── Guest list (CSV) ─────────────
-const num = (n) => Number(n).toLocaleString('nl-NL');
 function guestsHtml() {
   return S.guests.map((g) => `<li><div><b>${esc(g.label)}</b><span>${num(g.guests)} ${g.guests === 1 ? 'gast' : 'gasten'} · ${num(g.emails)} ${g.emails === 1 ? 'e-mailadres' : 'e-mailadressen'} · ${new Date(g.created_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}</span></div><button class="linkbtn" type="button" data-gdel="${esc(g.name)}">Verwijder</button></li>`).join('');
-}
-function paintGuests() {
-  $('#gList').innerHTML = guestsHtml();
-  $('#guests').classList.toggle('is-done', !!S.guests.length);
-  $('.step__n', $('#guests')).textContent = S.guests.length ? '✓' : '4';
 }
 async function uploadGuests(file) {
   if (MOCK) return mock('guests_upload', { file });
@@ -373,7 +416,7 @@ function wireGuests() {
     drop.classList.remove('is-busy');
     if (!r.ok) { st.classList.add('err'); st.textContent = r.message || 'Uploaden lukte niet. Probeer het zo opnieuw.'; return; }
     st.hidden = true; S.guests = r.guests;
-    if ($('#gList')) paintGuests();
+    if (cur === 2) paint();
     toast(`${num(r.added.guests)} ${r.added.guests === 1 ? 'gast' : 'gasten'} toegevoegd`);
   };
   input.onchange = () => { const f = input.files[0]; input.value = ''; add(f); };
@@ -387,7 +430,7 @@ function wireGuests() {
     b.disabled = true;
     const r = await call('guests_delete', { name: g.name });
     if (!r.ok) { b.disabled = false; return toast(r.message || 'Dat lukte niet.'); }
-    S.guests = r.guests; paintGuests(); toast('Verwijderd');
+    S.guests = r.guests; paint(); toast('Verwijderd');
   };
 }
 
@@ -402,7 +445,7 @@ function mock(action, b) {
   if (action === 'login_save') { const l = b.login.id ? M.logins.find((x) => x.id === b.login.id) : (M.logins.push({ id: 'l' + Date.now() }), M.logins.at(-1)); Object.assign(l, { label: b.login.label, url: b.login.url, username: b.login.username, note: b.login.note, has_secret: !!b.login.secret || !!l.has_secret }); return { ok: true, logins: M.logins }; }
   if (action === 'media_upload') { const label = b.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-'); M.media.unshift({ name: Date.now().toString(36) + '-' + label, label, thumb: b.thumb ? URL.createObjectURL(b.thumb) : null }); return { ok: true, media: M.media }; }
   if (action === 'media_delete') { M.media = M.media.filter((x) => x.name !== b.name); return { ok: true, media: M.media }; }
-  if (action === 'guests_upload') { if (!/\.csv$/i.test(b.file.name)) return { ok: false, message: 'Dit is een Excel-bestand. Open het en kies Opslaan als → CSV, en upload dat bestand.' }; M.guests = [{ name: 'g' + Date.now(), label: b.file.name, guests: 1284, emails: 1107, created_at: new Date().toISOString() }, ...M.guests]; return { ok: true, added: M.guests[0], guests: M.guests }; }
+  if (action === 'guests_upload') { if (!/\.csv$/i.test(b.file.name)) return { ok: false, message: 'Dit is een Excel-bestand. Open het en kies Opslaan als → CSV, en upload dat bestand.' }; M.guests = [{ name: 'g' + Date.now(), label: b.file.name, guests: 14200, emails: 13050, created_at: new Date().toISOString() }, ...M.guests]; return { ok: true, added: M.guests[0], guests: M.guests }; }
   if (action === 'guests_delete') { M.guests = M.guests.filter((x) => x.name !== b.name); return { ok: true, guests: M.guests }; }
   if (action === 'login_delete') { M.logins = M.logins.filter((x) => x.id !== b.id); return { ok: true, logins: M.logins }; }
   return { ok: false };
@@ -413,7 +456,11 @@ function mock(action, b) {
   const r = await call('open');
   if (!r.ok) return bad(r.reason);
   S = r; S.media ??= []; S.guests ??= [];
-  S.step === 'aanmelden' ? signup() : overview();
+  if (!member()) cur = 0;
+  else if (kept(NEXT) === CODE && S.google.status === 'gekoppeld' && !S.guests.length) cur = 2; // back from Google: go on
+  else cur = 4;
+  keep(NEXT, null);
+  paint();
 })();
 })();
 </script>
