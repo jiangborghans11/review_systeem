@@ -24,6 +24,12 @@
     const end = days.length ? days.at(-1).date : start;
     return { guests, total: sum, days, start, end, call: iso(workday(add(parse(end), 2))), enough: guests >= MIN, capped: guests > MAX };
   }
+  // where the campaign is today, going by the schedule: voor · loopt (day x of y) · klaar
+  function phase(p, now = iso(new Date())) {
+    if (now < p.start) return { state: 'voor' };
+    const day = p.days.findIndex((d) => d.date === now);
+    return day >= 0 ? { state: 'loopt', day: day + 1, of: p.days.length } : { state: 'klaar' };
+  }
   const show = (s, o = { weekday: 'short', day: 'numeric', month: 'short' }) => parse(s).toLocaleDateString('nl-NL', o);
-  window.SWPlan = { MIN, MAX, make, firstStart, show };
+  window.SWPlan = { MIN, MAX, make, firstStart, show, phase, iso, parse };
 })();
