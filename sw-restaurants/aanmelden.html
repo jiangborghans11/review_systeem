@@ -70,6 +70,9 @@ body{font-size:16.5px}
 .cols li{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .cols i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--cherry)}
 @media (max-width:620px){.cols li span{display:none}}
+.field label span{font-weight:700;font-size:14.5px}
+.advice{font-size:15.5px;color:var(--soft)}
+.advice b{color:var(--ink)}
 .result{display:flex;align-items:center;gap:16px;padding:16px;border-radius:var(--r-sm);background:rgba(94,122,30,.12)}
 .result b{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 86;font-size:40px;line-height:1}
 .tick{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
@@ -206,6 +209,7 @@ const plan = () => SWPlan.make(mails(), C().start || SWPlan.firstStart());
 const NAMES = { gegevens: 'Je gegevens', google: 'Google-profiel', gasten: 'Gastenlijst', mail: 'De mail', akkoord: 'Planning en akkoord', afspraak: 'Vervolgafspraak', klaar: 'Klaar' };
 const steps = () => ['gegevens', 'google', 'gasten', 'mail', ...(trying() ? ['akkoord', 'afspraak'] : []), 'klaar'];
 const isDone = (k) => ({ gegevens: member(), google: S.google.status === 'gekoppeld', gasten: S.guests.length > 0, mail: S.media.length > 0, akkoord: !!C().agreed, afspraak: !!C().call2 })[k];
+const GIFT = 'Cadeaubon t.w.v. €100'; // what we advise, and what it is until they propose something else
 const NEXT = 'sw-stap'; // where to go on after the Google step
 const keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 const kept = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -215,7 +219,15 @@ const moment = (v) => `${new Date(v).toLocaleDateString('nl-NL', { weekday: 'lon
 const clock = (v) => new Date(v).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', ...TZ });
 let cur = 'gegevens', edit = false; // edit: change an agreement or appointment that is already there
 
-function go(k) { cur = k; edit = false; paint(); scrollTo(0, 0); }
+async function saveGift(v) {
+  const giveaway = v.trim() || GIFT;
+  if (giveaway === C().giveaway) return;
+  const before = C().giveaway;
+  S.campaign = { ...C(), giveaway };
+  const r = await call('giveaway', { giveaway });
+  if (!r.ok) { S.campaign = { ...C(), giveaway: before }; toast(r.message || 'Bewaren lukte niet.'); }
+}
+function go(k) { const g = $('#giveaway'); if (g) saveGift(g.value); cur = k; edit = false; paint(); scrollTo(0, 0); }
 function side() {
   const all = steps(), at = cur === 'logins' ? all.length - 1 : all.indexOf(cur);
   return `<aside class="steps"><div class="steps__bar">${all.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('')}</div>
@@ -250,7 +262,8 @@ const SCREEN = {
   },
 
   mail: () => `<div><h1>${trying() ? 'Wat komt er in de mail?' : "Foto's voor je mails"}</h1><p class="intro">Wij ontwerpen de mail. Met je logo en vijf tot tien mooie foto's ziet hij eruit als jouw restaurant.</p></div>
-    ${trying() ? `<label class="field"><span>Wat kunnen gasten winnen?</span><input class="input" id="giveaway" maxlength="200" value="${esc(C().giveaway || '')}" placeholder="Bijv. een cadeaubon van €100"></label>` : ''}
+    ${trying() ? `<div class="field"><label for="giveaway"><span>Wat kunnen gasten winnen?</span></label><input class="input" id="giveaway" maxlength="200" value="${esc(C().giveaway || GIFT)}" aria-describedby="gHint" autocomplete="off">
+      <p class="advice" id="gHint"><b>Ons advies: cadeaubon t.w.v. €100.</b> Liever iets anders? Klik op het veld en stel zelf iets voor.</p></div>` : ''}
     <label class="drop" id="drop"><input type="file" id="files" multiple accept="image/*,.heic,.heif,.pdf,.svg" class="sr"><b>Kies je foto's</b><span>Gerechten, interieur, terras, team en je logo</span></label>
     <p class="upstate" id="upState" role="status" hidden></p><div id="media">${mediaHtml()}</div>
     ${nav()}`,
@@ -348,6 +361,7 @@ function wireAgree() {
   f.onsubmit = async (e) => {
     e.preventDefault();
     const btn = $('button[type=submit]', f), err = $('#agErr'); btn.disabled = true; err.hidden = true;
+    if (!C().giveaway) await saveGift(GIFT); // they skipped the mail step
     const r = await call('agree', { start: f.start.value, name: f.name.value, may_mail: f.may_mail.checked, terms: f.terms.checked });
     btn.disabled = false;
     if (!r.ok) { err.textContent = r.message || 'Dat lukte niet. Probeer het zo opnieuw.'; err.hidden = false; return; }
@@ -379,7 +393,7 @@ function paint() {
   if (cur === 'mail') {
     wireMedia();
     const g = $('#giveaway');
-    if (g) g.onchange = async () => { const r = await call('giveaway', { giveaway: g.value }); if (r.ok) S.campaign = r.campaign; else toast(r.message || 'Bewaren lukte niet.'); };
+    if (g) { g.onfocus = () => g.select(); g.onchange = () => { if (!g.value.trim()) g.value = GIFT; saveGift(g.value); }; }
   }
   if (cur === 'akkoord') { wireAgree(); const b = $('#editPlan'); if (b) b.onclick = () => { edit = true; paint(); }; }
   if (cur === 'afspraak') { if ($('#slots')) wireSlots(); const b = $('#editCall'); if (b) b.onclick = () => { edit = true; paint(); }; }
