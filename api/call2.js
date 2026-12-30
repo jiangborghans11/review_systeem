@@ -73,7 +73,8 @@ module.exports = async (req, res) => {
         conferenceData: { createRequest: { requestId: crypto.randomUUID(), conferenceSolutionKey: { type: 'hangoutsMeet' } } }
       }, time));
     }
-    const saved = await portal('call2', code, { start: iso });
+    let saved = await portal('call2', code, { start: iso }).catch(() => ({}));
+    if (!saved.ok) saved = await portal('call2', code, { start: iso }); // once more: "Inleveren" needs it
     if (!saved.ok) console.error('[call2] saving', saved.reason);
     json(res, 200, { ok: true, start: iso, meet: ev.hangoutLink || null, email });
   } catch (e) {
