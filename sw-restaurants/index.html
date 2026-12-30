@@ -15,113 +15,202 @@
   SW Restaurants: Jiang's overview of the restaurants Social Wave works for. Per restaurant: how the Google reviews
   are doing (Google-profielen module, edge function `gbp`), the logins the restaurant shared and the photos it uploaded
   and the guest lists (CSV) for the e-mail campaigns (edge function `sw-restaurants`, admins only). New restaurants come in through an aanmeldlink made here (/sw-restaurants/aanmelden).
+  Views: #/ (overview) · #/restaurants · #/reviews · #/r/<id>/<tab>. The sending schedule comes from planning.js.
   Sign-in: the session of Social Wave OS or Notities on this device, the personal link (#k=), or a mail code.
   Local preview with made-up data: http://localhost:<port>/sw-restaurants/?mock
 -->
 <style>
-.intro{padding:clamp(28px,6vw,70px) 0 clamp(18px,3vw,34px);display:grid;gap:clamp(14px,2vw,22px)}
-.intro .lead{max-width:30em}
+/* A real dashboard: a fixed menu on the left, one view at a time on the right. */
+body{font-size:15.5px}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100svh}
+.side{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;gap:4px;padding:22px 14px 0;background:var(--white);border-right:1px solid var(--rule);overflow:hidden}
+.side .brand{margin:0 8px 22px;font-size:17px}
+.side .brand img{width:38px;height:38px}
+.nav{display:flex;align-items:center;gap:11px;min-height:44px;padding:0 12px;border-radius:12px;font-weight:700;text-decoration:none}
+.nav svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav b{margin-left:auto;min-width:24px;padding:2px 7px;border-radius:999px;background:var(--cherry);color:var(--milk);font-size:12.5px;text-align:center}
+.nav:hover{background:var(--milk)}
+.nav[aria-current]{background:var(--cherry);color:var(--milk)}
+.nav[aria-current] b{background:var(--milk);color:var(--cherry)}
+.side .btn{margin-top:14px}
+.side__kers{width:190px;height:auto;margin:auto auto -34px;pointer-events:none}
+.bar{display:none}
+.main{min-width:0;padding:28px clamp(16px,3vw,44px) 70px}
+.main__in{max-width:1220px;margin-inline:auto}
+.vh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:20px}
+.vh h1,.dh h1{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 84;text-transform:uppercase;font-size:clamp(32px,3.6vw,44px);line-height:.95;letter-spacing:-.01em;color:var(--cherry);overflow-wrap:break-word;min-width:0}
+.vh .btn{margin-left:auto}
 
-/* the rail: every restaurant one tap away */
-.rail{position:sticky;top:66px;z-index:30;background:rgba(249,230,222,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--rule)}
-.rail__in{display:flex;gap:8px;overflow-x:auto;padding:10px var(--gut);scrollbar-width:none;max-width:calc(var(--maxw) + 2 * var(--gut));margin-inline:auto}
-.rail__in::-webkit-scrollbar{display:none}
-.rail a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;background:var(--white);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap;transition:background-color .15s ease,color .15s ease}
-.rail a small{font-weight:700;font-size:13px;color:var(--cherry)}
-.rail a .dot{width:8px;height:8px;border-radius:50%;background:var(--lacquer)}
-.rail a:hover{background:var(--milk-2)}
-.rail a.is-on{background:var(--ink);color:var(--milk)}
-.rail a.is-on small{color:var(--milk)}
+.panel{background:var(--white);border-radius:18px;padding:20px 22px;min-width:0}
+.panel > h2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:800;font-size:18px;letter-spacing:-.01em;margin-bottom:12px}
+.panel > h2 .linkbtn{margin-left:auto;font-size:14px;letter-spacing:0}
+.panel > h2 small{font-weight:600;font-size:14px;color:var(--soft)}
+.grid{display:grid;gap:16px}
+.two{display:grid;gap:16px;align-items:start}
+@media (min-width:1080px){.two{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
 
-.list{display:grid;gap:clamp(18px,3vw,30px);padding:clamp(20px,3vw,34px) 0 90px}
-.resto{scroll-margin-top:136px}
-.resto__head{display:grid;gap:14px 30px;align-items:end;padding-bottom:clamp(16px,2.4vw,24px);border-bottom:2px solid var(--ink)}
-.resto h2{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 82;text-transform:uppercase;line-height:.86;letter-spacing:-.012em;color:var(--cherry);font-size:clamp(38px,6.4vw,84px);overflow-wrap:anywhere}
-.meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-weight:500;color:var(--soft);font-size:15.5px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--white);border-radius:18px}
+.kpi{padding:18px 22px;border-left:1px solid var(--rule);text-decoration:none}
+.kpi:first-child{border-left:0}
+.kpi span{display:block;font-weight:600;font-size:14px;color:var(--soft)}
+.kpi b{display:block;margin-top:4px;font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 88;font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi small{font-size:13.5px;color:var(--soft)}
+.kpi--hot b{color:var(--cherry)}
+
+.todo li{border-top:1px solid var(--rule)}
+.todo li:first-child{border-top:0}
+.todo a,.todo button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border:0;background:none;text-align:left;text-decoration:none}
+.todo i{flex:none;width:9px;height:9px;border-radius:50%;background:rgba(0,0,0,.22)}
+.todo .hot i{background:var(--lacquer)}
+.todo div{min-width:0;flex:1}
+.todo b{display:block;font-weight:750}
+.todo span{color:var(--soft);font-size:14.5px}
+.todo em{flex:none;font-style:normal;font-weight:700;text-decoration:underline;text-underline-offset:4px;font-size:14.5px}
+.todo a:hover em,.todo button:hover em{color:var(--cherry)}
+
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tbl th{padding:0 12px 9px 0;text-align:left;font-weight:600;font-size:13.5px;color:var(--soft);white-space:nowrap}
+.tbl td{padding:12px 12px 12px 0;border-top:1px solid var(--rule);vertical-align:middle}
+.tbl th:last-child,.tbl td:last-child{padding-right:0}
+.tbl .r{text-align:right}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover td{background:linear-gradient(var(--tile),var(--tile))}
+.tbl td a.nm{display:block;font-weight:800;font-size:16px;text-decoration:none}
+.tbl td small{color:var(--soft);font-size:14px}
+.tbl .hot{font-weight:800;color:var(--cherry)}
+.st{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14.5px;white-space:nowrap}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;background:rgba(0,0,0,.25)}
+.st--ok::before{background:var(--stem)}
+.st--bezig::before{background:#D98A00}
+.st--stil::before{background:var(--lacquer)}
+
+.dh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;margin-bottom:18px}
+.dh > div:first-child{flex:1 1 320px;min-width:0}
+.back{display:inline-block;margin-bottom:10px;font-weight:700;text-underline-offset:4px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px;margin-top:8px;color:var(--soft);font-weight:500}
 .meta a{text-underline-offset:3px}
-.score{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
-.score b{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 84;font-size:clamp(54px,7vw,92px);line-height:.8;letter-spacing:-.02em}
-.score .stars{font-size:19px}
-.score small{display:block;font-weight:600;font-size:14.5px;color:var(--soft);margin-top:4px}
-@media (min-width:760px){.resto__head{grid-template-columns:1fr auto}}
+.score{display:flex;align-items:center;gap:12px}
+.score b{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 84;font-size:48px;line-height:.9}
+.score small{display:block;color:var(--soft);font-weight:600}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px;border-bottom:1px solid var(--rule)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;padding:10px 14px 11px;font-weight:700;text-decoration:none;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current]{color:var(--cherry);border-color:var(--cherry)}
+.tabs small{font-weight:700}
 
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:clamp(16px,2.4vw,24px)}
-.tile{padding:14px 16px;border-radius:var(--r-sm);background:var(--milk)}
-.tile b{display:block;font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 88;font-size:clamp(26px,3.4vw,38px);line-height:1}
-.tile span{display:block;margin-top:5px;font-weight:600;font-size:13.5px;line-height:1.25;color:var(--soft)}
-.tile--alert{background:var(--cherry);color:var(--milk)}
-.tile--alert span{color:rgba(249,230,222,.85)}
+.check li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--rule)}
+.check li:first-child{border-top:0;padding-top:2px}
+.check i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--rule);font-style:normal;font-weight:900;font-size:14px}
+.check .ok i{background:var(--stem);box-shadow:none;color:#fff}
+.check div{flex:1;min-width:0}
+.check b{display:block;font-weight:750}
+.check span{color:var(--soft);font-size:14.5px}
+.kvs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}
+.kvs dt{color:var(--soft);font-weight:600}
+.kvs dd{margin:0;overflow-wrap:anywhere;font-weight:600}
 
-.cols{display:grid;gap:clamp(22px,3vw,40px);margin-top:clamp(20px,3vw,30px)}
-@media (min-width:900px){.cols{grid-template-columns:1.25fr 1fr}}
-.block h3{display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--cherry);margin-bottom:10px}
-.block h3 .linkbtn{margin-left:auto;font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:14px 34px;margin-bottom:18px}
+.facts span{display:block;color:var(--soft);font-weight:600;font-size:14px}
+.facts b{font-weight:800;font-size:19px}
+.facts input{min-height:40px;padding:6px 12px;width:auto;font-weight:700}
+.bars{display:grid;gap:5px}
+.bars li{display:grid;grid-template-columns:92px minmax(0,1fr) 56px;gap:12px;align-items:center;font-variant-numeric:tabular-nums;font-size:14.5px}
+.bars i{display:block;height:16px;border-radius:0 5px 5px 0;background:var(--cherry)}
+.bars b{text-align:right}
+.hint{margin-top:14px;color:var(--soft);font-size:14.5px;max-width:62em}
 
-.review{padding:14px 0;border-top:1px solid var(--rule)}
-.review:first-of-type{border-top:0;padding-top:4px}
-.review__top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-.review__top b{font-weight:700}
-.review p{margin-top:6px;font-size:16px;line-height:1.42;white-space:pre-line;overflow-wrap:anywhere}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters button,.filters select{min-height:40px;padding:0 15px;border:0;border-radius:999px;background:var(--white);font-weight:700;font-size:15px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--milk)}
+.review{padding:16px 0;border-top:1px solid var(--rule)}
+.review:first-child{border-top:0;padding-top:2px}
+.resto + .resto .review{border-top:1px solid var(--rule);padding-top:16px}
+.review__top{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px}
+.review__top .where{font-weight:700;color:var(--cherry);text-underline-offset:3px}
+.review p{margin-top:6px;font-size:16px;white-space:pre-line;overflow-wrap:anywhere;max-width:68ch}
 .review p.is-cut{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.review__reply{margin-top:10px;padding:10px 14px;border-radius:var(--r-sm);background:var(--milk);font-size:15px;white-space:pre-line}
-.review__reply b{display:block;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-bottom:3px}
+.review__reply{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--milk);white-space:pre-line;max-width:72ch}
+.review__reply b{display:block;font-size:13.5px;color:var(--soft)}
 .review__act{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px}
 .review textarea{margin-top:10px}
 
 .login{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--rule)}
-.login:first-of-type{border-top:0;padding-top:4px}
-.login__top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
-.login__top b{font-weight:800;font-size:17px}
-.login__top .linkbtn{font-size:14px}
+.login:first-child{border-top:0;padding-top:0}
+.login__top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.login__top b{font-weight:800;font-size:16.5px}
 .login__top i{flex:1}
-.kv{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;font-size:15.5px}
-.kv dt{color:var(--soft);font-weight:600;font-size:13.5px}
-.kv dd{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kv dd.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px}
-.login__note{font-size:14.5px;color:var(--soft);white-space:pre-line}
-
-.empty{padding:18px;border-radius:var(--r-sm);background:var(--milk);font-weight:500;color:var(--soft);font-size:15.5px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 14px;align-items:center;margin:0}
+.kv dt{color:var(--soft);font-weight:600;font-size:14px}
+.kv dd{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv dd.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.login__note{color:var(--soft);white-space:pre-line}
+.empty{color:var(--soft);font-weight:500}
 .empty b{color:var(--ink)}
 .empty .btn{margin-top:12px}
-.block--media{margin-top:clamp(22px,3vw,34px)}
-.block--media .media{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
-.block--guests{margin-top:clamp(22px,3vw,34px)}
+.media{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .guest{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:12px 0;border-top:1px solid var(--rule)}
-.guest:first-child{border-top:0;padding-top:4px}
-.guest div{flex:1 1 300px;min-width:0}
+.guest:first-child{border-top:0;padding-top:0}
+.guest div{flex:1 1 220px;min-width:0}
 .guest b{display:block;font-weight:800;overflow-wrap:anywhere}
-.guest span{color:var(--soft);font-size:15px}
-.resto__foot{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:clamp(20px,3vw,28px);padding-top:16px;border-top:1px solid var(--rule);font-size:15px}
-.resto__foot .linkbtn--danger{margin-left:auto}
-
-.resto--wait{display:grid;gap:14px 24px;align-items:center}
-.resto--wait h2{font-size:clamp(30px,4.4vw,52px)}
-@media (min-width:760px){.resto--wait{grid-template-columns:1fr auto}}
-.resto--wait .acts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.guest span{color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 
 .linkbox{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 16px;border-radius:var(--r-sm);background:var(--milk)}
 .linkbox code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
-.or{display:flex;align-items:center;gap:12px;color:var(--faint);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.or{display:flex;align-items:center;gap:12px;color:var(--soft);font-weight:700;font-size:14px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--rule)}
-
 .gate{width:min(440px,100%);display:grid;gap:18px;text-align:left}
-.gate h1{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 82;text-transform:uppercase;font-size:clamp(46px,12vw,74px);line-height:.82;color:var(--cherry)}
-@media (max-width:560px){.top .btn span.wide,.top #refresh{display:none}.tiles{grid-template-columns:1fr 1fr 1fr}.tile{padding:12px}.rail{top:66px}}
+.gate h1{font-family:var(--display);font-weight:900;font-variation-settings:"wght" 900,"wdth" 84;text-transform:uppercase;font-size:44px;line-height:.9;color:var(--cherry)}
+body:not(.is-in) .shell{display:block}
+body:not(.is-in) .side,body:not(.is-in) .bar{display:none}
+
+@media (max-width:900px){
+  .shell{display:block}
+  .bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--white);border-bottom:1px solid var(--rule)}
+  .bar .brand{font-size:17px}.bar .brand img{width:36px;height:36px}
+  .side{position:fixed;z-index:50;inset:auto 0 0;height:auto;flex-direction:row;gap:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--rule)}
+  .side .brand,.side .btn,.side__kers{display:none}
+  .nav{position:relative;flex:1;flex-direction:column;justify-content:center;gap:3px;min-height:50px;padding:4px;font-size:13px}
+  .nav b{position:absolute;top:2px;left:calc(50% + 8px);margin:0;padding:0 6px;font-size:11.5px}
+  .main{padding:20px 16px 110px}
+  .vh .btn{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi{padding:14px 16px}
+  .kpi:nth-child(odd){border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--rule)}
+  .panel{padding:16px}
+  .tbl thead{display:none}
+  .tbl,.tbl tbody{display:block}
+  .tbl tr{display:flex;flex-wrap:wrap;gap:3px 14px;padding:13px 0;border-top:1px solid var(--rule)}
+  .tbl tr:first-child{border-top:0}
+  .tbl td{display:block;padding:0;border:0;text-align:left !important}
+  .tbl td:first-child{flex:1 1 100%}
+  .tbl td:empty,.tbl td.leeg{display:none}
+  .tbl td[data-l]::before{content:attr(data-l) " ";color:var(--soft);font-weight:500}
+  .toast{bottom:86px}
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="/sw-restaurants"><img src="/site/media/sw-icon.png" alt=""><span>SW Restaurants</span></a>
-  <button class="btn btn--line btn--sm" id="refresh" type="button" hidden>Ververs</button>
-  <button class="btn btn--sm" id="new" type="button" hidden>+ <span class="wide">Nieuwe&nbsp;</span>aanmeldlink</button>
-</header>
-
-<div id="app"><div class="center"><div class="spinner"></div></div></div>
+<div class="shell">
+  <header class="bar"><a class="brand" href="#/"><img src="/site/media/sw-icon.png" alt=""><span>Restaurants</span></a><button class="btn btn--sm" id="newM" type="button">+ Aanmeldlink</button></header>
+  <nav class="side" aria-label="Menu">
+    <a class="brand" href="#/"><img src="/site/media/sw-icon.png" alt=""><span>Restaurants</span></a>
+    <a class="nav" data-v="" href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>Overzicht</a>
+    <a class="nav" data-v="restaurants" href="#/restaurants"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5s1.5-6 3-6z"/></svg>Restaurants</a>
+    <a class="nav" data-v="reviews" href="#/reviews"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.200 4.100 1 5.800L12 16.900l-5.300 2.700 1-5.800L3.500 9.700l5.900-.9z"/></svg>Reviews<b id="navOpen" hidden></b></a>
+    <button class="btn btn--sm" id="new" type="button">+ Nieuwe aanmeldlink</button>
+    <img class="side__kers" src="/site/restaurants-poster/img/still-cherries.webp" alt="">
+  </nav>
+  <div id="app"><div class="center"><div class="spinner"></div></div></div>
+</div>
 
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="/sw-restaurants/planning.js?v=1"></script>
 <script>
 'use strict';
 (() => {
@@ -213,7 +302,7 @@ const api = (body) => call('sw-restaurants', body);
 const gbp = (body) => call('gbp', body);
 
 function gate(msg = '') {
-  $('#new').hidden = $('#refresh').hidden = true;
+  document.body.classList.remove('is-in');
   app.innerHTML = `<div class="center"><form class="gate card" id="gate">
     <h1>Inloggen</h1>
     <p class="soft">Vul je e-mailadres in. Je krijgt een code in je mail.</p>
@@ -243,30 +332,50 @@ function gate(msg = '') {
   };
 }
 
-// ───────────── The overview ─────────────
+// ───────────── The dashboard ─────────────
 let items = [];
 const openReply = new Set(); // review names with the reply box open
 const moreReviews = new Set(); // restaurant ids showing all cached reviews
+const filter = { what: 'open', who: '' }; // the reviews view
+const starts = {}; // restaurant id → the start date tried out in the schedule
 
-function summary() {
-  const live = items.filter((r) => r.google.status === 'gekoppeld' && r.google.rating != null);
-  const avg = live.length ? live.reduce((s, r) => s + r.google.rating, 0) / live.length : null;
-  const open = items.reduce((s, r) => s + (r.google.unanswered || 0), 0);
-  const n = items.filter((r) => r.state === 'aangemeld').length;
-  const parts = [`<b>${n}</b> ${n === 1 ? 'restaurant' : 'restaurants'}`];
-  if (avg != null) parts.push(`gemiddeld <b>${nl(avg)}</b> op Google`);
-  parts.push(open ? `<b>${open}</b> ${open === 1 ? 'review wacht' : 'reviews wachten'} op antwoord` : 'alle reviews beantwoord');
-  return parts.join(' · ');
+const route = () => { // #/ · #/restaurants · #/reviews · #/r/<id>/<tab>
+  const [view = '', id = '', tab = ''] = location.hash.replace(/^#\/?/, '').split('/');
+  return { view, id: decodeURIComponent(id), tab };
+};
+const href = (r, tab = '') => `#/r/${encodeURIComponent(r.id)}${tab ? '/' + tab : ''}`;
+const int = (n) => nl(n || 0, 0);
+const many = (n, one, more) => `${int(n)} ${n === 1 ? one : more}`;
+const linked = (r) => r.google.status === 'gekoppeld';
+const signedUp = (r) => r.state === 'aangemeld';
+const mails = (r) => (r.guests || []).reduce((s, g) => s + (g.emails || 0), 0);
+const waiting = (r) => r.google.unanswered || 0;
+
+// What we need from the restaurant before the first campaign can go out
+function setup(r) {
+  const n = mails(r);
+  return [
+    { ok: linked(r), name: 'Google-profiel', tab: 'reviews', text: linked(r) ? 'Gekoppeld' : r.google.status === 'verlopen' ? 'Koppeling verlopen' : 'Nog niet gekoppeld' },
+    { ok: n > 0, name: 'Gastenlijst', tab: 'campagne', text: n ? many(n, 'e-mailadres', 'e-mailadressen') : 'Nog niet geüpload' },
+    { ok: !!r.media?.length, name: "Foto's", tab: 'fotos', text: r.media?.length ? many(r.media.length, 'bestand', 'bestanden') : "Nog geen foto's" },
+  ];
 }
+function status(r) {
+  if (r.state === 'geopend') return ['bezig', 'Link geopend'];
+  if (!signedUp(r)) return ['stil', 'Uitgenodigd'];
+  const s = setup(r), n = s.filter((x) => x.ok).length;
+  return n === s.length ? ['ok', 'Alles binnen'] : ['bezig', `${n} van ${s.length} binnen`];
+}
+const st = (r) => { const [k, t] = status(r); return `<span class="st st--${k}">${t}</span>`; };
 
-function reviewHtml(r, v) {
+function reviewHtml(r, v, where = false) {
   const who = v.anonymous ? 'Anoniem' : v.reviewer || 'Google-gebruiker';
   const open = openReply.has(v.name);
   return `<li class="review" data-review="${esc(v.name)}">
-    <div class="review__top">${v.stars ? stars(v.stars) : ''}<b>${esc(who)}</b><span class="faint small">${esc(ago(v.created_at))}</span>${v.reply ? '' : '<span class="pill">Wacht op antwoord</span>'}</div>
-    ${v.comment ? `<p class="is-cut" data-act="uncut">${esc(v.comment)}</p>` : '<p class="faint">Alleen sterren, geen tekst.</p>'}
+    <div class="review__top">${v.stars ? stars(v.stars) : ''}<b>${esc(who)}</b>${where ? `<a class="where" href="${href(r, 'reviews')}">${esc(r.name)}</a>` : ''}<span class="soft">${esc(ago(v.created_at))}</span>${v.reply ? '' : '<span class="pill">Wacht op antwoord</span>'}</div>
+    ${v.comment ? `<p class="is-cut" data-act="uncut">${esc(v.comment)}</p>` : '<p class="soft">Alleen sterren, geen tekst.</p>'}
     ${v.reply ? `<div class="review__reply"><b>Jullie antwoord</b>${esc(v.reply)}</div>` : ''}
-    ${open ? `<textarea class="input" rows="4" placeholder="Schrijf een antwoord…">${esc(v.draft || v.reply || '')}</textarea>
+    ${open ? `<textarea class="input" rows="4" aria-label="Antwoord" placeholder="Schrijf een antwoord…">${esc(v.draft || v.reply || '')}</textarea>
       <div class="review__act"><button class="btn btn--sm" data-act="send">Plaats op Google</button><button class="linkbtn" data-act="draft">Schrijf concept</button><button class="linkbtn" data-act="close">Annuleer</button></div>`
       : `<div class="review__act"><button class="linkbtn" data-act="reply">${v.reply ? 'Wijzig antwoord' : 'Beantwoord'}</button></div>`}
   </li>`;
@@ -284,91 +393,142 @@ function loginHtml(l) {
   </li>`;
 }
 
-function restoHtml(r) {
-  if (r.state !== 'aangemeld') {
-    return `<article class="resto resto--wait card" id="r-${esc(r.id)}" data-id="${esc(r.id)}">
-      <div><span class="pill${r.state === 'geopend' ? ' pill--ink' : ''}">${r.state === 'geopend' ? 'Link geopend, nog niet aangemeld' : 'Uitgenodigd'}</span>
-        <h2 style="margin-top:10px">${esc(r.name)}</h2><p class="meta">Link gemaakt ${esc(ago(r.created_at))}</p></div>
-      <div class="acts"><button class="btn btn--sm" data-act="copy-link">Kopieer aanmeldlink</button><button class="linkbtn linkbtn--danger" data-act="remove">Verwijder</button></div>
-    </article>`;
+// ── Views ──
+function table(list) {
+  return `<table class="tbl"><thead><tr><th>Restaurant</th><th>Status</th><th class="r">Google</th><th class="r">Nieuw, 30 dagen</th><th class="r">Open reviews</th><th class="r">Gasten met e-mail</th></tr></thead><tbody>${list.map((r) => {
+    const g = r.google, on = linked(r), n = mails(r);
+    return `<tr data-go="${href(r)}"><td><a class="nm" href="${href(r)}">${esc(r.name)}</a>${r.contact?.city ? `<small>${esc(r.contact.city)}</small>` : ''}</td>
+      <td>${st(r)}</td>
+      <td class="r${on ? '' : ' leeg'}">${on && g.rating != null ? `<b>${nl(g.rating)}</b> <small>(${int(g.review_count)})</small>` : '<span class="soft">–</span>'}</td>
+      <td class="r${on ? '' : ' leeg'}" data-l="Nieuw">${on ? int(r.stats.last30) : '<span class="soft">–</span>'}</td>
+      <td class="r${on ? '' : ' leeg'}" data-l="Open">${on ? `<span class="${waiting(r) ? 'hot' : ''}">${int(waiting(r))}</span>` : '<span class="soft">–</span>'}</td>
+      <td class="r${n ? '' : ' leeg'}" data-l="Gasten">${n ? int(n) : '<span class="soft">–</span>'}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function todos() {
+  const out = [];
+  for (const r of items) {
+    const low = r.stats?.low_open || 0, open = waiting(r), days = Math.floor((Date.now() - new Date(r.created_at)) / 864e5);
+    if (low) out.push([0, r, 'reviews', `${many(low, 'slechte review', 'slechte reviews')} zonder antwoord`, 'Beantwoord']);
+    if (open - low > 0) out.push([2, r, 'reviews', `${many(open - low, 'review wacht', 'reviews wachten')} op antwoord`, 'Beantwoord']);
+    if (r.google.status === 'verlopen') out.push([0, r, '', 'Google-koppeling is verlopen', 'Bekijk']);
+    if (!signedUp(r)) { if (days >= 2) out.push([1, r, '', `Nog niet aangemeld, link ${ago(r.created_at)} gemaakt`, 'Bekijk']); continue; }
+    const miss = setup(r).filter((x) => !x.ok && !(x.name === 'Google-profiel' && r.google.status === 'verlopen')).map((x) => x.name.toLowerCase());
+    if (miss.length) out.push([3, r, '', `Mist nog: ${miss.join(', ')}`, 'Bekijk']);
   }
-  const g = r.google, c = r.contact || {};
-  const linked = g.status === 'gekoppeld';
-  const shown = moreReviews.has(r.id) ? r.reviews : r.reviews.slice(0, 4);
-  const meta = [c.city, r.reservation_system, c.name,
-    c.phone ? `<a href="tel:${esc(c.phone.replace(/[^+\d]/g, ''))}">${esc(c.phone)}</a>` : '',
-    c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''].filter(Boolean).map((x) => (x.startsWith('<a') ? x : esc(x)));
-  return `<article class="resto card" id="r-${esc(r.id)}" data-id="${esc(r.id)}">
-    <header class="resto__head">
-      <div><h2>${esc(r.name)}</h2>${meta.length ? `<p class="meta">${meta.map((m) => `<span>${m}</span>`).join('')}</p>` : ''}</div>
-      ${linked && g.rating != null ? `<div class="score"><b>${nl(g.rating)}</b><div>${stars(Math.round(g.rating))}<small>${g.review_count ?? 0} reviews op Google</small></div></div>` : ''}
-    </header>
-    ${linked ? `<div class="tiles">
-      <div class="tile"><b>${r.stats.last30}</b><span>nieuwe reviews in 30 dagen${r.stats.last30_avg != null ? ` · gem. ${nl(r.stats.last30_avg)}` : ''}</span></div>
-      <div class="tile${g.unanswered ? ' tile--alert' : ''}"><b>${g.unanswered ?? 0}</b><span>wacht op antwoord${r.stats.low_open ? ` · ${r.stats.low_open} met 3 sterren of minder` : ''}</span></div>
-      <div class="tile"><b>${r.logins.length}</b><span>${r.logins.length === 1 ? 'login' : 'logins'} gedeeld</span></div>
-    </div>` : ''}
-    <div class="cols">
-      <section class="block">
-        <h3>Google-reviews${linked && g.maps_uri ? `<a class="linkbtn" href="${esc(g.maps_uri)}" target="_blank" rel="noopener noreferrer">Open op Google</a>` : ''}</h3>
-        ${linked ? (r.reviews.length ? `<ul>${shown.map((v) => reviewHtml(r, v)).join('')}</ul>${r.reviews.length > 4 && !moreReviews.has(r.id) ? `<button class="linkbtn" data-act="more" style="margin-top:8px">Toon meer reviews</button>` : ''}`
-          : `<p class="empty">${g.sync_error ? esc(g.sync_error) : g.synced_at ? 'Nog geen reviews op Google.' : 'Reviews worden opgehaald…'}</p>`)
-        : `<div class="empty"><b>${g.status === 'verlopen' ? 'De Google-koppeling is verlopen.' : 'Google-profiel nog niet gekoppeld.'}</b><br>Het restaurant koppelt het zelf via de aanmeldlink, of stuur direct een koppel-link.<br><button class="btn btn--sm" data-act="google-link">Kopieer koppel-link</button></div>`}
-      </section>
-      <section class="block">
-        <h3>Logins<button class="linkbtn" data-act="add-login">+ Login</button></h3>
-        ${r.logins.length ? `<ul>${r.logins.map(loginHtml).join('')}</ul>` : '<p class="empty">Nog geen logins gedeeld. Het restaurant kan ze zelf toevoegen via de aanmeldlink.</p>'}
-      </section>
+  return out.sort((a, b) => a[0] - b[0]);
+}
+
+function home() {
+  const live = items.filter((r) => linked(r) && r.google.rating != null);
+  const avg = live.length ? live.reduce((s, r) => s + r.google.rating, 0) / live.length : null;
+  const n30 = items.reduce((s, r) => s + (r.stats?.last30 || 0), 0), open = items.reduce((s, r) => s + waiting(r), 0);
+  const inv = items.filter((r) => !signedUp(r)).length, t = todos();
+  return `<header class="vh"><h1>Overzicht</h1><button class="btn btn--line btn--sm" data-act="refresh">Ververs</button></header>
+  <div class="grid">
+    <div class="kpis">
+      <a class="kpi" href="#/restaurants"><span>Restaurants</span><b>${items.length - inv}</b><small>${inv ? `+ ${inv} uitgenodigd` : 'allemaal aangemeld'}</small></a>
+      <div class="kpi"><span>Gemiddelde op Google</span><b>${avg != null ? nl(avg) : '–'}</b><small>${many(live.length, 'gekoppeld profiel', 'gekoppelde profielen')}</small></div>
+      <div class="kpi"><span>Nieuwe reviews</span><b>${int(n30)}</b><small>laatste 30 dagen</small></div>
+      <a class="kpi${open ? ' kpi--hot' : ''}" href="#/reviews"><span>Wacht op antwoord</span><b>${int(open)}</b><small>${open ? 'reviews' : 'alles beantwoord'}</small></a>
     </div>
-    <section class="block block--media">
-      <h3>Foto's voor campagnes${r.media?.length ? ` · ${r.media.length}<button class="linkbtn" data-act="dl-all">Download alles</button>` : ''}</h3>
-      ${r.media?.length ? `<ul class="media">${r.media.map((m) => `<li class="media__i" data-media="${esc(m.name)}">
-        <a href="${esc(m.url || '#')}" target="_blank" rel="noopener noreferrer" title="${esc(m.label)}">${m.thumb ? `<img src="${esc(m.thumb)}" alt="" loading="lazy">` : `<span class="media__file">${esc((m.label.split('.').pop() || '').toUpperCase())}</span>`}</a>
-        ${m.download ? `<a class="media__dl" href="${esc(m.download)}">Download</a>` : ''}<button class="media__x" type="button" data-act="del-media" aria-label="Verwijder">×</button></li>`).join('')}</ul>`
-        : '<p class="empty">Nog geen foto\'s. Het restaurant uploadt ze zelf via de aanmeldlink.</p>'}
-    </section>
-    <section class="block block--guests">
-      <h3>Gastenlijst<button class="linkbtn" data-act="add-guests">+ CSV</button></h3>
-      ${r.guests?.length ? `<ul>${r.guests.map((g) => `<li class="guest" data-guests="${esc(g.name)}"><div><b>${esc(g.label)}</b><span>${nl(g.guests, 0)} ${g.guests === 1 ? 'gast' : 'gasten'} · ${nl(g.emails, 0)} ${g.emails === 1 ? 'e-mailadres' : 'e-mailadressen'} · ${esc(ago(g.created_at))}</span></div>
-        <button class="linkbtn" data-act="dl-guests">Download</button><button class="linkbtn linkbtn--danger" data-act="del-guests">Verwijder</button></li>`).join('')}</ul>`
-        : '<p class="empty">Nog geen gastenlijst. Het restaurant uploadt hem zelf via de aanmeldlink, of voeg hier een CSV toe.</p>'}
-    </section>
-    <footer class="resto__foot"><button class="linkbtn" data-act="copy-link">Kopieer aanmeldlink</button>${c.website ? `<a class="linkbtn" href="${esc(c.website)}" target="_blank" rel="noopener noreferrer">Website</a>` : ''}<button class="linkbtn linkbtn--danger" data-act="remove">Verwijder uit overzicht</button></footer>
-  </article>`;
+    <section class="panel"><h2>Te doen${t.length ? ` <small>${t.length}</small>` : ''}</h2>
+      ${t.length ? `<ul class="todo">${t.map(([p, r, tab, text, act]) => `<li class="${p < 2 ? 'hot' : ''}"><a href="${href(r, tab)}"><i></i><div><b>${esc(r.name)}</b><span>${esc(text)}</span></div><em>${act}</em></a></li>`).join('')}</ul>` : '<p class="empty">Niets. Alles is bijgewerkt.</p>'}</section>
+    <section class="panel"><h2>Restaurants</h2>${table(items)}</section>
+  </div>`;
 }
 
-function render() {
-  $('#new').hidden = $('#refresh').hidden = false;
-  if (!items.length) {
-    app.innerHTML = `<section class="wrap intro"><h1 class="shout">Restaurants</h1>
-      <p class="lead">Nog geen restaurants. Maak een aanmeldlink en stuur hem naar het restaurant: zij vullen hun gegevens in, koppelen hun Google-profiel, delen hun logins en uploaden hun foto's en gastenlijst.</p>
-      <div><button class="btn" id="first" type="button">+ Nieuwe aanmeldlink</button></div></section>`;
-    $('#first').onclick = newLink;
-    return;
+const list = () => `<header class="vh"><h1>Restaurants</h1><button class="btn btn--sm" data-act="new">+ Nieuwe aanmeldlink</button></header><section class="panel">${table(items)}</section>`;
+
+function inbox() {
+  const all = items.flatMap((r) => (r.reviews || []).map((v) => [r, v]));
+  const kinds = { open: ['Wacht op antwoord', (v) => !v.reply], low: ['3 sterren of lager', (v) => v.stars && v.stars <= 3], all: ['Alles', () => true] };
+  const mine = all.filter(([r]) => !filter.who || r.id === filter.who);
+  const older = items.filter((r) => !filter.who || r.id === filter.who).reduce((n, r) => n + waiting(r), 0) - mine.filter(([, v]) => !v.reply).length;
+  const shown = mine.filter(([, v]) => kinds[filter.what][1](v)).sort((a, b) => new Date(b[1].created_at) - new Date(a[1].created_at));
+  return `<header class="vh"><h1>Reviews</h1></header>
+    <div class="filters">${Object.entries(kinds).map(([k, [t, f]]) => `<button type="button" data-act="filter" data-k="${k}" aria-pressed="${k === filter.what}">${t} (${mine.filter(([, v]) => f(v)).length})</button>`).join('')}
+      <select id="who" aria-label="Restaurant"><option value="">Alle restaurants</option>${items.filter(linked).map((r) => `<option value="${esc(r.id)}"${r.id === filter.who ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select></div>
+    <section class="panel">${shown.length ? shown.map(([r, v]) => `<ul data-id="${esc(r.id)}" class="resto">${reviewHtml(r, v, true)}</ul>`).join('') : `<p class="empty">${filter.what === 'open' ? 'Alle reviews zijn beantwoord.' : 'Geen reviews gevonden.'}</p>`}${older > 0 && filter.what === 'open' ? `<p class="hint">Er ${older === 1 ? 'staat' : 'staan'} nog ${many(older, 'oudere review', 'oudere reviews')} zonder antwoord op Google die hier niet ${older === 1 ? 'wordt' : 'worden'} getoond.</p>` : ''}</section>`;
+}
+
+// ── One restaurant ──
+function planHtml(r) {
+  const n = mails(r);
+  if (!n) return `<section class="panel"><h2>Verzendplanning</h2><p class="empty">De planning verschijnt zodra de gastenlijst binnen is.</p></section>`;
+  const p = SWPlan.make(n, starts[r.id] || SWPlan.firstStart()), top = Math.max(...p.days.map((d) => d.n));
+  return `<section class="panel"><h2>Verzendplanning <small>gratis reviewcampagne</small></h2>
+    ${p.enough ? '' : `<p class="err" style="margin-bottom:14px">Te klein voor een gratis campagne: ${int(n)} e-mailadressen, minimaal ${int(SWPlan.MIN)} nodig.</p>`}
+    <div class="facts"><label><span>Start</span><input class="input" type="date" id="start" value="${p.start}"></label>
+      <div><span>Klaar</span><b>${SWPlan.show(p.end)}</b></div><div><span>Duurt</span><b>${many(p.days.length, 'dag', 'dagen')}</b></div>
+      <div><span>Mails</span><b>${int(p.total)}</b></div><div><span>Call 2</span><b>${SWPlan.show(p.call)}</b></div></div>
+    <ul class="bars">${p.days.map((d) => `<li><span>${SWPlan.show(d.date)}</span><i style="width:${Math.max(2, d.n / top * 100)}%"></i><b>${int(d.n)}</b></li>`).join('')}</ul>
+    <p class="hint">Berekend op alle geüploade adressen samen; na het opschonen van de lijst wordt het aantal lager.${p.capped ? ` We mailen de ${int(SWPlan.MAX)} meest recente gasten.` : ''} De startdatum is om uit te proberen en wordt nog niet bewaard.</p></section>`;
+}
+function detail(r, tab) {
+  const g = r.google, c = r.contact || {}, on = linked(r);
+  const back = '<a class="back" href="#/restaurants">← Restaurants</a>';
+  if (!signedUp(r)) return `<div class="resto" data-id="${esc(r.id)}">${back}<header class="dh" style="margin-top:4px"><div><h1>${esc(r.name)}</h1><p class="meta">${st(r)}<span>Link gemaakt ${esc(ago(r.created_at))}</span></p></div></header>
+    <section class="panel"><h2>${r.state === 'geopend' ? 'Link geopend, nog niet aangemeld' : 'Wacht op het restaurant'}</h2><p class="empty" style="margin-bottom:16px">Zodra ze zich aanmelden, zie je hier hun gegevens, reviews en gastenlijst.</p>
+      <div class="acts"><button class="btn btn--sm" data-act="copy-link">Kopieer aanmeldlink</button><button class="linkbtn linkbtn--danger" data-act="remove">Verwijder</button></div></section></div>`;
+  const tabs = [['', 'Overzicht'], ['reviews', 'Reviews', waiting(r)], ['campagne', 'Gasten en planning'], ['fotos', "Foto's", r.media?.length], ['logins', 'Logins', r.logins.length]];
+  const cur = tabs.some(([k]) => k === tab) ? tab : '';
+  let body = '';
+  if (cur === '') {
+    const kv = [['Contact', esc(c.name)], ['Telefoon', c.phone && `<a href="tel:${esc(c.phone.replace(/[^+\d]/g, ''))}">${esc(c.phone)}</a>`], ['E-mail', c.email && `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`], ['Website', c.website && `<a href="${esc(c.website)}" target="_blank" rel="noopener noreferrer">${esc(c.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>`], ['Reserveringen', esc(r.reservation_system)]].filter((x) => x[1]);
+    const newest = r.reviews.slice(0, 2);
+    body = `<div class="two"><div class="grid">
+      <section class="panel"><h2>Klaar voor de campagne?</h2><ul class="check">${setup(r).map((x) => `<li class="${x.ok ? 'ok' : ''}"><i>${x.ok ? '✓' : ''}</i><div><b>${x.name}</b><span>${x.text}</span></div>${x.name === 'Google-profiel' && !x.ok ? '<button class="linkbtn" data-act="google-link">Kopieer koppel-link</button>' : `<a class="linkbtn" href="${href(r, x.tab)}">Bekijk</a>`}</li>`).join('')}</ul></section>
+      ${newest.length ? `<section class="panel"><h2>Nieuwste reviews<a class="linkbtn" href="${href(r, 'reviews')}">Alle reviews</a></h2><ul>${newest.map((v) => reviewHtml(r, v)).join('')}</ul></section>` : ''}
+    </div><div class="grid"><section class="panel"><h2>Gegevens</h2>${kv.length ? `<dl class="kvs">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : '<p class="empty">Nog geen gegevens.</p>'}</section>
+      <section class="panel"><h2>Beheer</h2><div class="acts"><button class="linkbtn" data-act="copy-link">Kopieer aanmeldlink</button><button class="linkbtn linkbtn--danger" data-act="remove">Verwijder uit overzicht</button></div></section></div></div>`;
   }
-  const y = scrollY;
-  app.innerHTML = `<section class="wrap intro"><h1 class="shout">Restaurants</h1><p class="lead">${summary()}</p></section>
-    <nav class="rail" aria-label="Restaurants"><div class="rail__in">${items.map((r) => `<a href="#r-${esc(r.id)}">${esc(r.name)}${
-      r.state !== 'aangemeld' ? '<small>uitgenodigd</small>' : r.google.rating != null ? `<small>${nl(r.google.rating)} ★</small>` : ''}${r.google.unanswered ? '<span class="dot" title="Reviews wachten op antwoord"></span>' : ''}</a>`).join('')}</div></nav>
-    <main class="wrap list">${items.map(restoHtml).join('')}</main>`;
-  scrollTo(0, y);
-  watchRail();
+  if (cur === 'reviews') {
+    const shown = moreReviews.has(r.id) ? r.reviews : r.reviews.slice(0, 8);
+    body = `<section class="panel"><h2>Google-reviews ${on ? `<small>${int(r.stats.last30)} nieuw in 30 dagen${r.stats.last30_avg != null ? `, gemiddeld ${nl(r.stats.last30_avg)}` : ''}</small>` : ''}${on && g.maps_uri ? `<a class="linkbtn" href="${esc(g.maps_uri)}" target="_blank" rel="noopener noreferrer">Open op Google</a>` : ''}</h2>
+      ${on ? (r.reviews.length ? `<ul>${shown.map((v) => reviewHtml(r, v)).join('')}</ul>${shown.length < r.reviews.length ? '<button class="linkbtn" data-act="more" style="margin-top:8px">Toon meer reviews</button>' : ''}`
+        : `<p class="empty">${g.sync_error ? esc(g.sync_error) : g.synced_at ? 'Nog geen reviews op Google.' : 'Reviews worden opgehaald…'}</p>`)
+      : `<div class="empty"><b>${g.status === 'verlopen' ? 'De Google-koppeling is verlopen.' : 'Google-profiel nog niet gekoppeld.'}</b><br>Het restaurant koppelt het zelf via de aanmeldlink, of stuur direct een koppel-link.<br><button class="btn btn--sm" data-act="google-link">Kopieer koppel-link</button></div>`}</section>`;
+  }
+  if (cur === 'campagne') body = `<div class="two">${planHtml(r)}<section class="panel"><h2>Gastenlijst<button class="linkbtn" data-act="add-guests">+ CSV</button></h2>
+      ${r.guests?.length ? `<ul>${r.guests.map((x) => `<li class="guest" data-guests="${esc(x.name)}"><div><b>${esc(x.label)}</b><span>${many(x.guests, 'gast', 'gasten')}, ${many(x.emails, 'e-mailadres', 'e-mailadressen')}, ${esc(ago(x.created_at))}</span></div>
+        <button class="linkbtn" data-act="dl-guests">Download</button><button class="linkbtn linkbtn--danger" data-act="del-guests">Verwijder</button></li>`).join('')}</ul>`
+        : '<p class="empty">Nog geen gastenlijst. Het restaurant uploadt hem via de aanmeldlink, of voeg hier een CSV toe.</p>'}</section></div>`;
+  if (cur === 'fotos') body = `<section class="panel"><h2>Foto's voor campagnes${r.media?.length ? '<button class="linkbtn" data-act="dl-all">Download alles</button>' : ''}</h2>
+      ${r.media?.length ? `<ul class="media">${r.media.map((m) => `<li class="media__i" data-media="${esc(m.name)}">
+        <a href="${esc(m.url || '#')}" target="_blank" rel="noopener noreferrer" title="${esc(m.label)}">${m.thumb ? `<img src="${esc(m.thumb)}" alt="${esc(m.label)}" loading="lazy">` : `<span class="media__file">${esc((m.label.split('.').pop() || '').toUpperCase())}</span>`}</a>
+        ${m.download ? `<a class="media__dl" href="${esc(m.download)}">Download</a>` : ''}<button class="media__x" type="button" data-act="del-media" aria-label="Verwijder">×</button></li>`).join('')}</ul>`
+        : '<p class="empty">Nog geen foto\'s. Het restaurant uploadt ze zelf via de aanmeldlink.</p>'}</section>`;
+  if (cur === 'logins') body = `<section class="panel"><h2>Logins<button class="linkbtn" data-act="add-login">+ Login</button></h2>
+      ${r.logins.length ? `<ul>${r.logins.map(loginHtml).join('')}</ul>` : '<p class="empty">Nog geen logins gedeeld. Het restaurant kan ze zelf toevoegen via de aanmeldlink.</p>'}</section>`;
+  return `<div class="resto" data-id="${esc(r.id)}">${back}
+    <header class="dh"><div><h1>${esc(r.name)}</h1><p class="meta">${st(r)}${c.city ? `<span>${esc(c.city)}</span>` : ''}</p></div>
+      ${on && g.rating != null ? `<div class="score"><b>${nl(g.rating)}</b><div>${stars(Math.round(g.rating))}<small>${many(g.review_count, 'review', 'reviews')} op Google</small></div></div>` : ''}</header>
+    <nav class="tabs" aria-label="Onderdelen">${tabs.map(([k, t, n]) => `<a href="${href(r, k)}"${k === cur ? ' aria-current="page"' : ''}>${t}${n ? ` <small>${n}</small>` : ''}</a>`).join('')}</nav>${body}</div>`;
 }
 
-let io;
-function watchRail() {
-  io?.disconnect();
-  const links = new Map([...document.querySelectorAll('.rail a')].map((a) => [a.getAttribute('href').slice(1), a]));
-  io = new IntersectionObserver((es) => {
-    for (const e of es) {
-      if (!e.isIntersecting) continue;
-      for (const a of links.values()) a.classList.remove('is-on');
-      const a = links.get(e.target.id);
-      if (a) { a.classList.add('is-on'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
-    }
-  }, { rootMargin: '-140px 0px -70% 0px' });
-  document.querySelectorAll('.resto').forEach((el) => io.observe(el));
+let lastHash = null;
+function render() {
+  document.body.classList.add('is-in');
+  // a reply being typed survives a redraw (the hourly sync redraws the page by itself)
+  document.querySelectorAll('[data-review] textarea').forEach((t) => { const v = items.flatMap((r) => r.reviews || []).find((x) => x.name === t.closest('[data-review]').dataset.review); if (v && openReply.has(v.name)) v.draft = t.value; });
+  const { view, id, tab } = route(), r = view === 'r' && items.find((x) => x.id === id);
+  const y = location.hash === lastHash ? scrollY : 0;
+  const cur = r || view === 'restaurants' ? 'restaurants' : view === 'reviews' ? 'reviews' : '';
+  document.querySelectorAll('.nav').forEach((a) => (a.dataset.v === cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  const open = items.reduce((s, x) => s + waiting(x), 0);
+  $('#navOpen').hidden = !open; $('#navOpen').textContent = open;
+  const inner = !items.length ? `<header class="vh"><h1>Overzicht</h1></header><section class="panel"><h2>Nog geen restaurants</h2><p class="empty" style="margin-bottom:16px">Maak een aanmeldlink en stuur hem naar het restaurant. Zij vullen de rest zelf in.</p><button class="btn" data-act="new" type="button">+ Nieuwe aanmeldlink</button></section>`
+    : r ? detail(r, tab) : cur === 'restaurants' ? list() : cur === 'reviews' ? inbox() : home();
+  app.innerHTML = `<main class="main"><div class="main__in">${inner}</div></main>`;
+  const who = $('#who'); if (who) who.onchange = () => { filter.who = who.value; render(); };
+  const start = $('#start'); if (start) start.onchange = () => { if (start.value) { starts[r.id] = start.value; render(); } };
+  $('.tabs [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  document.title = r ? `${r.name} · SW Restaurants` : 'SW Restaurants';
+  scrollTo({ top: y, behavior: 'instant' }); lastHash = location.hash;
 }
+addEventListener('hashchange', () => { if (document.body.classList.contains('is-in')) render(); });
 
 async function load(sync = true) {
   const r = await api({ action: 'list' });
@@ -390,10 +550,17 @@ const find = (id) => items.find((r) => r.id === id);
 
 app.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]');
-  if (!el) return;
+  if (!el) { // a whole table row opens the restaurant
+    const row = e.target.closest('[data-go]');
+    if (row && !e.target.closest('a') && !getSelection().toString()) location.hash = row.dataset.go;
+    return;
+  }
   const card = el.closest('.resto'), r = card && find(card.dataset.id);
   const act = el.dataset.act;
   if (act === 'uncut') return el.classList.remove('is-cut');
+  if (act === 'new') return newLink();
+  if (act === 'filter') { filter.what = el.dataset.k; return render(); }
+  if (act === 'refresh') { el.disabled = true; el.textContent = 'Verversen…'; await load(true); return toast('Bijgewerkt'); }
   if (!r) return;
   const loginEl = el.closest('[data-login]'), login = loginEl && r.logins.find((l) => l.id === loginEl.dataset.login);
   const revEl = el.closest('[data-review]'), rev = revEl && r.reviews.find((v) => v.name === revEl.dataset.review);
@@ -410,7 +577,7 @@ app.addEventListener('click', async (e) => {
     if (!confirm(`${r.name} uit het overzicht halen?\n\nDe aanmeldlink werkt dan niet meer en de gedeelde logins, foto's en gastenlijsten worden verwijderd. De klant in Social Wave OS en de Google-koppeling blijven staan.`)) return;
     const x = await api({ action: 'remove', id: r.id });
     if (!x.ok) return toast(x.message || 'Dat lukte niet.');
-    toast('Verwijderd'); return load(false);
+    toast('Verwijderd'); location.hash = '#/restaurants'; return load(false);
   }
   if (act === 'more') { moreReviews.add(r.id); return render(); }
   if (act === 'dl-all') { // one hidden frame per file: the signed links answer as attachment
@@ -556,8 +723,7 @@ function loginDialog(r, l) {
   };
 }
 
-$('#new').onclick = newLink;
-$('#refresh').onclick = async () => { const b = $('#refresh'); b.disabled = true; await load(true); b.disabled = false; toast('Bijgewerkt'); };
+$('#new').onclick = $('#newM').onclick = newLink;
 
 // ───────────── Made-up data for the local preview ─────────────
 const day = (n) => new Date(Date.now() - n * 864e5).toISOString();
@@ -580,7 +746,7 @@ const M = MOCK && { items: [
     media: [
       { name: 'm1-paella.jpg', label: 'paella.jpg', url: '/site/restaurants-poster/og.jpg', download: '/site/restaurants-poster/og.jpg', thumb: '/site/restaurants-poster/og.jpg' },
       { name: 'm2-logo.svg', label: 'logo.svg', url: '#', download: '#', thumb: null },
-    ], guests: [{ name: 'g1', label: 'gasten-zenchef-2026.csv', guests: 1284, emails: 1107, created_at: day(2) }] },
+    ], guests: [{ name: 'g1', label: 'gasten-zenchef-2026.csv', guests: 14200, emails: 13050, created_at: day(2) }] },
   { id: 'a2', client_id: 'c2', name: 'Brasserie Brazza', state: 'aangemeld', created_at: day(20), reservation_system: 'Formitable',
     contact: { name: 'Lisa', email: 'lisa@brazza.example', phone: null, city: 'Sittard', website: null },
     google: { status: 'niet_gekoppeld', rating: null, review_count: null, unanswered: null }, stats: { last30: 0, last30_avg: null, low_open: 0 }, reviews: [], logins: [] },
