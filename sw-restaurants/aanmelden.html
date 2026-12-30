@@ -71,6 +71,9 @@ body{font-size:16.5px}
 .cols i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--cherry)}
 @media (max-width:620px){.cols li span{display:none}}
 .field label span{font-weight:700;font-size:14.5px}
+.hand{display:grid;gap:10px;text-align:center}
+.hand .btn{min-height:56px;font-size:18px}
+.hand .btn:disabled{background:rgba(0,0,0,.12);color:rgba(0,0,0,.6);opacity:1}
 .advice{font-size:15.5px;color:var(--soft)}
 .advice b{color:var(--ink)}
 .result{display:flex;align-items:center;gap:16px;padding:16px;border-radius:var(--r-sm);background:rgba(94,122,30,.12)}
@@ -208,7 +211,9 @@ const member = () => S.step !== 'aanmelden';
 const plan = () => SWPlan.make(mails(), C().start || SWPlan.firstStart());
 const NAMES = { gegevens: 'Je gegevens', google: 'Google-profiel', gasten: 'Gastenlijst', mail: 'De mail', akkoord: 'Planning en akkoord', afspraak: 'Vervolgafspraak', klaar: 'Klaar' };
 const steps = () => ['gegevens', 'google', 'gasten', 'mail', ...(trying() ? ['akkoord', 'afspraak'] : []), 'klaar'];
-const isDone = (k) => ({ gegevens: member(), google: S.google.status === 'gekoppeld', gasten: S.guests.length > 0, mail: S.media.length > 0, akkoord: !!C().agreed, afspraak: !!C().call2 })[k];
+const isDone = (k) => ({ gegevens: member(), google: S.google.status === 'gekoppeld', gasten: S.guests.length > 0, mail: S.media.length > 0, akkoord: !!C().agreed && mails() > 0, afspraak: !!C().call2 })[k];
+const complete = () => steps().every((k) => k === 'klaar' || isDone(k));
+const sent = () => complete() && !!C().submitted;
 const GIFT = 'Cadeaubon t.w.v. €100'; // what we advise, and what it is until they propose something else
 const NEXT = 'sw-stap'; // where to go on after the Google step
 const keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
@@ -232,7 +237,7 @@ function side() {
   const all = steps(), at = cur === 'logins' ? all.length - 1 : all.indexOf(cur);
   return `<aside class="steps"><div class="steps__bar">${all.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('')}</div>
     <p class="steps__now">${cur === 'logins' ? 'Logins' : cur === 'klaar' ? 'Jouw pagina' : `<span>Stap ${at + 1} van ${all.length}</span> ${NAMES[cur]}`}</p>
-    <ol>${all.map((k, i) => { const ok = isDone(k) && k !== cur; return `<li><button type="button" data-go="${k}" class="${ok ? 'ok' : ''}"${k === cur ? ' aria-current="step"' : ''}${member() || i === 0 ? '' : ' disabled'}><i>${ok ? '✓' : i + 1}</i>${NAMES[k]}</button></li>`; }).join('')}</ol>
+    <ol>${all.map((k, i) => { const ok = (k === 'klaar' ? sent() : isDone(k)) && (k !== cur || k === 'klaar'); return `<li><button type="button" data-go="${k}" class="${ok ? 'ok' : ''}"${k === cur ? ' aria-current="step"' : ''}${member() || i === 0 ? '' : ' disabled'}><i>${ok ? '✓' : i + 1}</i>${NAMES[k]}</button></li>`; }).join('')}</ol>
     <img class="steps__kers" src="/site/restaurants-poster/img/still-cherries.webp" alt=""></aside>`;
 }
 const nav = (ready = isDone(cur)) => { const all = steps(), i = all.indexOf(cur); return `<div class="box__nav"><button class="linkbtn" type="button" data-go="${all[i - 1]}">Terug</button><button class="btn${ready ? '' : ' btn--line'}" type="button" data-go="${all[i + 1]}">${ready ? 'Volgende' : 'Doe ik later'}</button></div>`; };
@@ -314,22 +319,25 @@ const SCREEN = {
       google: isDone('google') ? `${g.title || S.name}, gekoppeld` : 'Nog niet gekoppeld',
       gasten: n ? `${num(n)} gasten` : S.guests.length ? 'Geüpload' : 'Nog niet geüpload',
       mail: S.media.length ? `${S.media.length} ${S.media.length === 1 ? 'bestand' : 'bestanden'}` : "Nog geen foto's",
-      akkoord: c.agreed ? `Start op ${longDay(plan().start)}` : 'Nog geen akkoord', afspraak: c.call2 ? moment(c.call2) : 'Nog niet gepland',
+      akkoord: isDone('akkoord') ? `Start op ${longDay(plan().start)}` : 'Nog geen akkoord', afspraak: c.call2 ? moment(c.call2) : 'Nog niet gepland',
     };
-    const f = trying() && c.agreed && n ? SWPlan.phase(plan()) : null;
+    const f = trying() && c.agreed && c.submitted && n ? SWPlan.phase(plan()) : null;
     const gained = c.baseline?.count != null && g.review_count != null ? Math.max(0, g.review_count - c.baseline.count) : null;
     const head = f?.state === 'loopt' ? ['Je campagne loopt', `Vandaag is dag ${f.day} van ${f.of}.`] : f?.state === 'klaar' ? ['De campagne is klaar', c.call2 ? 'We bekijken de resultaten samen in onze afspraak.' : 'Plan hieronder de afspraak om de resultaten te bekijken.']
-      : all ? ['Alles staat klaar', trying() ? 'Wij gaan nu met je mail aan de slag.' : 'Wij hebben alles wat we nodig hebben.'] : ['Jouw pagina', 'Er mist nog iets. Vul aan wat openstaat, dan kunnen wij beginnen.'];
+      : sent() ? ['Ingeleverd', trying() ? 'Top, wij gaan nu met je mail aan de slag.' : 'Top, wij hebben alles wat we nodig hebben.'] : all ? ['Klaar om in te leveren', 'Alles is ingevuld. Lever het in, dan gaan wij aan de slag.'] : ['Jouw pagina', 'Er mist nog iets. Vul aan wat openstaat, dan kun je inleveren.'];
+    const open = todo.filter((k) => !isDone(k)).length;
     return `<div><h1>${head[0]}</h1><p class="intro">${head[1]} Bewaar deze link: je kunt altijd terugkomen.</p></div>
       ${f && f.state !== 'voor' && gained != null ? `<div class="result"><b>+${num(gained)}</b><span>reviews op Google sinds je akkoord.</span></div>` : ''}
       <ul class="sum">${todo.map((k) => `<li class="${isDone(k) ? 'ok' : ''}"><i>${isDone(k) ? '✓' : ''}</i><div><b>${NAMES[k]}</b><span>${esc(text[k])}</span></div>${isDone(k) ? `<button class="linkbtn" type="button" data-go="${k}">Bekijk</button>` : `<button class="btn btn--sm" type="button" data-go="${k}">Doe nu</button>`}</li>`).join('')}
-      <li class="${S.logins.length ? 'ok' : ''}"><i>${S.logins.length ? '✓' : ''}</i><div><b>Logins</b><span>${S.logins.length ? `${S.logins.length} gedeeld` : 'Alleen als wij erom vragen'}</span></div><button class="linkbtn" type="button" data-go="logins">${S.logins.length ? 'Bekijk' : 'Toevoegen'}</button></li></ul>`;
+      <li class="${S.logins.length ? 'ok' : ''}"><i>${S.logins.length ? '✓' : ''}</i><div><b>Logins</b><span>${S.logins.length ? `${S.logins.length} gedeeld` : 'Alleen als wij erom vragen'}</span></div><button class="linkbtn" type="button" data-go="logins">${S.logins.length ? 'Bekijk' : 'Toevoegen'}</button></li></ul>
+      ${sent() ? `<p class="good">Ingeleverd op ${moment(c.submitted)}.</p>` : `<div class="hand"><button class="btn btn--cherry btn--wide" id="submit" type="button"${all ? '' : ' disabled aria-describedby="subHint"'}>Inleveren</button>
+        <p class="soft" id="subHint">${all ? 'Je kunt daarna nog steeds iets aanpassen.' : `Dit kan zodra alles is ingevuld. Nog ${open} ${open === 1 ? 'onderdeel' : 'onderdelen'} te gaan.`}</p><p class="err" id="subErr" role="alert" hidden></p></div>`}`;
   },
 };
 
 // ── The second call: free times out of the agenda of Social Wave ──
 async function slots(body) {
-  if (MOCK) return body ? { ok: true, start: body.start } : { days: [0, 1, 2].map((d) => ({ date: SWPlan.iso(new Date(Date.now() + (20 + d) * 864e5)), slots: ['09:00', '10:30', '14:00', '16:30'].map((t) => new Date(`${SWPlan.iso(new Date(Date.now() + (20 + d) * 864e5))}T${t}:00`).toISOString()) })) };
+  if (MOCK) return body ? (M.campaign.call2 = body.start, { ok: true, start: body.start }) : { days: [0, 1, 2].map((d) => ({ date: SWPlan.iso(new Date(Date.now() + (20 + d) * 864e5)), slots: ['09:00', '10:30', '14:00', '16:30'].map((t) => new Date(`${SWPlan.iso(new Date(Date.now() + (20 + d) * 864e5))}T${t}:00`).toISOString()) })) };
   try {
     const r = await fetch('/api/call2' + (body ? '' : `?c=${encodeURIComponent(CODE)}`), body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ c: CODE, ...body }) } : {});
     return await r.json();
@@ -397,6 +405,13 @@ function paint() {
   }
   if (cur === 'akkoord') { wireAgree(); const b = $('#editPlan'); if (b) b.onclick = () => { edit = true; paint(); }; }
   if (cur === 'afspraak') { if ($('#slots')) wireSlots(); const b = $('#editCall'); if (b) b.onclick = () => { edit = true; paint(); }; }
+  const sub = $('#submit');
+  if (sub) sub.onclick = async () => {
+    const err = $('#subErr'); sub.disabled = true; sub.textContent = 'Even geduld…'; err.hidden = true;
+    const r = await call('submit');
+    if (r.ok) { S.campaign = r.campaign; paint(); return scrollTo(0, 0); }
+    sub.disabled = false; sub.textContent = 'Inleveren'; err.textContent = r.message || 'Inleveren lukte niet. Probeer het zo opnieuw.'; err.hidden = false;
+  };
   if (cur === 'logins') {
     $('#add').onclick = () => loginDialog(null);
     app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => loginDialog(S.logins.find((l) => l.id === b.dataset.edit))));
@@ -583,6 +598,7 @@ function mock(action, b) {
   if (action === 'media_delete') { M.media = M.media.filter((x) => x.name !== b.name); return { ok: true, media: M.media }; }
   if (action === 'guests_upload') { if (!/\.csv$/i.test(b.file.name)) return { ok: false, message: 'Dit is een Excel-bestand. Open het en kies Opslaan als → CSV, en upload dat bestand.' }; M.guests = [{ name: 'g' + Date.now(), label: b.file.name, guests: 14200, emails: 13050, created_at: new Date().toISOString() }, ...M.guests]; M.campaign = { ...M.campaign, list: { rows: 14200, ready: qs.has('klein') ? 1200 : 13050, double: 900, invalid: 150, optout: 100, dated: true } }; return { ok: true, added: M.guests[0], guests: M.guests, campaign: M.campaign }; }
   if (action === 'guests_delete') { M.guests = M.guests.filter((x) => x.name !== b.name); return { ok: true, guests: M.guests }; }
+  if (action === 'submit') { M.campaign.submitted = new Date().toISOString(); return { ok: true, campaign: M.campaign }; }
   if (action === 'giveaway') { M.campaign.giveaway = b.giveaway; return { ok: true, campaign: M.campaign }; }
   if (action === 'agree') { if (!b.may_mail || !b.terms) return { ok: false, message: 'Zet beide vinkjes aan om akkoord te geven.' }; Object.assign(M.campaign, { start: b.start, agreed: { at: new Date().toISOString(), name: b.name } }); return { ok: true, campaign: M.campaign }; }
   if (action === 'login_delete') { M.logins = M.logins.filter((x) => x.id !== b.id); return { ok: true, logins: M.logins }; }

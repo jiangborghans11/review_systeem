@@ -368,15 +368,16 @@ function setup(r) {
     { ok: linked(r), name: 'Google-profiel', tab: 'reviews', text: linked(r) ? 'Gekoppeld' : r.google.status === 'verlopen' ? 'Koppeling verlopen' : 'Nog niet gekoppeld' },
     { ok: n > 0, name: 'Gastenlijst', tab: 'campagne', text: n ? many(n, 'e-mailadres', 'e-mailadressen') : 'Nog niet geüpload' },
     { ok: !!r.media?.length, name: "Foto's", tab: 'fotos', text: r.media?.length ? many(r.media.length, 'bestand', 'bestanden') : "Nog geen foto's" },
-    ...(trying(r) ? [{ ok: !!c.agreed, name: 'Akkoord', tab: 'campagne', text: c.agreed ? `${c.agreed.name}, ${new Date(c.agreed.at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}` : 'Nog niet gegeven' },
+    ...(trying(r) ? [{ ok: !!c.agreed && n > 0, name: 'Akkoord', tab: 'campagne', text: c.agreed ? `${c.agreed.name}, ${new Date(c.agreed.at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}` : 'Nog niet gegeven' },
       { ok: !!c.call2, name: 'Call 2', tab: 'campagne', text: c.call2 ? when(c.call2) : 'Nog niet gepland' }] : []),
+    { ok: !!c.submitted, name: 'Ingeleverd', tab: '', text: c.submitted ? when(c.submitted) : 'Het restaurant heeft nog niet op Inleveren gedrukt' },
   ];
 }
 function status(r) {
   const c = camp(r);
   if (c.stage === 'gestopt') return ['', 'Gestopt'];
   if (!signedUp(r) && !r.guests?.length) return r.state === 'geopend' ? ['bezig', 'Link geopend'] : ['stil', 'Uitgenodigd'];
-  if (trying(r) && c.agreed && mails(r)) {
+  if (trying(r) && c.submitted && c.agreed && mails(r)) {
     const p = planOf(r), f = SWPlan.phase(p);
     if (f.state === 'loopt') return ['ok', `Dag ${f.day} van ${f.of}`];
     if (f.state === 'klaar') return ['bezig', c.call2 && new Date(c.call2) < new Date() ? 'Kies: klant of stop' : 'Wacht op call 2'];
@@ -432,7 +433,8 @@ function todos() {
     if (c.stage === 'gestopt') continue;
     if (trying(r) && c.agreed && mails(r)) {
       const p = planOf(r), f = SWPlan.phase(p), left = Math.round((SWPlan.parse(p.start) - SWPlan.parse(SWPlan.iso(new Date()))) / 864e5);
-      if (!c.mail_ready && f.state !== 'klaar') out.push([left <= 2 ? 0 : 1, r, 'campagne', `Mail ontwerpen en klaarzetten in Brevo, start ${SWPlan.show(p.start)}`, 'Bekijk']);
+      if (!c.submitted) { if (left <= 3) out.push([0, r, '', `Start ${SWPlan.show(p.start)}, maar nog niet ingeleverd`, 'Bekijk']); }
+      else if (!c.mail_ready && f.state !== 'klaar') out.push([left <= 2 ? 0 : 1, r, 'campagne', `Mail ontwerpen en klaarzetten in Brevo, start ${SWPlan.show(p.start)}`, 'Bekijk']);
       const hours = c.call2 && (new Date(c.call2) - Date.now()) / 36e5;
       if (!c.call2) out.push([f.state === 'klaar' ? 0 : 2, r, 'campagne', 'Call 2 is nog niet gepland', 'Bekijk']);
       else if (hours < -1) out.push([0, r, '', 'Call 2 is geweest. Klant of stop?', 'Kies']);
@@ -445,7 +447,7 @@ function todos() {
     if (r.google.status === 'verlopen') out.push([0, r, '', 'Google-koppeling is verlopen', 'Bekijk']);
     if (!signedUp(r)) { if (days >= 2) out.push([2, r, '', `Nog niet aangemeld, link ${ago(r.created_at)} gemaakt`, 'Bekijk']); continue; }
     const miss = setup(r).filter((x) => !x.ok && x.name !== 'Call 2' && !(x.name === 'Google-profiel' && r.google.status === 'verlopen')).map((x) => x.name.toLowerCase());
-    if (miss.length) out.push([3, r, '', `Mist nog: ${miss.join(', ')}`, 'Bekijk']);
+    if (miss.length) out.push([3, r, '', miss.join() === 'ingeleverd' ? 'Alles ingevuld, nog niet ingeleverd' : `Mist nog: ${miss.filter((x) => x !== 'ingeleverd').join(', ')}`, 'Bekijk']);
   }
   return out.sort((a, b) => a[0] - b[0]);
 }
@@ -516,7 +518,7 @@ function detail(r, tab) {
     const newest = r.reviews.slice(0, 2);
     body = `<div class="two"><div class="grid">
       ${signedUp(r) ? '' : `<section class="panel"><h2>${r.state === 'geopend' ? 'Link geopend, nog niet ingevuld' : 'Stuur de aanmeldlink'}</h2><p class="empty" style="margin-bottom:14px">Het restaurant vult hiermee zelf alles in. Je kunt hier ook vast een gastenlijst of logins toevoegen.</p><div class="acts"><button class="btn btn--sm" data-act="copy-link">Kopieer aanmeldlink</button><button class="linkbtn" data-act="wa-link">Deel via WhatsApp</button></div></section>`}
-      <section class="panel"><h2>Klaar voor de campagne?</h2><ul class="check">${setup(r).map((x) => `<li class="${x.ok ? 'ok' : ''}"><i>${x.ok ? '✓' : ''}</i><div><b>${x.name}</b><span>${x.text}</span></div>${x.name === 'Google-profiel' && !x.ok ? '<button class="linkbtn" data-act="google-link">Kopieer koppel-link</button>' : `<a class="linkbtn" href="${href(r, x.tab)}">Bekijk</a>`}</li>`).join('')}</ul></section>
+      <section class="panel"><h2>Klaar voor de campagne?</h2><ul class="check">${setup(r).map((x) => `<li class="${x.ok ? 'ok' : ''}"><i>${x.ok ? '✓' : ''}</i><div><b>${x.name}</b><span>${x.text}</span></div>${x.name === 'Google-profiel' && !x.ok ? '<button class="linkbtn" data-act="google-link">Kopieer koppel-link</button>' : x.name === 'Ingeleverd' ? '' : `<a class="linkbtn" href="${href(r, x.tab)}">Bekijk</a>`}</li>`).join('')}</ul></section>
       ${newest.length ? `<section class="panel"><h2>Nieuwste reviews<a class="linkbtn" href="${href(r, 'reviews')}">Alle reviews</a></h2><ul>${newest.map((v) => reviewHtml(r, v)).join('')}</ul></section>` : ''}
     </div><div class="grid"><section class="panel"><h2>Gegevens</h2>${kv.length ? `<dl class="kvs">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : '<p class="empty">Nog geen gegevens.</p>'}</section>
       <section class="panel"><h2>Beheer</h2><div class="acts"><button class="linkbtn" data-act="copy-link">Kopieer aanmeldlink</button><button class="linkbtn linkbtn--danger" data-act="remove">Verwijder uit overzicht</button></div></section></div></div>`;
@@ -784,7 +786,7 @@ $('#new').onclick = $('#newM').onclick = newLink;
 // ───────────── Made-up data for the local preview ─────────────
 const day = (n) => new Date(Date.now() - n * 864e5).toISOString();
 const M = MOCK && { items: [
-  { id: 'a1', campaign: { stage: 'try-out', start: SWPlan.firstStart(), giveaway: 'Cadeaubon van €100', agreed: { at: day(0), name: 'Marco', ready: 13050 }, call2: day(-20), baseline: { count: 200, rating: 4.5 }, list: { rows: 14200, ready: 13050, double: 900, invalid: 150, optout: 100, dated: true } }, client_id: 'c1', name: 'La Bodega', state: 'aangemeld', created_at: day(40), reservation_system: 'Zenchef',
+  { id: 'a1', campaign: { stage: 'try-out', submitted: day(0), start: SWPlan.firstStart(), giveaway: 'Cadeaubon van €100', agreed: { at: day(0), name: 'Marco', ready: 13050 }, call2: day(-20), baseline: { count: 200, rating: 4.5 }, list: { rows: 14200, ready: 13050, double: 900, invalid: 150, optout: 100, dated: true } }, client_id: 'c1', name: 'La Bodega', state: 'aangemeld', created_at: day(40), reservation_system: 'Zenchef',
     contact: { name: 'Marco', email: 'info@labodega.example', phone: '045 123 45 67', city: 'Heerlen', website: 'https://labodega.example' },
     google: { status: 'gekoppeld', title: 'La Bodega', rating: 4.6, review_count: 212, unanswered: 2, maps_uri: 'https://maps.google.com', synced_at: day(0), sync_error: null },
     stats: { last30: 9, last30_avg: 4.7, low_open: 1 },
