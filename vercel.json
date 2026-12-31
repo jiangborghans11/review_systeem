@@ -4,11 +4,11 @@
   "rewrites": [
     {
       "source": "/k/:code([A-Za-z0-9]+)",
-      "destination": "/house-card/house-card.html"
+      "destination": "/house-card/house-card"
     },
     {
       "source": "/h/:code([A-Za-z0-9]+)",
-      "destination": "/house-card/house-card.html"
+      "destination": "/house-card/house-card"
     },
     {
       "source": "/a/afmelden",
