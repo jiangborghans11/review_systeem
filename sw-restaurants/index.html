@@ -14,12 +14,17 @@
 <!--
   SW Restaurants: Jiang's overview of the restaurants Social Wave works for. Per restaurant: how the Google reviews
   are doing (Google-profielen module, edge function `gbp`), the logins the restaurant shared and the photos it uploaded
-  and the guest lists (CSV) for the e-mail campaigns (edge function `sw-restaurants`, admins only). New restaurants come in through an aanmeldlink made here (/sw-restaurants/aanmelden).
-  Views: #/ (overview) · #/restaurants · #/reviews · #/r/<id>/<tab>. The sending schedule comes from planning.js.
+  and the guest lists (CSV) for the e-mail campaigns, and the login codes of the Social Wave app (edge function `sw-restaurants`, admins only). New restaurants come in through an aanmeldlink made here (/sw-restaurants/aanmelden).
+  Views: #/ (overview) · #/restaurants · #/reviews · #/app · #/r/<id>/<tab>. The sending schedule comes from planning.js.
   Sign-in: the session of Social Wave OS or Notities on this device, the personal link (#k=), or a mail code.
   Local preview with made-up data: http://localhost:<port>/sw-restaurants/?mock
 -->
 <style>
+.codes li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:16px 0;border-top:1px solid var(--rule)}
+.codes li:first-child{border-top:0;padding-top:4px}
+.codes b{display:block}.codes span{color:var(--soft);font-size:14.5px}
+.codes strong{grid-column:1/-1;font:800 34px/1.1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.06em;color:var(--cherry);user-select:all}
+.codes .acts{grid-column:1/-1}
 /* A real dashboard: a fixed menu on the left, one view at a time on the right. */
 body{font-size:15.5px}
 .shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100svh}
@@ -206,6 +211,7 @@ body:not(.is-in) .side,body:not(.is-in) .bar{display:none}
     <a class="nav" data-v="" href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>Overzicht</a>
     <a class="nav" data-v="restaurants" href="#/restaurants"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5s1.5-6 3-6z"/></svg>Restaurants</a>
     <a class="nav" data-v="reviews" href="#/reviews"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.200 4.100 1 5.800L12 16.900l-5.300 2.700 1-5.800L3.500 9.700l5.900-.9z"/></svg>Reviews<b id="navOpen" hidden></b></a>
+    <a class="nav" data-v="app" href="#/app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2.500h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM10.500 18.500h3"/></svg>App</a>
     <button class="btn btn--sm" id="new" type="button">+ Nieuw restaurant</button>
     <img class="side__kers" src="/site/restaurants-poster/img/still-cherries.webp" alt="">
   </nav>
@@ -507,10 +513,54 @@ function sideHtml(r) {
       <dt>Weggeven</dt><dd>${esc(c.giveaway || 'Nog niet ingevuld')}</dd>${gained != null ? `<dt>Reviews sinds akkoord</dt><dd>${gained > 0 ? '+' : ''}${int(gained)}</dd>` : ''}</dl>
       <label class="tick"><input type="checkbox" id="mailReady"${c.mail_ready ? ' checked' : ''}> Mail staat klaar in Brevo</label></section>` : ''}`;
 }
+// The Social Wave app: Jiang makes the login codes here and sends them. A code can only be read right after making it.
+const newCode = {}; // { [restaurant]: { owner?, team? } }, gone after a reload
+const grouped = (code) => code.length === 8 ? `${code.slice(0, 4)} ${code.slice(4)}` : code;
+const appText = (kind, code) => kind === 'owner'
+  ? `Hoi! Dit is je code voor de Social Wave app: ${grouped(code)}\n\nOpen de app, tik op Inloggen en dan op "Ik ben eigenaar". Deel deze code niet met je team, die krijgt een eigen code.`
+  : `Dit is de code van jullie team voor de Social Wave app: ${grouped(code)}\n\nOpen de app, tik op Inloggen en dan op "Ik werk hier".`;
+async function loadApp(r) {
+  const x = await api({ action: 'app', id: r.id });
+  r.app = x.ok ? x.app : undefined; r.appError = x.ok ? '' : x.message || 'Laden lukte niet.';
+  if (route().tab === 'app') render();
+}
+let apps = null, appsError = ''; // who uses the app, loaded when the page opens
+async function loadApps() {
+  const x = await api({ action: 'app_list' });
+  apps = x.ok ? x.apps : {}; appsError = x.ok ? '' : x.message || 'Laden lukte niet.';
+  if (route().view === 'app') render();
+}
+function appsHtml() {
+  const head = '<header class="vh"><h1>App</h1></header>';
+  if (!apps) return `${head}<section class="panel"><p class="empty">Laden…</p></section>`;
+  if (appsError) return `${head}<section class="panel"><p class="empty">${esc(appsError)}</p></section>`;
+  const on = items.filter((r) => apps[r.id]), off = items.filter((r) => !apps[r.id]);
+  const sum = (k) => on.reduce((n, r) => n + apps[r.id][k], 0), inside = on.filter((r) => apps[r.id].owner_seen_at).length;
+  const state = (a) => !a.active ? ['stil', 'Staat uit'] : a.live ? ['ok', 'Live'] : a.owner_seen_at ? ['bezig', 'Bezig met instellen'] : ['bezig', 'Nog niet ingelogd'];
+  return `${head}<div class="grid"><section class="kpis">
+      <div class="kpi"><span>Restaurants met app</span><b>${int(on.length)}</b><small>van ${many(items.length, 'restaurant', 'restaurants')}</small></div>
+      <div class="kpi"><span>Eigenaren</span><b>${int(inside)}</b><small>ingelogd</small></div>
+      <div class="kpi"><span>Medewerkers</span><b>${int(sum('members'))}</b><small>in alle teams</small></div>
+      <div class="kpi"><span>Gasten met kaart</span><b>${int(sum('guests'))}</b><small>in alle restaurants</small></div></section>
+    <section class="panel"><h2>Restaurants met app</h2>${on.length ? `<table class="tbl"><thead><tr><th>Restaurant</th><th>Status</th><th>Eigenaar laatst gezien</th><th class="r">Medewerkers</th><th class="r">Gasten met kaart</th></tr></thead><tbody>${on.map((r) => { const a = apps[r.id], [k, t] = state(a);
+      return `<tr data-go="${href(r, 'app')}"><td><a class="nm" href="${href(r, 'app')}">${esc(r.name)}</a></td><td><span class="st st--${k}">${t}</span></td><td class="${a.owner_seen_at ? '' : 'leeg'}" data-l="Eigenaar">${a.owner_seen_at ? esc(ago(a.owner_seen_at)) : '<span class="soft">–</span>'}</td><td class="r" data-l="Medewerkers">${int(a.members)}</td><td class="r" data-l="Gasten">${int(a.guests)}</td></tr>`; }).join('')}</tbody></table>` : '<p class="empty">Nog geen restaurant heeft de app. Maak hieronder een code.</p>'}</section>
+    ${off.length ? `<section class="panel"><h2>Nog geen app</h2><ul class="codes">${off.map((r) => `<li><b>${esc(r.name)}</b><a class="linkbtn" href="${href(r, 'app')}">Maak code</a></li>`).join('')}</ul></section>` : ''}</div>`;
+}
+function appHtml(r) {
+  if (r.app === undefined && !r.appError) { loadApp(r); return '<section class="panel"><p class="empty">Laden…</p></section>'; }
+  if (r.appError) return `<section class="panel"><p class="empty">${esc(r.appError)}</p></section>`;
+  const a = r.app, day = (d) => new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
+  const row = (kind, name, what, at) => { const code = newCode[r.id]?.[kind]; return `<li class="code"><div><b>${name}</b><span>${code ? 'Verstuur hem nu. Later zie je hem niet meer.' : at ? `Code gemaakt op ${day(at)}` : what}</span></div>
+    ${code ? `<strong>${grouped(code)}</strong><div class="acts"><button class="btn btn--sm" data-act="app-wa" data-k="${kind}">Stuur via WhatsApp</button><button class="linkbtn" data-act="app-copy" data-k="${kind}">Kopieer bericht</button></div>`
+      : `<button class="${at ? 'linkbtn' : 'btn btn--sm'}" data-act="app-code" data-k="${kind}">${at ? 'Nieuwe code' : 'Maak code'}</button>`}</li>`; };
+  return `<div class="two"><section class="panel"><h2>Inlogcodes</h2><ul class="codes">${row('owner', 'Eigenaar', 'Ziet alles: cijfers, beloningen en team', a?.owner_code_at)}${row('team', 'Team', 'Kan alleen scannen', a?.team_code_at)}</ul></section>
+    ${a ? `<section class="panel"><h2>Stand van zaken</h2><dl class="kvs"><dt>Eigenaar</dt><dd>${a.owner_seen_at ? `Ingelogd, laatst ${day(a.owner_seen_at)}` : 'Nog niet ingelogd'}</dd><dt>Medewerkers</dt><dd>${int(a.members)}</dd><dt>Gasten met kaart</dt><dd>${int(a.guests)}</dd><dt>Logo op de kaart</dt><dd>${a.logo ? 'Ja' : 'Nog niet'}</dd><dt>Testscan</dt><dd>${a.live ? 'Gedaan' : 'Nog niet'}</dd><dt>App</dt><dd>${a.active ? 'Staat aan' : 'Staat uit'}</dd></dl>
+      <button class="linkbtn${a.active ? ' linkbtn--danger' : ''}" data-act="app-active" style="margin-top:14px">${a.active ? 'Zet de app uit' : 'Zet de app weer aan'}</button></section>` : ''}</div>`;
+}
 function detail(r, tab) {
   const g = r.google, c = r.contact || {}, on = linked(r);
   const back = '<a class="back" href="#/restaurants">← Restaurants</a>';
-  const tabs = [['', 'Overzicht'], ['reviews', 'Reviews', waiting(r)], ['campagne', 'Gasten en planning'], ['fotos', "Foto's", r.media?.length], ['logins', 'Logins', r.logins.length]];
+  const tabs = [['', 'Overzicht'], ['reviews', 'Reviews', waiting(r)], ['campagne', 'Gasten en planning'], ['fotos', "Foto's", r.media?.length], ['logins', 'Logins', r.logins.length], ['app', 'App']];
   const cur = tabs.some(([k]) => k === tab) ? tab : '';
   let body = '';
   if (cur === '') {
@@ -541,6 +591,7 @@ function detail(r, tab) {
         : '<p class="empty">Nog geen foto\'s. Het restaurant uploadt ze zelf via de aanmeldlink.</p>'}</section>`;
   if (cur === 'logins') body = `<section class="panel"><h2>Logins<button class="linkbtn" data-act="add-login">+ Login</button></h2>
       ${r.logins.length ? `<ul>${r.logins.map(loginHtml).join('')}</ul>` : '<p class="empty">Nog geen logins gedeeld. Het restaurant kan ze zelf toevoegen via de aanmeldlink.</p>'}</section>`;
+  if (cur === 'app') body = appHtml(r);
   return `<div class="resto" data-id="${esc(r.id)}">${back}
     <header class="dh"><div><h1>${esc(r.name)}</h1><p class="meta">${st(r)}${c.city ? `<span>${esc(c.city)}</span>` : ''}</p></div>
       <label class="stage"><span>Fase</span><select class="input" id="stage">${Object.entries(STAGE).map(([k, t]) => `<option value="${k}"${k === camp(r).stage ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
@@ -555,12 +606,12 @@ function render() {
   document.querySelectorAll('[data-review] textarea').forEach((t) => { const v = items.flatMap((r) => r.reviews || []).find((x) => x.name === t.closest('[data-review]').dataset.review); if (v && openReply.has(v.name)) v.draft = t.value; });
   const { view, id, tab } = route(), r = view === 'r' && items.find((x) => x.id === id);
   const y = location.hash === lastHash ? scrollY : 0;
-  const cur = r || view === 'restaurants' ? 'restaurants' : view === 'reviews' ? 'reviews' : '';
+  const cur = r || view === 'restaurants' ? 'restaurants' : view === 'reviews' || view === 'app' ? view : '';
   document.querySelectorAll('.nav').forEach((a) => (a.dataset.v === cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   const open = items.reduce((s, x) => s + waiting(x), 0);
   $('#navOpen').hidden = !open; $('#navOpen').textContent = open;
   const inner = !items.length ? `<header class="vh"><h1>Overzicht</h1></header><section class="panel"><h2>Nog geen restaurants</h2><p class="empty" style="margin-bottom:16px">Vul de naam in en stuur de aanmeldlink. Het restaurant vult de rest zelf in.</p><button class="btn" data-act="new" type="button">+ Nieuw restaurant</button></section>`
-    : r ? detail(r, tab) : cur === 'restaurants' ? list() : cur === 'reviews' ? inbox() : home();
+    : r ? detail(r, tab) : cur === 'restaurants' ? list() : cur === 'reviews' ? inbox() : cur === 'app' ? appsHtml() : home();
   app.innerHTML = `<main class="main"><div class="main__in">${inner}</div></main>`;
   const who = $('#who'); if (who) who.onchange = () => { filter.who = who.value; render(); };
   const save = async (change, said) => {
@@ -575,7 +626,9 @@ function render() {
   document.title = r ? `${r.name} · SW Restaurants` : 'SW Restaurants';
   scrollTo({ top: y, behavior: 'instant' }); lastHash = location.hash;
 }
-addEventListener('hashchange', () => { if (document.body.classList.contains('is-in')) render(); });
+addEventListener('hashchange', () => {
+  if (route().view === 'app') loadApps(); // fresh every time it opens
+  if (document.body.classList.contains('is-in')) render(); });
 
 async function load(sync = true) {
   const r = await api({ action: 'list' });
@@ -586,6 +639,7 @@ async function load(sync = true) {
   }
   items = r.items;
   render();
+  if (route().view === 'app' && !apps) loadApps();
   if (sync && items.some((x) => x.google.status === 'gekoppeld')) {
     const s = await gbp({ action: 'sync' }); // refreshes profiles older than an hour
     if (s.ok && s.synced) load(false);
@@ -611,6 +665,23 @@ app.addEventListener('click', async (e) => {
   if (!r) return;
   const loginEl = el.closest('[data-login]'), login = loginEl && r.logins.find((l) => l.id === loginEl.dataset.login);
   const revEl = el.closest('[data-review]'), rev = revEl && r.reviews.find((v) => v.name === revEl.dataset.review);
+
+  if (act === 'app-code') {
+    const kind = el.dataset.k, had = kind === 'owner' ? r.app?.owner_code_at : r.app?.team_code_at;
+    if (had && !confirm(kind === 'owner' ? `Nieuwe code voor de eigenaar van ${r.name}? De oude werkt dan niet meer en de eigenaar moet opnieuw inloggen.` : `Nieuwe teamcode voor ${r.name}? De oude werkt dan niet meer. Wie al is ingelogd, blijft ingelogd.`)) return;
+    el.disabled = true;
+    const x = await api({ action: 'app_code', id: r.id, for: kind });
+    if (!x.ok) { el.disabled = false; return toast(x.message || 'Dat lukte niet.'); }
+    r.app = x.app; (newCode[r.id] ??= {})[kind] = x.code; return render();
+  }
+  if (act === 'app-copy') return copy(appText(el.dataset.k, newCode[r.id][el.dataset.k]), 'Bericht gekopieerd');
+  if (act === 'app-wa') return void open('https://wa.me/?text=' + encodeURIComponent(appText(el.dataset.k, newCode[r.id][el.dataset.k])), '_blank', 'noopener');
+  if (act === 'app-active') {
+    if (r.app.active && !confirm(`De app van ${r.name} uitzetten? Iedereen wordt uitgelogd. Je kunt hem altijd weer aanzetten.`)) return;
+    const x = await api({ action: 'app_active', id: r.id, active: !r.app.active });
+    if (!x.ok) return toast(x.message || 'Dat lukte niet.');
+    r.app = x.app; toast(x.app.active ? 'De app staat aan' : 'De app staat uit'); return render();
+  }
 
   if (act === 'copy-link') {
     const x = await api({ action: 'link', id: r.id });
@@ -786,7 +857,7 @@ $('#new').onclick = $('#newM').onclick = newLink;
 // ───────────── Made-up data for the local preview ─────────────
 const day = (n) => new Date(Date.now() - n * 864e5).toISOString();
 const M = MOCK && { items: [
-  { id: 'a1', campaign: { stage: 'try-out', submitted: day(0), start: SWPlan.firstStart(), giveaway: 'Cadeaubon van €100', agreed: { at: day(0), name: 'Marco', ready: 13050 }, call2: day(-20), baseline: { count: 200, rating: 4.5 }, list: { rows: 14200, ready: 13050, double: 900, invalid: 150, optout: 100, dated: true } }, client_id: 'c1', name: 'La Bodega', state: 'aangemeld', created_at: day(40), reservation_system: 'Zenchef',
+  { id: 'a1', app: { active: true, live: true, logo: true, owner_code_at: day(12), owner_seen_at: day(0), team_code_at: day(12), members: 6, guests: 148 }, campaign: { stage: 'try-out', submitted: day(0), start: SWPlan.firstStart(), giveaway: 'Cadeaubon van €100', agreed: { at: day(0), name: 'Marco', ready: 13050 }, call2: day(-20), baseline: { count: 200, rating: 4.5 }, list: { rows: 14200, ready: 13050, double: 900, invalid: 150, optout: 100, dated: true } }, client_id: 'c1', name: 'La Bodega', state: 'aangemeld', created_at: day(40), reservation_system: 'Zenchef',
     contact: { name: 'Marco', email: 'info@labodega.example', phone: '045 123 45 67', city: 'Heerlen', website: 'https://labodega.example' },
     google: { status: 'gekoppeld', title: 'La Bodega', rating: 4.6, review_count: 212, unanswered: 2, maps_uri: 'https://maps.google.com', synced_at: day(0), sync_error: null },
     stats: { last30: 9, last30_avg: 4.7, low_open: 1 },
@@ -821,6 +892,10 @@ function mock(fn, b) {
   if (b.action === 'reveal') return { ok: true, secret: 'Tapas-2026!' };
   if (b.action === 'remove') { M.items = M.items.filter((r) => r.id !== b.id); return { ok: true }; }
   const r = M.items.find((x) => x.id === b.id);
+  if (b.action === 'app_list') return { ok: true, apps: Object.fromEntries(M.items.filter((r) => r.app).map((r) => [r.id, r.app])) };
+  if (b.action === 'app') return { ok: true, app: r.app ?? null };
+  if (b.action === 'app_code') { const a = { active: true, live: false, logo: false, owner_code_at: null, owner_seen_at: null, team_code_at: null, members: 0, guests: 0, ...r.app }; a[b.for + '_code_at'] = day(0); return { ok: true, code: b.for === 'owner' ? 'BAAS2345' : 'KERS22', app: a }; }
+  if (b.action === 'app_active') return { ok: true, app: { ...r.app, active: b.active } };
   if (b.action === 'login_save') { const l = b.login.id ? r.logins.find((x) => x.id === b.login.id) : (r.logins.push({ id: 'l' + Date.now(), added_by: 'sw' }), r.logins.at(-1)); Object.assign(l, { label: b.login.label, url: b.login.url ? 'https://' + b.login.url.replace(/^https?:\/\//, '') : null, username: b.login.username, note: b.login.note, has_secret: !!b.login.secret || !!l.has_secret }); return { ok: true, logins: r.logins }; }
   if (b.action === 'media_delete') { r.media = r.media.filter((x) => x.name !== b.name); return { ok: true, media: r.media }; }
   if (b.action === 'guests_upload') { r.guests = [{ name: 'g' + Date.now(), label: b.file.name, guests: 312, emails: 290, created_at: day(0) }, ...(r.guests || [])]; return { ok: true, added: r.guests[0], guests: r.guests }; }
