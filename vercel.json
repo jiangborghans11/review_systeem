@@ -3,6 +3,14 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/k/:code([A-Za-z0-9]+)",
+      "destination": "/house-card/house-card.html"
+    },
+    {
+      "source": "/h/:code([A-Za-z0-9]+)",
+      "destination": "/house-card/house-card.html"
+    },
+    {
       "source": "/a/afmelden",
       "destination": "/a/afmelden.html"
     },
