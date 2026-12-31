@@ -25,6 +25,18 @@
 .codes b{display:block}.codes span{color:var(--soft);font-size:14.5px}
 .codes strong{grid-column:1/-1;font:800 34px/1.1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.06em;color:var(--cherry);user-select:all}
 .codes .acts{grid-column:1/-1}
+.hc{display:grid;grid-template-columns:190px minmax(0,1fr);gap:26px;align-items:start}
+.hc__card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;aspect-ratio:358/502;padding:44px 16px 20px;border-radius:14px;background:#F6EFE6;box-shadow:0 0 0 1px rgba(60,10,20,.14),0 12px 28px -16px rgba(60,10,20,.4);color:#560C1A}
+.hc__card small{position:absolute;top:12px;left:14px;font-size:9px;line-height:1.35;letter-spacing:.06em;text-transform:uppercase}
+.hc__card img{max-width:86%;max-height:74px;margin:auto}.hc__card span{margin:auto;font-size:14px}
+.hc__card svg{width:92px;padding:7px;background:#fff;border-radius:6px;fill:#000}
+.hc__side{display:grid;gap:14px;justify-items:start}.hc__side p{margin:0}
+.logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;width:100%}
+.logos button{height:84px;padding:12px;border:2px solid transparent;border-radius:14px;background:#b9aaa2;cursor:pointer}.logos button:hover,.logos button:focus-visible{border-color:var(--cherry)}
+.logos img{width:100%;height:100%;object-fit:contain}
+.find{display:flex;gap:8px;width:100%}.find .input{flex:1;min-width:0}.find .btn{flex:none}
+label.linkbtn{cursor:pointer}label.linkbtn:focus-within{outline:2px solid var(--cherry);outline-offset:3px}
+@media (max-width:560px){.hc{grid-template-columns:1fr}.hc__card{width:190px}}
 /* A real dashboard: a fixed menu on the left, one view at a time on the right. */
 body{font-size:15.5px}
 .shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100svh}
@@ -519,6 +531,56 @@ const grouped = (code) => code.length === 8 ? `${code.slice(0, 4)} ${code.slice(
 const appText = (kind, code) => kind === 'owner'
   ? `Hoi! Dit is je code voor de Social Wave app: ${grouped(code)}\n\nOpen de app, tik op Inloggen en dan op "Ik ben eigenaar". Deel deze code niet met je team, die krijgt een eigen code.`
   : `Dit is de code van jullie team voor de Social Wave app: ${grouped(code)}\n\nOpen de app, tik op Inloggen en dan op "Ik werk hier".`;
+// Everything for a new restaurant in one message
+const startText = (r, link, code) => `Hoi! Alles voor ${r.name} staat klaar.
+
+1. Vul hier je gegevens in: ${link}
+
+2. Open de Social Wave app, tik op Inloggen en dan op "Ik ben eigenaar". Je code: ${grouped(code.owner)}
+Houd deze code voor jezelf.
+
+3. Je team opent dezelfde app en tikt op "Ik werk hier". De teamcode: ${code.team}
+
+4. Hier maken je gasten hun kaart: ${r.app.form.url}
+De QR-code voor op tafel krijg je van ons.`;
+const logoUrl = (f) => MOCK ? '/site/restaurants-poster/img/sw-icon.png' : `${FN}house-card-pass/logo/${f.code}.png?v=${f.logo_version}`;
+const qrSvg = (q) => `<svg viewBox="0 0 ${Number(q.size)} ${Number(q.size)}" shape-rendering="crispEdges" role="img" aria-label="QR-code"><path d="${esc(q.path)}"/></svg>`;
+const logos = {}; // { [restaurant]: { busy?, message?, found?: [data urls] } }
+async function findLogo(r, website) {
+  logos[r.id] = { busy: true }; render();
+  const x = await api({ action: 'app_logo_find', website });
+  const found = x.ok ? x.logos.map((l) => `data:${l.type};base64,${l.data}`) : [];
+  logos[r.id] = { found, website, message: found.length ? '' : x.ok ? 'Geen logo gevonden op die website. Kies het zelf.' : x.message || 'Zoeken lukte niet. Kies het logo zelf.' };
+  render();
+}
+// Any kind of picture becomes a PNG here in the browser, at most 1200 wide, with room around it.
+async function toPng(src) {
+  const img = new Image(); img.src = src; await img.decode();
+  let w = img.naturalWidth || 600, h = img.naturalHeight || 300;
+  const k = /^data:image\/svg|\.svg$/i.test(src) ? 1200 / Math.max(w, h) : Math.min(1, 1200 / Math.max(w, h));
+  w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+  return c.toDataURL('image/png').split(',')[1];
+}
+async function saveLogo(r, src) {
+  const before = logos[r.id]; logos[r.id] = { ...before, busy: true, saving: true }; render();
+  let x;
+  try { x = await api({ action: 'app_logo', id: r.id, picture: await toPng(src) }); } catch { x = { message: 'Dit bestand kan ik niet lezen. Probeer een PNG of JPG.' }; }
+  if (x.ok) { r.app = x.app; delete logos[r.id]; toast('Logo staat op de kaart'); } else logos[r.id] = { ...before, message: x.message || 'Dat lukte niet.' };
+  render();
+}
+// The sign for on the table: A6, prints straight from the browser (or save as PDF).
+function printSign(r) {
+  const f = r.app.form, w = open('', '_blank');
+  if (!w) return toast('Sta pop-ups toe om te printen');
+  w.document.write(`<!doctype html><html lang="nl"><meta charset="utf-8"><title>Tafelkaart ${esc(r.name)}</title><style>
+    @font-face{font-family:Marcellus;src:url("${location.origin}/house-card/marcellus.woff2") format("woff2")}
+    @page{size:105mm 148mm;margin:0}*{box-sizing:border-box;margin:0}body{width:105mm;height:148mm;padding:12mm 11mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;background:#F6EFE6;color:#560C1A;font:12pt/1.4 -apple-system,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .logo{max-width:66mm;max-height:32mm}h1{font:400 24pt/1.12 Marcellus,serif}p{margin-top:2.5mm;color:#3c0a14}svg{width:42mm;height:42mm;padding:3mm;background:#fff;border-radius:3mm;fill:#000}b{font-weight:600}</style>
+    <img class="logo" src="${esc(new URL(logoUrl(f), location.href).href)}" alt="${esc(r.name)}"><div><h1>Iets lekkers van ons bij je volgende bezoek</h1><p>Scan de code en maak je kaart.</p></div>${qrSvg(f.qr)}<p><b>Laat je kaart zien als je afrekent.</b></p></html>`);
+  w.document.close();
+  w.onload = () => w.document.fonts.ready.then(() => w.print());
+}
 async function loadApp(r) {
   const x = await api({ action: 'app', id: r.id });
   r.app = x.ok ? x.app : undefined; r.appError = x.ok ? '' : x.message || 'Laden lukte niet.';
@@ -553,9 +615,20 @@ function appHtml(r) {
   const row = (kind, name, what, at) => { const code = newCode[r.id]?.[kind]; return `<li class="code"><div><b>${name}</b><span>${code ? 'Verstuur hem nu. Later zie je hem niet meer.' : at ? `Code gemaakt op ${day(at)}` : what}</span></div>
     ${code ? `<strong>${grouped(code)}</strong><div class="acts"><button class="btn btn--sm" data-act="app-wa" data-k="${kind}">Stuur via WhatsApp</button><button class="linkbtn" data-act="app-copy" data-k="${kind}">Kopieer bericht</button></div>`
       : `<button class="${at ? 'linkbtn' : 'btn btn--sm'}" data-act="app-code" data-k="${kind}">${at ? 'Nieuwe code' : 'Maak code'}</button>`}</li>`; };
-  return `<div class="two"><section class="panel"><h2>Inlogcodes</h2><ul class="codes">${row('owner', 'Eigenaar', 'Ziet alles: cijfers, beloningen en team', a?.owner_code_at)}${row('team', 'Team', 'Kan alleen scannen', a?.team_code_at)}</ul></section>
-    ${a ? `<section class="panel"><h2>Stand van zaken</h2><dl class="kvs"><dt>Eigenaar</dt><dd>${a.owner_seen_at ? `Ingelogd, laatst ${day(a.owner_seen_at)}` : 'Nog niet ingelogd'}</dd><dt>Medewerkers</dt><dd>${int(a.members)}</dd><dt>Gasten met kaart</dt><dd>${int(a.guests)}</dd><dt>Logo op de kaart</dt><dd>${a.logo ? 'Ja' : 'Nog niet'}</dd><dt>Testscan</dt><dd>${a.live ? 'Gedaan' : 'Nog niet'}</dd><dt>App</dt><dd>${a.active ? 'Staat aan' : 'Staat uit'}</dd></dl>
-      <button class="linkbtn${a.active ? ' linkbtn--danger' : ''}" data-act="app-active" style="margin-top:14px">${a.active ? 'Zet de app uit' : 'Zet de app weer aan'}</button></section>` : ''}</div>`;
+  const f = a?.form, l = logos[r.id], fresh = newCode[r.id], all = fresh?.owner && fresh?.team;
+  if (!a) return `<section class="panel"><h2>Nog geen app</h2><p class="empty" style="margin-bottom:14px">Maak alles in één keer klaar: de inlogcodes, het aanmeldformulier voor gasten en de kaart.</p><button class="btn btn--sm" data-act="app-start">Zet alles klaar</button></section>`;
+  const pick = `${l?.found?.length ? `<p class="soft">Tik op het goede logo.</p><div class="logos">${l.found.map((src, i) => `<button type="button" data-act="logo-pick" data-i="${i}" aria-label="Logo ${i + 1}"><img src="${esc(src)}" alt=""></button>`).join('')}</div>` : ''}
+    ${l?.message ? `<p class="err">${esc(l.message)}</p>` : ''}
+    <form class="find" data-find><input class="input" name="site" aria-label="Website van het restaurant" placeholder="Website van het restaurant" autocapitalize="off" value="${esc(l?.website || r.contact?.website || '')}"><button class="btn btn--sm">Zoek logo</button></form>
+    <label class="linkbtn">Kies zelf een bestand<input type="file" class="sr" id="logoFile" accept="image/*,.svg"></label>`;
+  return `<div class="two"><div class="grid">
+    ${all ? `<section class="panel"><h2>Stuur alles naar het restaurant</h2>${a.logo ? `<p class="empty" style="margin-bottom:14px">Eén bericht met de aanmeldlink, de code voor de eigenaar, de teamcode en de link voor gasten. Verstuur het nu, de codes zie je later niet meer.</p><div class="acts"><button class="btn btn--sm" data-act="start-wa">Stuur via WhatsApp</button><button class="linkbtn" data-act="start-copy">Kopieer bericht</button></div>` : '<p class="empty">Kies eerst hieronder het logo. Daarna staat hier één bericht klaar met alles erin.</p>'}</section>` : ''}
+    <section class="panel"><h2>Kaart</h2><div class="hc"><div class="hc__card"><small>Premium<br>House Card</small>${a.logo ? `<img src="${esc(logoUrl(f))}" alt="Logo van ${esc(r.name)}">` : '<span>Nog geen logo</span>'}${qrSvg(f.qr)}</div>
+      <div class="hc__side">${l?.busy ? `<p class="empty">${l.saving ? 'Kaart maken…' : 'Logo zoeken…'}</p>` : a.logo && !l ? '<p class="empty">Het logo staat op de kaart. Een nieuw logo komt vanzelf op alle kaarten, ook die al in Wallet staan.</p><button class="linkbtn" data-act="logo-new">Ander logo</button>' : pick}</div></div></section>
+    <section class="panel"><h2>Aanmeldformulier voor gasten</h2>${a.logo ? `<div class="linkbox"><code>${esc(f.url)}</code><button class="btn btn--sm" data-act="form-copy">Kopieer</button></div><div class="acts" style="margin-top:14px"><button class="btn btn--sm" data-act="form-print">Print tafelkaart</button><a class="linkbtn" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">Bekijk formulier</a></div>` : '<p class="empty">Het formulier gaat open zodra het logo op de kaart staat.</p>'}</section>
+    </div><div class="grid"><section class="panel"><h2>Inlogcodes</h2><ul class="codes">${row('owner', 'Eigenaar', 'Ziet alles: cijfers, beloningen en team', a.owner_code_at)}${row('team', 'Team', 'Kan alleen scannen', a.team_code_at)}</ul></section>
+    <section class="panel"><h2>Stand van zaken</h2><dl class="kvs"><dt>Eigenaar</dt><dd>${a.owner_seen_at ? `Ingelogd, laatst ${day(a.owner_seen_at)}` : 'Nog niet ingelogd'}</dd><dt>Medewerkers</dt><dd>${int(a.members)}</dd><dt>Gasten met kaart</dt><dd>${int(a.guests)}</dd><dt>Testscan</dt><dd>${a.live ? 'Gedaan' : 'Nog niet'}</dd><dt>App</dt><dd>${a.active ? 'Staat aan' : 'Staat uit'}</dd></dl>
+      <button class="linkbtn${a.active ? ' linkbtn--danger' : ''}" data-act="app-active" style="margin-top:14px">${a.active ? 'Zet de app uit' : 'Zet de app weer aan'}</button></section></div></div>`;
 }
 function detail(r, tab) {
   const g = r.google, c = r.contact || {}, on = linked(r);
@@ -673,6 +746,19 @@ app.addEventListener('click', async (e) => {
     const x = await api({ action: 'app_code', id: r.id, for: kind });
     if (!x.ok) { el.disabled = false; return toast(x.message || 'Dat lukte niet.'); }
     r.app = x.app; (newCode[r.id] ??= {})[kind] = x.code; return render();
+  }
+  if (act === 'app-start') { el.disabled = true; el.textContent = 'Klaarzetten…'; const bad = await makeAll(r); if (bad) toast(bad); return render(); }
+  if (act === 'logo-new') { logos[r.id] = {}; return render(); }
+  if (act === 'logo-pick') return saveLogo(r, logos[r.id].found[el.dataset.i]);
+  if (act === 'form-copy') return copy(r.app.form.url, 'Link gekopieerd');
+  if (act === 'form-print') return printSign(r);
+  if (act === 'start-copy' || act === 'start-wa') {
+    const w = act === 'start-wa' ? open('', '_blank') : null; // opened within the click, or the browser blocks it
+    const x = await api({ action: 'link', id: r.id });
+    if (!x.ok) { w?.close(); return toast(x.message || 'Dat lukte niet.'); }
+    const message = startText(r, x.url, newCode[r.id]);
+    if (w) return void (w.location.href = 'https://wa.me/?text=' + encodeURIComponent(message));
+    return copy(message, 'Bericht gekopieerd');
   }
   if (act === 'app-copy') return copy(appText(el.dataset.k, newCode[r.id][el.dataset.k]), 'Bericht gekopieerd');
   if (act === 'app-wa') return void open('https://wa.me/?text=' + encodeURIComponent(appText(el.dataset.k, newCode[r.id][el.dataset.k])), '_blank', 'noopener');
@@ -802,9 +888,32 @@ function showDialog(html) {
 }
 dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
+/** Both login codes at once. The first one also switches the app, the guest form and a first reward on. */
+async function makeAll(r) {
+  for (const kind of ['owner', 'team']) {
+    const x = await api({ action: 'app_code', id: r.id, for: kind });
+    if (!x.ok) return x.message || 'De codes maken lukte niet.';
+    r.app = x.app; (newCode[r.id] ??= {})[kind] = x.code;
+  }
+  return '';
+}
+document.addEventListener('submit', (e) => {
+  if (!e.target.matches('[data-find]')) return;
+  e.preventDefault();
+  const r = items.find((x) => x.id === route().id), site = e.target.site.value.trim();
+  if (site) findLogo(r, site); else e.target.site.focus();
+});
+document.addEventListener('change', (e) => {
+  if (e.target.id !== 'logoFile' || !e.target.files[0]) return;
+  const r = items.find((x) => x.id === route().id), read = new FileReader();
+  read.onload = () => saveLogo(r, read.result);
+  read.readAsDataURL(e.target.files[0]);
+});
+
 async function newLink() {
   showDialog(`<form class="dlg" id="nf"><h2>Nieuw restaurant</h2>
     <label class="field"><span>Naam van het restaurant</span><input class="input" name="rname" maxlength="120" required placeholder="Bijv. De Proeverij" autocomplete="off"></label>
+    <label class="field"><span>Website <i>(voor het logo, mag leeg)</i></span><input class="input" name="site" maxlength="300" placeholder="deproeverij.nl" autocomplete="off" autocapitalize="off" inputmode="url"></label>
     <p class="err" id="nfErr" hidden></p>
     <div class="dlg__row"><button class="linkbtn" type="button" data-close>Annuleer</button><button class="btn" type="submit">Maak aan</button></div></form>`);
   const f = $('#nf');
@@ -814,13 +923,12 @@ async function newLink() {
     const btn = $('button[type=submit]', f), name = f.rname.value.trim(); btn.disabled = true;
     const x = await api({ action: 'invite', name });
     if (!x.ok) { btn.disabled = false; const er = $('#nfErr'); er.textContent = x.message || 'Dat lukte niet.'; er.hidden = false; return; }
+    btn.textContent = 'Klaarzetten…';
     await load(false);
-    location.hash = `#/r/${x.id}`;
-    showDialog(`<div class="dlg"><h2>${esc(name)}</h2>
-      <p class="soft">Staat in je overzicht. Stuur deze link naar het restaurant, hij is alleen voor hen.</p>
-      <div class="linkbox"><code>${esc(x.url)}</code><button class="btn btn--sm" id="cp" type="button">Kopieer</button></div>
-      <div class="dlg__row"><button class="linkbtn" type="button" data-close>Sluit</button><a class="btn btn--line" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(inviteText(name, x.url))}">Deel via WhatsApp</a></div></div>`);
-    $('#cp').onclick = () => copy(x.url, 'Aanmeldlink gekopieerd');
+    const r = items.find((y) => y.id === x.id), site = f.site.value.trim(), bad = await makeAll(r);
+    dlg.close();
+    location.hash = href(r, 'app'); render();
+    if (bad) toast(bad); else if (site) findLogo(r, site);
   };
 }
 
@@ -893,8 +1001,11 @@ function mock(fn, b) {
   if (b.action === 'remove') { M.items = M.items.filter((r) => r.id !== b.id); return { ok: true }; }
   const r = M.items.find((x) => x.id === b.id);
   if (b.action === 'app_list') return { ok: true, apps: Object.fromEntries(M.items.filter((r) => r.app).map((r) => [r.id, r.app])) };
-  if (b.action === 'app') return { ok: true, app: r.app ?? null };
-  if (b.action === 'app_code') { const a = { active: true, live: false, logo: false, owner_code_at: null, owner_seen_at: null, team_code_at: null, members: 0, guests: 0, ...r.app }; a[b.for + '_code_at'] = day(0); return { ok: true, code: b.for === 'owner' ? 'BAAS2345' : 'KERS22', app: a }; }
+  const form = { code: 'KERSGAST', url: 'https://www.socialwave-agency.nl/k/KERSGAST', qr: { size: 25, path: 'M0 0h7v7h-7zM18 0h7v7h-7zM0 18h7v7h-7zM9 9h7v7h-7z' }, logo_version: 1 };
+  if (b.action === 'app') return { ok: true, app: r.app ? { ...r.app, form } : null };
+  if (b.action === 'app_logo_find') return { ok: true, logos: ['#560C1A', '#ffffff'].map((c) => ({ type: 'image/svg+xml', data: btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 90" width="300" height="90"><text x="150" y="60" font-size="44" text-anchor="middle" fill="${c}" font-family="serif">Proeverij</text></svg>`) })) };
+  if (b.action === 'app_logo') { r.app = { ...r.app, logo: true, form }; return { ok: true, app: r.app }; }
+  if (b.action === 'app_code') { const a = { active: true, live: false, logo: false, owner_code_at: null, owner_seen_at: null, team_code_at: null, members: 0, guests: 0, form, ...r.app }; r.app = a; a[b.for + '_code_at'] = day(0); return { ok: true, code: b.for === 'owner' ? 'BAAS2345' : 'KERS22', app: a }; }
   if (b.action === 'app_active') return { ok: true, app: { ...r.app, active: b.active } };
   if (b.action === 'login_save') { const l = b.login.id ? r.logins.find((x) => x.id === b.login.id) : (r.logins.push({ id: 'l' + Date.now(), added_by: 'sw' }), r.logins.at(-1)); Object.assign(l, { label: b.login.label, url: b.login.url ? 'https://' + b.login.url.replace(/^https?:\/\//, '') : null, username: b.login.username, note: b.login.note, has_secret: !!b.login.secret || !!l.has_secret }); return { ok: true, logins: r.logins }; }
   if (b.action === 'media_delete') { r.media = r.media.filter((x) => x.name !== b.name); return { ok: true, media: r.media }; }
