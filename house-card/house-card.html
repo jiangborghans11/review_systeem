@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>House Card</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F3EAE0">
+<link rel="icon" type="image/png" href="/site/media/favicon.png">
+<link rel="apple-touch-icon" href="/site/media/apple-touch-icon.png">
+<link rel="preload" href="/house-card/marcellus.woff2" as="font" type="font/woff2" crossorigin>
+<!--
+  Two pages in one file, for the guests of a restaurant:
+    /k/<8 letters>   get the card (one question per screen)
+    /h/<12 letters>  the card itself, also the link in its QR code; works on every phone
+  Data comes from the edge function `house-card-pass`. How it goes online: LEESMIJ.md.
+  Local preview with made-up data: python3 house-card-web/proef.py
+-->
+<style>
+@font-face{font-family:"Marcellus";src:url("/house-card/marcellus.woff2") format("woff2");font-display:swap}
+:root{--ivory:#F3EAE0;--sheet:#FBF7F2;--ink:#3C0A14;--wine:#560C1A;--soft:#7A524F;--serif:"Marcellus",Georgia,serif;--mono:ui-monospace,"SF Mono",Menlo,"Roboto Mono",monospace;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--ivory);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column;background:var(--ivory);color:var(--ink);font:400 17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,p{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--wine);outline-offset:3px;border-radius:6px}
+main{flex:1;width:100%;max-width:480px;margin-inline:auto;padding:0 24px 40px}
+.top{padding:calc(32px + env(safe-area-inset-top)) 24px 28px}
+.top img{display:block;margin:auto;max-width:min(200px,54vw);max-height:120px}
+h1{font:400 clamp(32px,9vw,40px)/1.12 var(--serif);color:var(--wine);text-align:center;text-wrap:balance;overflow-wrap:break-word}
+.lead{margin-top:12px;text-align:center;text-wrap:pretty}
+form{display:grid;gap:16px}h1 label{display:block}
+input{width:100%;min-width:0;min-height:62px;margin-top:12px;padding:14px 18px;font-size:21px;border:1px solid rgba(60,10,20,.22);border-radius:10px;background:var(--sheet);-webkit-appearance:none;appearance:none;text-align:left}
+input::placeholder{color:rgba(60,10,20,.36)}
+input:focus{outline:0;border-color:var(--wine);box-shadow:0 0 0 1px var(--wine)}
+input[aria-invalid=true]{border-color:#B3122B;box-shadow:0 0 0 1px #B3122B}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;padding:0 24px;border:0;border-radius:12px;background:var(--wine);color:var(--ivory);font-weight:600;text-decoration:none;cursor:pointer}
+.btn.dark{background:#000;color:#fff}.btn:active{opacity:.85}.btn:disabled{opacity:.5}
+.btn.plain{background:none;color:var(--ink)}
+.card.card--show{width:min(72vw,270px,34svh);margin:calc(24px + env(safe-area-inset-top)) auto 26px}.start .go{margin-top:22px}
+.go{display:grid;gap:8px;margin-top:30px}.back{display:block;margin:14px auto 0;min-height:44px;padding:0 20px;border:0;background:none;color:var(--soft);cursor:pointer}
+.bar{height:4px;margin:0 auto 34px;max-width:200px;border-radius:9px;background:rgba(60,10,20,.12);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--wine);transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.step{animation:in .38s cubic-bezier(.2,.7,.2,1)}.step--back{animation-name:out}
+@keyframes in{from{opacity:0;transform:translateX(28px)}}@keyframes out{from{opacity:0;transform:translateX(-28px)}}
+.making{text-align:center}.blank{position:relative;width:150px;aspect-ratio:358/502;margin:10px auto 28px;border-radius:12px;background:#F6EFE6;box-shadow:0 0 0 1px rgba(60,10,20,.12),0 14px 34px -14px rgba(60,10,20,.35);overflow:hidden}
+.blank i{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%);animation:shine 1.1s ease-in-out infinite}@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.card--new{animation:card .8s cubic-bezier(.2,.9,.25,1.08)}@keyframes card{from{opacity:0;transform:translateY(60px) scale(.9)}}
+.err{min-height:1.5em;color:#B3122B;font-weight:600;text-align:center}.small{margin-top:18px;font-size:14.5px;color:var(--soft);text-align:center}
+.trap{position:absolute;left:-9999px}
+.card{position:relative;container-type:inline-size;width:min(100%,358px);aspect-ratio:358/502;margin:calc(28px + env(safe-area-inset-top)) auto 28px;border-radius:12px;background:#F6EFE6;box-shadow:0 0 0 1px rgba(60,10,20,.12),0 14px 34px -14px rgba(60,10,20,.35)}
+.card>*{position:absolute}
+.card small{display:block;font:400 3.65cqw/1.3 var(--mono);color:var(--soft)}.card b{display:block;font:400 4.7cqw/1.35 var(--mono)}
+.words{left:4cqw;top:4cqw;font:400 3.2cqw/1.32 var(--serif);letter-spacing:.09em;text-transform:uppercase;color:var(--wine)}
+.visits{right:4cqw;top:2.8cqw;text-align:right}.visits small{font:600 4.1cqw/1.2 system-ui,-apple-system,sans-serif;text-transform:uppercase}.visits b{font:400 4.4cqw/1.35 system-ui,-apple-system,sans-serif}
+.mark{left:13.7cqw;top:17.3cqw;width:72.6cqw;height:43.6cqw;display:grid;place-items:center}
+.mark img{max-width:72.6cqw;max-height:43.6cqw;object-fit:contain}
+.qr{left:28.8cqw;top:67.3cqw;width:42.4cqw;height:42.4cqw;padding:2.8cqw;border-radius:1.4cqw;background:#fff}.qr svg{display:block;width:100%;height:100%}
+.next{left:4cqw;top:116cqw;max-width:58cqw}.guest{right:4cqw;top:116cqw;max-width:32cqw;text-align:right}.next b,.guest b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line{left:4cqw;top:133cqw;font:400 3.65cqw/1.3 var(--mono);white-space:nowrap}
+.mid .lead{margin:12px auto 20px;max-width:22em}
+.wait{width:34px;height:34px;margin:30vh auto;border-radius:50%;border:2px solid rgba(86,12,26,.18);border-top-color:var(--wine);animation:t .9s linear infinite}@keyframes t{to{transform:rotate(1turn)}}
+.bad{padding-top:22vh}
+footer{padding:0 20px calc(28px + env(safe-area-inset-bottom));text-align:center;font-size:14.5px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){.step,.card--new,.blank i{animation:none}.bar i{transition:none}.wait{animation-duration:3s}}
+</style>
+</head>
+<body>
+<div id="head"></div>
+<main id="app"><div class="wait" role="status" aria-label="Laden"></div></main>
+<footer><a href="/privacy#klantenkaart">Privacy</a></footer>
+<script>
+'use strict';
+(async () => {
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const API = LOCAL ? '/proef' : 'https://urlpudzyeumiunaireeh.supabase.co/functions/v1/house-card-pass';
+const [, kind, raw] = location.pathname.split('/');
+const code = decodeURIComponent(raw || '').toUpperCase();
+const app = document.getElementById('app'), head = document.getElementById('head');
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const saved = (key, value) => { try { return value ? localStorage.setItem(key, value) : localStorage.getItem(key); } catch { return null; } };
+const ask = async (path, body) => {
+  const r = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  return r.json();
+};
+const logo = (id, name) => `<img src="${API}/logo/${esc(id)}.png" alt="${esc(name)}">`;
+const bad = (title, text, again) => {
+  head.innerHTML = '';
+  app.innerHTML = `<div class="mid bad"><h1>${esc(title)}</h1><p class="lead">${esc(text)}</p>${again ? '<button class="btn" id="again">Opnieuw proberen</button>' : ''}</div>`;
+  if (again) document.getElementById('again').onclick = () => location.reload();
+};
+const NOT_FOUND = ['Deze kaart is er niet', 'Vraag in het restaurant om de code en scan hem opnieuw.'];
+
+const picture = (c, extra) => `<div class="card ${extra}">
+      <div class="words">Premium<br>House Card</div><div class="visits"><small>Visits</small><b>${Number(c.visits)}</b></div>
+      <div class="mark">${c.art}</div>
+      <div class="qr"><svg viewBox="0 0 ${Number(c.qr.size)} ${Number(c.qr.size)}" shape-rendering="crispEdges" role="img" aria-label="QR-code van je kaart"><path d="${esc(c.qr.path)}"/></svg></div>
+      <div class="next"><small>${esc(c.label)}</small><b>${esc(c.reward)}</b></div>
+      <div class="guest"><small>Guest</small><b>${esc(c.guest)}</b></div>
+      <div class="line">Scan when you pay for your next treat</div></div>`;
+// On the example card: a link to the website, not a card.
+const EXAMPLE_QR = { size: 29, path: "M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM15 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM1 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM17 9h1v1h-1zM22 9h1v1h-1zM24 9h1v1h-1zM27 9h1v1h-1zM28 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM14 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM28 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM8 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM17 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM28 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM23 12h1v1h-1zM28 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM28 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM24 14h1v1h-1zM28 14h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM28 15h1v1h-1zM1 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM0 17h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM18 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM20 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM11 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM18 25h1v1h-1zM23 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM9 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM25 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM14 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM24 28h1v1h-1zM27 28h1v1h-1z" };
+
+async function signUp() {
+  const r = await ask(`/form/${code}`);
+  if (!r.ok) return bad(...NOT_FOUND);
+  document.title = `De kaart van ${r.restaurant}`;
+  const mine = saved(`kaart-${code}`), place = esc(r.restaurant);
+  app.innerHTML = `<div class="start"><div aria-hidden="true">${picture({ visits: 0, art: logo(code, r.restaurant), qr: EXAMPLE_QR, label: 'Next Visit', reward: r.card ?? 'Welcome back', guest: 'You' }, 'card--show card--new')}</div><h1>${esc(r.reward ?? 'Jouw kaart')}</h1>
+    <p class="lead">${r.reward ? `Bij je volgende bezoek aan ${place}.` : `Van ${place}.`} Maak je kaart en laat hem scannen als je afrekent.</p>
+    <div class="go">${mine ? `<a class="btn" href="/h/${esc(mine)}">Open je kaart</a>` : '<button class="btn" id="start">Maak mijn kaart</button>'}</div></div>`;
+  const start = document.getElementById('start');
+  if (start) start.onclick = () => questions(r.restaurant);
+}
+
+// One question per screen. Every screen is drawn within the tap itself, so the keyboard of the phone stays open.
+function questions(restaurant) {
+  head.innerHTML = `<div class="top">${logo(code, restaurant)}</div>`;
+  const today = new Date(), d = { website: '' };
+  const day = (v) => { // 07-04-1992 → 1992-04-07, or nothing when that day doesn't exist or is still to come
+    const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(v); if (!m) return '';
+    const x = new Date(Date.UTC(+m[3], +m[2] - 1, +m[1]));
+    return x.getUTCDate() === +m[1] && x.getUTCMonth() === +m[2] - 1 && +m[3] >= 1900 && x < today ? `${m[3]}-${m[2]}-${m[1]}` : '';
+  };
+  const STEPS = [
+    { key: 'name', ask: () => 'Hoe heet je?', attr: 'autocomplete="name" maxlength="60" placeholder="Voor- en achternaam" autocapitalize="words"', ok: (v) => /\p{L}/u.test(v), wrong: 'Vul je naam in.' },
+    { key: 'email', ask: () => `Hoi ${d.name.trim().split(/\s+/)[0]}, wat is je e-mailadres?`, attr: 'type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="naam@voorbeeld.nl"', ok: (v) => /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/.test(v), wrong: 'Controleer je e-mailadres.' },
+    { key: 'phone', ask: () => 'Wat is je telefoonnummer?', attr: 'type="tel" autocomplete="tel" maxlength="20" placeholder="06 12345678"', ok: (v) => /^\+?[\d ()-]{8,20}$/.test(v), wrong: 'Controleer je telefoonnummer.' },
+    { key: 'birthDate', ask: () => 'Wanneer ben je jarig?', attr: 'inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd-mm-jjjj"', ok: (v) => !!day(v), wrong: 'Vul je geboortedatum in, zoals 07-04-1992.' },
+  ];
+  let at = 0;
+  const frame = (inner, back) => {
+    app.innerHTML = `<div class="bar" role="progressbar" aria-label="Voortgang" aria-valuemin="1" aria-valuemax="5" aria-valuenow="${at + 1}"><i style="width:${(back ? at + 2 : at) * 20}%"></i></div><div class="step${back ? ' step--back' : ''}">${inner}</div>
+      ${at ? '<button class="back" type="button" id="back">Terug</button>' : ''}`;
+    const fill = app.querySelector('.bar i'); fill.getBoundingClientRect(); fill.style.width = `${(at + 1) * 20}%`;
+    if (at) document.getElementById('back').onclick = () => { at--; draw('', true); };
+    scrollTo(0, 0);
+  };
+  const draw = (problem, back) => {
+    if (at === STEPS.length) return club(problem, back);
+    const s = STEPS[at];
+    frame(`<form novalidate><h1><label for="field">${esc(s.ask())}</label></h1>
+      <input id="field" name="${s.key}" ${s.attr} enterkeyhint="next" aria-describedby="err" value="${esc(d[s.key])}">
+      <div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="err" id="err" role="alert"></p><button class="btn">Volgende</button></form>
+      ${at ? '' : `<p class="small">We gebruiken je gegevens alleen voor je kaart van ${esc(restaurant)}.</p>`}`, back);
+    const form = app.querySelector('form'), field = form.elements.field, err = form.querySelector('.err');
+    const wrong = (text) => { err.textContent = text; field.setAttribute('aria-invalid', 'true'); field.focus(); };
+    field.focus({ preventScroll: true });
+    if (problem) wrong(problem);
+    field.oninput = (e) => {
+      field.removeAttribute('aria-invalid'); err.textContent = '';
+      if (s.key === 'birthDate' && !/^delete/.test(e.inputType ?? '')) {
+        const n = field.value.replace(/\D/g, '').slice(0, 8);
+        field.value = n.slice(0, 2) + (n.length >= 2 ? '-' : '') + n.slice(2, 4) + (n.length >= 4 ? '-' : '') + n.slice(4);
+      }
+      d[s.key] = field.value;
+    };
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      d[s.key] = field.value.trim(); d.website ||= form.elements.website.value;
+      if (!s.ok(d[s.key])) return wrong(s.wrong);
+      at++; draw();
+    };
+  };
+  // Mail only after a clear yes. Both answers give the card.
+  const club = (problem, back) => {
+    frame(`<h1>Kom je bij Club ${esc(restaurant)}?</h1><p class="lead">Krijg als eerste exclusieve acties en nieuwtjes in je mail. Afmelden kan altijd.</p>
+      <p class="err" role="alert">${esc(problem)}</p><div class="go"><button class="btn" data-club="1">Ja, ik wil erbij</button><button class="btn plain" data-club="">Nee, alleen mijn kaart</button></div>`, back);
+    app.querySelectorAll('[data-club]').forEach((b) => { b.onclick = () => send(!!b.dataset.club); });
+  };
+  const send = async (mailMe) => {
+    app.innerHTML = '<div class="step making"><div class="blank"><i></i></div><h1 role="status">We maken je kaart</h1></div>';
+    let r = null;
+    const pause = new Promise((done) => setTimeout(done, 1100));
+    try { [r] = await Promise.all([ask(`/form/${code}`, { ...d, birthDate: day(d.birthDate), mailMe }), pause]); } catch { /* no internet */ }
+    if (r?.ok && r.code) {
+      saved(`kaart-${code}`, r.code);
+      try { sessionStorage.setItem('nieuw', r.code); } catch { /* private mode */ }
+      return location.replace(`/h/${r.code}`);
+    }
+    if (r?.ok) { app.innerHTML = '<div class="step"><h1>Check je mail</h1><p class="lead">Je hebt al een kaart. We hebben hem naar je e-mailadres gestuurd.</p></div>'; return; }
+    const step = STEPS.findIndex((s) => s.key === r?.reason);
+    at = step < 0 ? STEPS.length : step;
+    draw(step < 0 ? (r?.reason === 'too_many' ? 'Het is even druk. Probeer het over een kwartier opnieuw.' : 'Dat lukte niet. Probeer het opnieuw.') : STEPS[step].wrong, true);
+  };
+  draw();
+}
+
+async function card() {
+  const r = await ask(`/card/${code}`);
+  if (!r.ok) return bad(...NOT_FOUND);
+  document.title = `Je kaart van ${r.restaurant}`;
+  const label = r.team ? 'Team card' : r.visits > 0 ? 'Next Visit' : 'On your second visit';
+  let fresh = false; // just made on the form: the card comes in, and on an iPhone Wallet opens by itself
+  try { fresh = sessionStorage.getItem('nieuw') === code; sessionStorage.removeItem('nieuw'); } catch { /* private mode */ }
+  app.innerHTML = `${picture({ ...r, label, reward: r.team ? 'Just to show' : r.reward ?? 'Welcome back', art: r.logo ? logo(r.logo, r.restaurant) : '' }, fresh ? 'card--new' : '')}
+    <div class="mid">${!r.isActive ? '<p class="lead">Deze kaart werkt niet meer.</p>'
+      : isApple && r.wallet ? `<p class="lead">Zet de kaart in Wallet, dan heb je hem altijd bij je.</p><a class="btn dark" href="${API}/card/${esc(code)}.pkpass">Zet in Apple Wallet</a>`
+      : '<p class="lead">Laat deze code scannen als je afrekent. Bewaar deze pagina, dan heb je je kaart altijd bij je.</p><button class="btn" id="keep">Bewaar je kaart</button>'}</div>`;
+  if (fresh && isApple && r.wallet && r.isActive) setTimeout(() => { location.href = `${API}/card/${encodeURIComponent(code)}.pkpass`; }, 1300);
+  const keep = document.getElementById('keep');
+  if (keep) keep.onclick = async () => {
+    if (navigator.share) { try { await navigator.share({ title: document.title, url: location.href }); } catch { /* closed */ } }
+    else { try { await navigator.clipboard.writeText(location.href); keep.textContent = 'De link is gekopieerd'; } catch { keep.textContent = 'Zet deze pagina bij je favorieten'; } }
+  };
+}
+
+try {
+  if (kind === 'k') await signUp(); else if (kind === 'h') await card(); else bad(...NOT_FOUND);
+} catch { bad('Geen verbinding', 'Controleer je internet en probeer het opnieuw.', true); }
+})();
+</script>
+</body>
+</html>
