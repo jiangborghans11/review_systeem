@@ -108,7 +108,7 @@ async function signUp() {
   document.title = `De kaart van ${r.restaurant}`;
   const mine = saved(`kaart-${code}`), place = esc(r.restaurant);
   app.innerHTML = `<div class="start"><div aria-hidden="true">${picture({ visits: 0, art: logo(code, r.restaurant), qr: EXAMPLE_QR, label: 'Next Visit', reward: r.card ?? 'Welcome back', guest: 'You' }, 'card--show card--new')}</div><h1>${esc(r.reward ?? 'Jouw kaart')}</h1>
-    <p class="lead">${r.reward ? `Bij je volgende bezoek aan ${place}.` : `Van ${place}.`} Maak je kaart en laat hem zien als je bestelt.</p>
+    <p class="lead">${r.reward ? `Bij je volgende bezoek aan ${place}.` : `Van ${place}.`} Maak nu je kaart en laat hem de volgende keer zien als je bestelt.</p>
     <div class="go">${mine ? `<a class="btn" href="/h/${esc(mine)}">Open je kaart</a>` : '<button class="btn" id="start">Maak mijn kaart</button>'}</div></div>`;
   const start = document.getElementById('start');
   if (start) start.onclick = () => questions(r.restaurant);
@@ -192,7 +192,7 @@ async function card() {
   const r = await ask(`/card/${code}`);
   if (!r.ok) return bad(...NOT_FOUND);
   document.title = `Je kaart van ${r.restaurant}`;
-  const label = r.team ? 'Team card' : r.visits > 0 ? 'Next Visit' : 'On your second visit';
+  const label = r.team ? 'Team card' : 'Next Visit';
   let fresh = false; // just made on the form: the card comes in, and on an iPhone Wallet opens by itself
   try { fresh = sessionStorage.getItem('nieuw') === code; sessionStorage.removeItem('nieuw'); } catch { /* private mode */ }
   app.innerHTML = `${picture({ ...r, label, reward: r.team ? 'Just to show' : r.reward ?? 'Welcome back', art: r.logo ? logo(r.logo, r.restaurant) : '' }, fresh ? 'card--new' : '')}

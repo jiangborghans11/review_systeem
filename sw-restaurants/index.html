@@ -577,7 +577,7 @@ function printSign(r) {
     @font-face{font-family:Marcellus;src:url("${location.origin}/house-card/marcellus.woff2") format("woff2")}
     @page{size:105mm 148mm;margin:0}*{box-sizing:border-box;margin:0}body{width:105mm;height:148mm;padding:12mm 11mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;background:#F6EFE6;color:#560C1A;font:12pt/1.4 -apple-system,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .logo{max-width:66mm;max-height:32mm}h1{font:400 24pt/1.12 Marcellus,serif}p{margin-top:2.5mm;color:#3c0a14}svg{width:42mm;height:42mm;padding:3mm;background:#fff;border-radius:3mm;fill:#000}b{font-weight:600}</style>
-    <img class="logo" src="${esc(new URL(logoUrl(f), location.href).href)}" alt="${esc(r.name)}"><div><h1>Iets lekkers van ons bij je volgende bezoek</h1><p>Scan de code en maak je kaart.</p></div>${qrSvg(f.qr)}<p><b>Laat je kaart zien als je bestelt.</b></p></html>`);
+    <img class="logo" src="${esc(new URL(logoUrl(f), location.href).href)}" alt="${esc(r.name)}"><div><h1>Iets lekkers van ons bij je volgende bezoek</h1><p>Scan de code en maak je kaart.</p></div>${qrSvg(f.qr)}<p><b>Laat je kaart de volgende keer zien als je bestelt.</b></p></html>`);
   w.document.close();
   w.onload = () => w.document.fonts.ready.then(() => w.print());
 }
