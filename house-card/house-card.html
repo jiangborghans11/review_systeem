@@ -37,6 +37,7 @@ input:focus{outline:0;border-color:var(--wine);box-shadow:0 0 0 1px var(--wine)}
 input[aria-invalid=true]{border-color:#B3122B;box-shadow:0 0 0 1px #B3122B}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;padding:0 24px;border:0;border-radius:12px;background:var(--wine);color:var(--ivory);font-weight:600;text-decoration:none;cursor:pointer}
 .btn.dark{background:#000;color:#fff}.btn:active{opacity:.85}.btn:disabled{opacity:.5}
+.gw{display:block;width:fit-content;margin:0 auto;border-radius:99px}.gw img{display:block;width:232px;height:auto}.gw:active{opacity:.85}
 .btn.plain{background:none;color:var(--ink)}
 .card.card--show{width:min(72vw,270px,34svh);margin:calc(24px + env(safe-area-inset-top)) auto 26px}.start .go{margin-top:22px}
 .go{display:grid;gap:8px;margin-top:30px}.back{display:block;margin:14px auto 0;min-height:44px;padding:0 20px;border:0;background:none;color:var(--soft);cursor:pointer}
@@ -78,7 +79,7 @@ const [, kind, raw] = location.pathname.split('/');
 const code = decodeURIComponent(raw || '').toUpperCase();
 const app = document.getElementById('app'), head = document.getElementById('head');
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent), isAndroid = /Android/.test(navigator.userAgent);
 const saved = (key, value) => { try { return value ? localStorage.setItem(key, value) : localStorage.getItem(key); } catch { return null; } };
 const ask = async (path, body) => {
   const r = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
@@ -193,13 +194,17 @@ async function card() {
   if (!r.ok) return bad(...NOT_FOUND);
   document.title = `Je kaart van ${r.restaurant}`;
   const label = r.team ? 'Team card' : 'Next Visit';
-  let fresh = false; // just made on the form: the card comes in, and on an iPhone Wallet opens by itself
+  const google = isAndroid && r.google && r.isActive, failed = location.hash === '#google'; // sent back: Google didn't answer
+  let fresh = false; // just made on the form: the card comes in, and Wallet opens by itself
   try { fresh = sessionStorage.getItem('nieuw') === code; sessionStorage.removeItem('nieuw'); } catch { /* private mode */ }
   app.innerHTML = `${picture({ ...r, label, reward: r.team ? 'Just to show' : r.reward ?? 'Welcome back', art: r.logo ? logo(r.logo, r.restaurant) : '' }, fresh ? 'card--new' : '')}
     <div class="mid">${!r.isActive ? '<p class="lead">Deze kaart werkt niet meer.</p>'
       : isApple && r.wallet ? `<p class="lead">Zet de kaart in Wallet, dan heb je hem altijd bij je.</p><a class="btn dark" href="${API}/card/${esc(code)}.pkpass">Zet in Apple Wallet</a>`
+      // Google's own button; its look and words may not be changed.
+      : google ? `<p class="lead">${failed ? 'Google Wallet deed het even niet. Probeer het nog een keer, of laat deze pagina zien als je bestelt.' : 'Zet de kaart in Google Wallet, dan heb je hem altijd bij je.'}</p><a class="gw" href="${API}/card/${esc(code)}.google"><img src="/house-card/google-wallet.svg" width="199" height="55" alt="Toevoegen aan Google Wallet"></a>`
       : '<p class="lead">Laat deze code scannen als je bestelt. Bewaar deze pagina, dan heb je je kaart altijd bij je.</p><button class="btn" id="keep">Bewaar je kaart</button>'}</div>`;
   if (fresh && isApple && r.wallet && r.isActive) setTimeout(() => { location.href = `${API}/card/${encodeURIComponent(code)}.pkpass`; }, 1300);
+  if (fresh && google) setTimeout(() => { location.href = `${API}/card/${encodeURIComponent(code)}.google`; }, 1300);
   const keep = document.getElementById('keep');
   if (keep) keep.onclick = async () => {
     if (navigator.share) { try { await navigator.share({ title: document.title, url: location.href }); } catch { /* closed */ } }
